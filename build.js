@@ -81,13 +81,14 @@ async function ambilKatalog() {
     ambil('web_ongkir_zona', 'select=*&order=urutan,nama'),
     ambil('web_setelan', 'select=*')
   ]);
-  // Kunci publishable hanya melihat baris aktif -- itu kebijakan RLS, bukan
-  // penyaringan di sini. Yang disembunyikan pemilik tidak pernah sampai.
+  // Dulu kunci publishable hanya melihat baris aktif lewat RLS. Sejak dashboard
+  // v2 dibuka tanpa login, kunci yang sama melihat semua baris, jadi yang
+  // disembunyikan pemilik disaring sendiri lewat RENDER.saringAktif().
   const peta = {};
   (setelan || []).forEach(function (x) { peta[x.kunci] = x.nilai; });
 
-  return { produk, varian, foto, seksi, kategori, produkKategori,
-           zona, setelan: peta, basisFoto: BASIS_FOTO };
+  return RENDER.saringAktif({ produk, varian, foto, seksi, kategori, produkKategori,
+           zona, setelan: peta, basisFoto: BASIS_FOTO });
 }
 
 // ---------------------------------------------------------------------------

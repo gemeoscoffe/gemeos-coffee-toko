@@ -868,3 +868,53 @@ test('hero mengarah ke daftar marketplace, bukan satu toko saja', function () {
   assert.match(html, /href="\/kontak\/#marketplace"/);
   assert.doesNotMatch(html, /Toko TikTok Shop/);
 });
+
+// -- Yang disembunyikan pemilik tidak boleh tayang -------------------------
+//
+// build.js dulu menyerahkan urusan ini ke RLS: kunci publik cuma melihat baris
+// aktif. Sejak dashboard v2 dibuka tanpa login (kebijakan akses_tanpa_login),
+// kunci yang sama melihat semua baris, dan testimoni yang sudah disembunyikan
+// pemilik tetap tayang setelah diterbitkan (2026-12-17). Penyaringnya sekarang
+// di sini, tidak bergantung pada izin database.
+
+test('saringAktif membuang baris yang disembunyikan', function () {
+  const d = RENDER.saringAktif(data({
+    produk: [
+      { id: 1, slug: 'a', nama: 'Tampil', aktif: true, opsi_giling: [] },
+      { id: 2, slug: 'b', nama: 'Disembunyikan', aktif: false, opsi_giling: [] }
+    ],
+    varian: [
+      { id: 10, produk_id: 1, label_ukuran: '200 g', harga: 1000, aktif: true },
+      { id: 11, produk_id: 1, label_ukuran: '1 kg', harga: 5000, aktif: false },
+      { id: 20, produk_id: 2, label_ukuran: '200 g', harga: 1000, aktif: true }
+    ],
+    seksi: [
+      seksi({ id: 1, blok: 'testimoni', urutan: 1, teks: 'Tampil', aktif: true }),
+      seksi({ id: 2, blok: 'testimoni', urutan: 2, teks: 'Disembunyikan', aktif: false })
+    ],
+    kategori: [
+      { id: 1, nama: 'Arabika', slug: 'arabika', urutan: 1, aktif: true },
+      { id: 2, nama: 'Lama', slug: 'lama', urutan: 2, aktif: false }
+    ],
+    produkKategori: [{ produk_id: 1, kategori_id: 1 }, { produk_id: 2, kategori_id: 1 }]
+  }));
+  assert.deepEqual(d.produk.map(function (p) { return p.id; }), [1]);
+  assert.deepEqual(d.varian.map(function (v) { return v.id; }), [10], 'varian mati dan varian milik produk mati ikut dibuang');
+  assert.deepEqual(d.seksi.map(function (s) { return s.id; }), [1]);
+  assert.deepEqual(d.kategori.map(function (k) { return k.id; }), [1]);
+  assert.deepEqual(d.produkKategori.map(function (x) { return x.produk_id; }), [1]);
+});
+
+test('testimoni yang disembunyikan tidak tayang di beranda', function () {
+  const html = RENDER.beranda(RENDER.saringAktif(data({
+    seksi: [seksi({ id: 2, blok: 'testimoni', urutan: 1, teks: 'Kopinya enak', judul: 'R***a', aktif: false })]
+  })));
+  assert.doesNotMatch(html, /Kopinya enak/);
+  assert.doesNotMatch(html, /class="testimoni"/);
+});
+
+test('baris tanpa kolom aktif dianggap tampil', function () {
+  const d = RENDER.saringAktif(data());
+  assert.strictEqual(d.produk.length, 1);
+  assert.strictEqual(d.varian.length, 2);
+});

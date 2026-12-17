@@ -238,6 +238,26 @@
   // sekali. Kotak berisi judul tanpa isi lebih buruk daripada halaman yang lebih
   // pendek: yang pertama terlihat rusak, yang kedua hanya terlihat ringkas.
 
+  // Baris yang disembunyikan pemilik (aktif = false) dibuang di sini, sekali,
+  // begitu data dimuat -- bukan diserahkan ke izin database. Dulu kunci publik
+  // memang cuma melihat baris aktif, tapi sejak dashboard v2 dibuka tanpa
+  // login (kebijakan akses_tanpa_login) kunci yang sama melihat semuanya, dan
+  // testimoni yang sudah disembunyikan tetap tayang setelah diterbitkan
+  // (2026-12-17). Baris tanpa kolom aktif dianggap tampil.
+  function saringAktif(data) {
+    const nyala = function (x) { return !!x && x.aktif !== false; };
+    const produk = (data.produk || []).filter(nyala);
+    const ada = function (id) { return produk.some(function (p) { return p.id === id; }); };
+    return Object.assign({}, data, {
+      produk: produk,
+      varian: (data.varian || []).filter(function (v) { return nyala(v) && ada(v.produk_id); }),
+      foto: (data.foto || []).filter(function (f) { return f.produk_id === undefined || ada(f.produk_id); }),
+      seksi: (data.seksi || []).filter(nyala),
+      kategori: (data.kategori || []).filter(nyala),
+      produkKategori: (data.produkKategori || []).filter(function (x) { return ada(x.produk_id); })
+    });
+  }
+
   function seksiDari(data, halaman, blok) {
     return (data.seksi || [])
       .filter(function (s) { return s.halaman === halaman && s.blok === blok; })
@@ -1172,6 +1192,7 @@
     spandukBeranda: spandukBeranda, spandukGeser: spandukGeser,
     eksklusifBeranda: eksklusifBeranda,
     MARKETPLACE: MARKETPLACE,
+    saringAktif: saringAktif,
     MARKETPLACES: MARKETPLACES
   };
 
