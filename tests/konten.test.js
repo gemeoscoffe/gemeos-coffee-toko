@@ -159,3 +159,11 @@ test('halaman reseller mengajak lewat WhatsApp yang sama, dengan pesan terisi', 
 test('halaman Pengiriman tidak lagi menjanjikan ongkir muncul saat checkout', function () {
   assert.doesNotMatch(teks('pengiriman'), /muncul saat checkout/);
 });
+
+test('halaman Kontak mencantumkan semua marketplace dengan tautan yang sama', function () {
+  const RENDER = require('../public/render.js');
+  const t = teks('kontak');
+  RENDER.MARKETPLACES.forEach(function (m) {
+    assert.ok(t.indexOf(m.url) !== -1, 'Kontak tidak menautkan ' + m.nama);
+  });
+});

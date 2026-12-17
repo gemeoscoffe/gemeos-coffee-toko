@@ -16,6 +16,25 @@
 
   const MARKETPLACE = 'https://tk.tokopedia.com/ZSVF3GmUp/';
 
+  // Toko resmi di marketplace, untuk pembeli yang lebih suka belanja di sana
+  // (pemilik, 2026-12-17: "jangan hanya TikTok Shop"). Tautannya tanpa
+  // parameter pelacak. TikTok Shop memakai tautan bagikan dari Seller Center
+  // Tokopedia & TikTok Shop -- sejak keduanya bergabung, tautan itu membuka
+  // halaman toko yang sama dengan Tokopedia.
+  const MARKETPLACES = [
+    { nama: 'Shopee', url: 'https://shopee.co.id/gemeos.coffee' },
+    { nama: 'Tokopedia', url: 'https://www.tokopedia.com/gemeoscoffee' },
+    { nama: 'Lazada', url: 'https://www.lazada.co.id/shop/gemeos-coffee/' },
+    { nama: 'TikTok Shop', url: MARKETPLACE }
+  ];
+
+  function tombolMarketplace(kelas) {
+    return MARKETPLACES.map(function (m) {
+      return '<a class="' + kelas + '" href="' + esc(m.url) + '" target="_blank" rel="noopener">' +
+        esc(m.nama) + '</a>';
+    }).join('');
+  }
+
   function esc(s) {
     return (s === null || s === undefined ? '' : String(s))
       .replace(/&/g, '&amp;')
@@ -300,7 +319,7 @@
       '<span class="plat">Katalog</span>' +
       '<h1>Etalasenya sedang disiapkan</h1>' +
       '<p>Belum ada produk yang ditampilkan di sini. Kopinya tetap bisa dibeli lewat toko resmi kami.</p>' +
-      '<a class="tombol" href="' + MARKETPLACE + '" target="_blank" rel="noopener">Belanja di TikTok Shop</a>' +
+      '<div class="marketplace-tombol">' + tombolMarketplace('tombol') + '</div>' +
       '</div></div>';
   }
 
@@ -390,7 +409,7 @@
             (teks ? '<p>' + esc(teks) + '</p>' : '') +
             '<div class="aksi">' +
               (tombolSeksi(s, 'amber') || '<a class="tombol amber" href="/shop/">Lihat katalog</a>') +
-              '<a class="tombol garis" href="' + MARKETPLACE + '" target="_blank" rel="noopener">Toko TikTok Shop</a>' +
+              '<a class="tombol garis" href="/kontak/#marketplace">Toko marketplace kami</a>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -958,7 +977,7 @@
       '<div id="keranjang-isi" data-wa="' + esc(waDasar || '') + '">' +
         '<p class="plat">Memuat keranjang...</p></div>' +
       '<noscript><p class="plat">Keranjang membutuhkan JavaScript. ' +
-        'Kamu tetap bisa memesan lewat WhatsApp atau TikTok Shop di halaman Kontak.</p></noscript>' +
+        'Kamu tetap bisa memesan lewat WhatsApp atau marketplace kami di halaman Kontak.</p></noscript>' +
     '</section></div>';
   }
 
@@ -1115,8 +1134,8 @@
                 // Marketplace tetap ditawarkan sebagai jalan kedua, tapi ikut
                 // hilang waktu stoknya habis. Menawarkan tombol beli di halaman
                 // yang baru saja mengatakan habis membatalkan keterangan itu.
-                '<a class="tombol garis" href="' + MARKETPLACE + '" target="_blank" rel="noopener">' +
-                  'Beli di TikTok Shop</a>') +
+                '<div class="marketplace-beli"><span class="plat">Juga tersedia di</span>' +
+                  '<div class="marketplace-tombol">' + tombolMarketplace('tombol garis kecil') + '</div></div>') +
             '<p class="catatan-beli">Belanja di sini dikonfirmasi lewat WhatsApp. Pembayaran langsung di ' +
               'website sedang disiapkan.</p>' +
             '<dl class="meta">' +
@@ -1152,7 +1171,8 @@
     beranda: beranda, shop: shop, tentang: tentang, produk: produk,
     spandukBeranda: spandukBeranda, spandukGeser: spandukGeser,
     eksklusifBeranda: eksklusifBeranda,
-    MARKETPLACE: MARKETPLACE
+    MARKETPLACE: MARKETPLACE,
+    MARKETPLACES: MARKETPLACES
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

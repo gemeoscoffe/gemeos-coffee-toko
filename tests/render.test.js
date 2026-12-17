@@ -827,3 +827,44 @@ test('biji: tombol ukuran Original membawa harga Premium pasangannya', function 
   assert.match(html, /data-varian="5" data-harga="58000"[^>]*data-harga-biji="81000"/);
   assert.doesNotMatch(html, /data-varian="32"[^>]*data-harga-biji=/);
 });
+
+// -- Marketplace: bukan cuma TikTok Shop (2026-12-17) ----------------------
+//
+// Toko ini juga berjualan di Shopee, Tokopedia, dan Lazada. Pembeli yang
+// terbiasa di salah satunya harus bisa langsung ke sana dari halaman produk,
+// bukan dipaksa ke satu marketplace saja.
+
+test('daftar marketplace memuat Shopee, Tokopedia, Lazada, dan TikTok Shop', function () {
+  const nama = RENDER.MARKETPLACES.map(function (m) { return m.nama; });
+  ['Shopee', 'Tokopedia', 'Lazada', 'TikTok Shop'].forEach(function (n) {
+    assert.ok(nama.indexOf(n) !== -1, n + ' tidak ada di daftar');
+  });
+  RENDER.MARKETPLACES.forEach(function (m) {
+    assert.match(m.url, /^https:\/\//);
+    assert.doesNotMatch(m.url, /utm_|spm=|entryPoint/, 'tautan ' + m.nama + ' masih membawa parameter pelacak');
+  });
+});
+
+test('halaman produk menawarkan semua marketplace, membuka tab baru', function () {
+  const d = data();
+  const html = RENDER.produk(d, d.produk[0]);
+  RENDER.MARKETPLACES.forEach(function (m) {
+    const pola = new RegExp('href="' + m.url.replace(/[.?/]/g, '\\$&') + '" target="_blank" rel="noopener"[^>]*>' + m.nama + '<');
+    assert.match(html, pola, 'tombol ' + m.nama + ' hilang dari halaman produk');
+  });
+});
+
+test('produk habis tidak menawarkan marketplace mana pun', function () {
+  const d = data();
+  d.varian.forEach(function (v) { v.stok = 0; });
+  const html = RENDER.produk(d, d.produk[0]);
+  RENDER.MARKETPLACES.forEach(function (m) {
+    assert.ok(html.indexOf(m.url) === -1, m.nama + ' masih ditawarkan padahal stok habis');
+  });
+});
+
+test('hero mengarah ke daftar marketplace, bukan satu toko saja', function () {
+  const html = RENDER.beranda(data());
+  assert.match(html, /href="\/kontak\/#marketplace"/);
+  assert.doesNotMatch(html, /Toko TikTok Shop/);
+});

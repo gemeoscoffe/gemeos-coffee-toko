@@ -126,7 +126,9 @@ function kaki() {
             '<a href="/shop/">Semua produk</a>' +
             '<a href="/tentang/">Tentang kami</a>' +
             '<a href="/reseller/">Jadi reseller</a>' +
-            '<a href="' + RENDER.MARKETPLACE + '" target="_blank" rel="noopener">TikTok Shop</a>' +
+            RENDER.MARKETPLACES.map(function (m) {
+              return '<a href="' + RENDER.esc(m.url) + '" target="_blank" rel="noopener">' + RENDER.esc(m.nama) + '</a>';
+            }).join('') +
           '</section>' +
           '<section>' +
             '<span class="plat">Bantuan</span>' +
@@ -269,7 +271,7 @@ function halaman(opsi) {
         tautanNav('/', 'Home', opsi.alamat) +
         tautanNav('/shop/', 'Shop', opsi.alamat) +
         tautanNav('/tentang/', 'About Us', opsi.alamat) +
-        '<a href="' + RENDER.MARKETPLACE + '" target="_blank" rel="noopener">TikTok Shop</a>' +
+        '<a href="/kontak/#marketplace">Marketplace</a>' +
         // Jumlah barang diisi JavaScript dari keranjang di peramban ini. Dibangun
         // kosong karena berkas HTML yang sama dikirim ke semua orang -- angka
         // apa pun yang dicetak di sini akan salah bagi hampir semuanya.
@@ -303,7 +305,10 @@ function halaman(opsi) {
 // dan tidak mungkin merusak tata letak halaman dengan kurung yang lupa ditutup.
 function halamanTulisan(hal) {
   const isi = hal.blok.map(function (b) {
-    if (b.h) return '<h2>' + RENDER.esc(b.h) + '</h2>';
+    // Judul bagian membawa id dari teksnya, supaya bisa dituju langsung --
+    // menu Marketplace mengarah ke /kontak/#marketplace.
+    if (b.h) return '<h2 id="' + b.h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '">' +
+      RENDER.esc(b.h) + '</h2>';
     if (b.p) return '<p>' + RENDER.esc(b.p) + '</p>';
     if (b.ul) return '<ul>' + b.ul.map(function (x) { return '<li>' + RENDER.esc(x) + '</li>'; }).join('') + '</ul>';
     if (b.tombol) return '<p><a class="tombol amber" href="' + RENDER.esc(b.tombol.ke) +

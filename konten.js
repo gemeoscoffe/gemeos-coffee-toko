@@ -47,6 +47,10 @@ const WHATSAPP = 'https://wa.me/628815865698';
 const WHATSAPP_TAMPIL = '+62 881-5865-698';
 const WHATSAPP_E164 = '+628815865698';
 const MARKETPLACE = 'https://tk.tokopedia.com/ZSVF3GmUp/';
+// Daftar lengkapnya dipegang render.js, yang juga dipakai halaman produk dan
+// menu -- satu daftar, supaya tautan Shopee di Kontak dan di produk tidak
+// bisa berbeda.
+const MARKETPLACES = require('./public/render.js').MARKETPLACES;
 
 const halaman = [
   {
@@ -344,8 +348,11 @@ const halaman = [
       { p: EMAIL + ' - untuk hal yang perlu lampiran atau catatan tertulis.' },
 
       { h: 'Marketplace' },
-      { p: 'Produk yang sama juga tersedia di toko resmi kami di TikTok Shop.' },
-      { tombol: { teks: 'Buka toko TikTok Shop', ke: MARKETPLACE } },
+      { p: 'Produk yang sama juga tersedia di toko resmi kami di ' +
+           MARKETPLACES.map(function (m) { return m.nama; }).join(', ').replace(/, ([^,]*)$/, ', dan $1') + '.' },
+      ...MARKETPLACES.map(function (m) {
+        return { tombol: { teks: 'Buka toko ' + m.nama, ke: m.url } };
+      }),
 
       { h: 'Grosir, kafe, dan kantor' },
       { p: 'Untuk pemesanan rutin dalam jumlah besar, kirim jenis kopi, ukuran, perkiraan jumlah ' +

@@ -908,6 +908,10 @@ footer { background: var(--sangrai); color: var(--susu); margin-top: 40px; }
 .tulisan-halaman ul { margin: 0 0 18px; padding-left: 20px; color: var(--kabut); }
 .tulisan-halaman li { margin-bottom: 7px; }
 .tulisan-halaman .tombol { margin-top: 4px; }
+/* Deretan marketplace di halaman produk: kecil, berderet, ikut melipat di HP. */
+.marketplace-beli { display: grid; gap: 8px; }
+.marketplace-tombol { display: flex; flex-wrap: wrap; gap: 8px; }
+.tombol.kecil { padding: 8px 14px; font-size: 13px; }
 /* Tanya-jawab FAQ: satu garis per pertanyaan, jawaban terbuka di bawahnya. */
 .tulisan-halaman details.tanya { border-bottom: 1px solid var(--garis, rgba(127,127,127,.25)); padding: 14px 0; }
 .tulisan-halaman details.tanya summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
