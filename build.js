@@ -227,9 +227,16 @@ function tautanNav(alamat, label, sekarang) {
   return '<a href="' + alamat + '"' + (aktif ? ' aria-current="page"' : '') + '>' + label + '</a>';
 }
 
+// Gambar kartu berbagi untuk halaman yang tidak punya gambarnya sendiri --
+// keranjang, checkout, dan halaman kebijakan. Diisi foto hero begitu data
+// termuat. Dulu jatuhnya ke /og.png, berkas yang tidak pernah ada: Pages
+// menjawabnya dengan HTML beranda berstatus 200, jadi tautan tujuh halaman
+// itu terkirim ke WhatsApp tanpa gambar sama sekali.
+let GAMBAR_BAWAAN = null;
+
 function halaman(opsi) {
   const kanonis = BASIS + opsi.alamat;
-  const gambar = opsi.gambar || (BASIS + '/og.png');
+  const gambar = opsi.gambar || GAMBAR_BAWAAN;
 
   return '<!DOCTYPE html>\n' +
     '<html lang="id">\n<head>\n' +
@@ -245,7 +252,8 @@ function halaman(opsi) {
     '<meta property="og:title" content="' + RENDER.esc(opsi.judul) + '">\n' +
     '<meta property="og:description" content="' + RENDER.esc(opsi.deskripsi) + '">\n' +
     '<meta property="og:url" content="' + RENDER.esc(kanonis) + '">\n' +
-    '<meta property="og:image" content="' + RENDER.esc(gambar) + '">\n' +
+    // Tanpa gambar sama sekali lebih baik daripada alamat gambar yang rusak.
+    (gambar ? '<meta property="og:image" content="' + RENDER.esc(gambar) + '">\n' : '') +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="color-scheme" content="light dark">\n' +
     TEMA_AWAL +
@@ -397,6 +405,7 @@ async function bangun() {
   const fotoHero = hero && hero.foto_path
     ? RENDER.urlFoto(data.basisFoto, { path: hero.foto_path, lebar_tersedia: hero.foto_lebar || [] }, 800)
     : (data.produk.length ? fotoPertama(data.produk[0]) : null);
+  GAMBAR_BAWAAN = fotoHero;
 
   // Beranda
   tulis('/', halaman({
