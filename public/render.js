@@ -890,6 +890,25 @@
       (alamatToko ? '\n' + alamatToko : '');
   }
 
+  // Kaki halaman keranjang. Pesanan ditutup di WhatsApp (pemilik, 2026-12-17):
+  // tombol utamanya membuka chat berisi seluruh pesanan, dan ongkir disebut di
+  // sana setelah pembeli mengirim alamat. Dulu tombol utamanya "Isi alamat
+  // pengiriman" ke /checkout/ dan WhatsApp cuma tautan kecil di bawahnya, jadi
+  // pembeli yang sudah memilih kopi masih disuruh mengisi formulir dulu.
+  function kakiKeranjang(ringkas, waDasar) {
+    const tujuan = waDasar
+      ? waDasar + '?text=' + encodeURIComponent(pesanWhatsapp(ringkas))
+      : '/kontak/';
+    return '<div class="k-kaki">' +
+      '<p class="k-total"><span>Total</span><b>' + rp(ringkas.total) + '</b></p>' +
+      '<p class="plat">Belum termasuk ongkos kirim. Ongkirnya kami hitung di WhatsApp ' +
+        'setelah kamu kirim alamat.</p>' +
+      '<a class="tombol amber" href="' + esc(tujuan) + '"' +
+        (waDasar ? ' target="_blank" rel="noopener"' : '') + '>Pesan lewat WhatsApp</a>' +
+      '<a class="tombol garis" href="/shop/">Tambah kopi lain</a>' +
+    '</div>';
+  }
+
   // Sama seperti keranjang: dibangun kosong, diisi di peramban. Isinya keranjang
   // satu orang ditambah alamat yang sedang dia ketik, dan tidak satu pun dari
   // itu boleh ikut ke berkas HTML yang dikirim ke semua orang.
@@ -1100,7 +1119,7 @@
     produkHabis: produkHabis, hargaTerendah: hargaTerendah,
     kategoriDaftar: kategoriDaftar, produkKategori: produkKategori,
     kataCari: kataCari, produkSorot: produkSorot,
-    ringkasKeranjang: ringkasKeranjang, pesanWhatsapp: pesanWhatsapp,
+    ringkasKeranjang: ringkasKeranjang, pesanWhatsapp: pesanWhatsapp, kakiKeranjang: kakiKeranjang,
     zonaUntuk: zonaUntuk, beratKeranjang: beratKeranjang, hitungOngkir: hitungOngkir,
     normalTelepon: normalTelepon, periksaAlamat: periksaAlamat,
     ringkasPesanan: ringkasPesanan, pesanCheckout: pesanCheckout,

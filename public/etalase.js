@@ -403,19 +403,7 @@
             'sudah tidak ada di katalog.</p>'
           : '') +
         '<ul class="k-daftar">' + baris + '</ul>' +
-        '<div class="k-kaki">' +
-          '<p class="k-total"><span>Total</span><b>' + RENDER.rp(r.total) + '</b></p>' +
-          '<p class="plat">Belum termasuk ongkos kirim. Ongkir dihitung setelah alamatmu diketahui.</p>' +
-          '<a class="tombol amber" href="/checkout/">Isi alamat pengiriman</a>' +
-          '<a class="tombol garis" href="/shop/">Tambah kopi lain</a>' +
-          // Jalan pintas bagi yang lebih suka chat daripada mengisi formulir.
-          // Isinya cuma barangnya, tanpa alamat dan tanpa ongkir.
-          (waDasar
-            ? '<p class="k-lewat"><a href="' + waDasar + '?text=' +
-                encodeURIComponent(RENDER.pesanWhatsapp(r)) +
-                '" target="_blank" rel="noopener">atau kirim daftar ini lewat WhatsApp</a></p>'
-            : '') +
-        '</div>';
+        RENDER.kakiKeranjang(r, waDasar);
 
       wireKeranjang();
     }
