@@ -27,16 +27,26 @@
     const hargaTampil = document.getElementById('harga-tampil');
     const stokTampil = document.getElementById('stok-tampil');
 
+    // Harga dan status dibawa di atribut tombolnya sendiri, jadi tidak perlu
+    // bertanya ke server hanya untuk mengganti ukuran. Ukuran Original yang
+    // dipesan biji memakai harga Premium pasangannya (data-harga-biji) --
+    // aturannya di render.js, pasanganPremium().
+    window.perbaruiHargaProduk = function () {
+      const b = opsiUkuran.querySelector('button[aria-pressed="true"]');
+      if (!b) return;
+      const gEl = document.querySelector('#opsi-giling button[aria-pressed="true"]');
+      const biji = !!(gEl && /^\s*biji/i.test(gEl.textContent) && b.dataset.hargaBiji);
+      const coret = biji ? '' : b.dataset.coret;
+      hargaTampil.innerHTML = '<b>' + rp(biji ? b.dataset.hargaBiji : b.dataset.harga) + '</b>' +
+        (coret ? '<s>' + rp(coret) + '</s>' : '') +
+        (biji ? '<span class="plat">Biji utuh &middot; harga Premium</span>' : '');
+    };
+
     opsiUkuran.addEventListener('click', function (e) {
       const b = e.target.closest('button[data-varian]');
       if (!b || b.disabled) return;
       pilihSatu(this, b);
-
-      // Harga dan status dibawa di atribut tombolnya sendiri, jadi tidak perlu
-      // bertanya ke server hanya untuk mengganti ukuran.
-      const coret = b.dataset.coret;
-      hargaTampil.innerHTML = '<b>' + rp(b.dataset.harga) + '</b>' +
-        (coret ? '<s>' + rp(coret) + '</s>' : '');
+      window.perbaruiHargaProduk();
 
       if (stokTampil) {
         stokTampil.innerHTML = b.dataset.habis === 'true'
@@ -50,7 +60,9 @@
   if (opsiGiling) {
     opsiGiling.addEventListener('click', function (e) {
       const b = e.target.closest('button');
-      if (b) pilihSatu(this, b);
+      if (!b) return;
+      pilihSatu(this, b);
+      if (window.perbaruiHargaProduk) window.perbaruiHargaProduk();
     });
   }
 
@@ -379,6 +391,7 @@
             '<a href="/produk/' + RENDER.esc(b.slug) + '/">' + RENDER.esc(b.nama) + '</a>' +
             '<p class="plat">' + RENDER.esc(b.ukuran) +
               (b.giling ? ' &middot; ' + RENDER.esc(b.giling) : '') + '</p>' +
+            (b.hargaBiji ? '<p class="plat">Biji utuh, dihitung harga Premium.</p>' : '') +
             (b.lebihStok
               ? '<p class="k-peringatan">Sisa stok ' + b.stok + '. Jumlahnya akan kami sesuaikan.</p>'
               : '') +

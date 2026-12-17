@@ -768,3 +768,62 @@ test('kaki keranjang tanpa nomor WhatsApp jatuh ke halaman Kontak', function () 
   assert.match(html, /<a class="tombol amber" href="\/kontak\/"/);
   assert.doesNotMatch(html, /href="\/checkout\/"/);
 });
+
+// -- Original yang dipesan biji dihargai seperti Premium -------------------
+//
+// Original adalah biji pecah hasil sortir; yang utuh adalah Premium. Pembeli
+// yang memilih ukuran Original tapi gilingan "Biji" sebenarnya meminta biji
+// utuh, jadi harganya harga Premium ukuran yang sama (keputusan pemilik,
+// 2026-12-17). Pasangannya dicari lewat label ukuran di produk yang sama:
+// "200 g Original" berpasangan dengan "200 g Premium". Produk yang tidak
+// punya pasangan Premium -- Commodity Blend -- tidak terpengaruh.
+
+function katalogGrade() {
+  return {
+    produk: [
+      { id: 3, nama: 'Kopi Arabika Puntang', slug: 'arabika', foto: null },
+      { id: 5, nama: 'Commodity Blend', slug: 'commodity', foto: null }
+    ],
+    varian: [
+      { id: 5, produk_id: 3, label_ukuran: '200 g Original', harga: 58000, stok: null },
+      { id: 32, produk_id: 3, label_ukuran: '200 g Premium', harga: 81000, stok: null },
+      { id: 21, produk_id: 3, label_ukuran: '1kg Original', harga: 122000, stok: null },
+      { id: 40, produk_id: 3, label_ukuran: '1kg Premium', harga: 147000, stok: null },
+      { id: 14, produk_id: 5, label_ukuran: '200 g', harga: 68000, stok: null }
+    ]
+  };
+}
+
+test('biji: Original yang dipesan biji memakai harga Premium ukuran yang sama', function () {
+  const r = RENDER.ringkasKeranjang(katalogGrade(), [{ v: 5, q: 2, g: 'Biji' }, { v: 21, q: 1, g: 'Biji' }]);
+  assert.strictEqual(r.baris[0].harga, 81000);
+  assert.strictEqual(r.baris[0].subtotal, 162000);
+  assert.strictEqual(r.baris[1].harga, 147000, 'label tanpa spasi (1kg) juga berpasangan');
+  assert.strictEqual(r.total, 162000 + 147000);
+  assert.ok(r.baris[0].hargaBiji, 'baris ditandai supaya keranjang bisa menjelaskan harganya');
+});
+
+test('biji: Original yang digiling tetap harga Original', function () {
+  const r = RENDER.ringkasKeranjang(katalogGrade(), [{ v: 5, q: 1, g: 'Gilingan Halus' }, { v: 5, q: 1, g: null }]);
+  assert.strictEqual(r.baris[0].harga, 58000);
+  assert.strictEqual(r.baris[1].harga, 58000);
+  assert.ok(!r.baris[0].hargaBiji);
+});
+
+test('biji: Premium dan produk tanpa pasangan Premium tidak berubah', function () {
+  const r = RENDER.ringkasKeranjang(katalogGrade(), [{ v: 32, q: 1, g: 'Biji' }, { v: 14, q: 1, g: 'Biji' }]);
+  assert.strictEqual(r.baris[0].harga, 81000);
+  assert.strictEqual(r.baris[1].harga, 68000);
+});
+
+test('biji: tombol ukuran Original membawa harga Premium pasangannya', function () {
+  const d = data({
+    varian: [
+      { id: 5, produk_id: 1, sku: '10200', label_ukuran: '200 g Original', harga: 58000, harga_coret: null, stok: null },
+      { id: 32, produk_id: 1, sku: '11200', label_ukuran: '200 g Premium', harga: 81000, harga_coret: null, stok: null }
+    ]
+  });
+  const html = RENDER.produk(d, d.produk[0]);
+  assert.match(html, /data-varian="5" data-harga="58000"[^>]*data-harga-biji="81000"/);
+  assert.doesNotMatch(html, /data-varian="32"[^>]*data-harga-biji=/);
+});

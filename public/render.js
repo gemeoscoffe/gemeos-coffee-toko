@@ -633,6 +633,24 @@
   // disembunyikan pemilik -- dikembalikan sebagai `hilang` supaya halaman
   // keranjang bisa mengatakannya, bukan diam-diam membuangnya. Barang yang
   // lenyap tanpa penjelasan membuat pembeli mengira dia salah ingat.
+  // Original adalah biji pecah hasil sortir; biji utuh adalah Premium. Pembeli
+  // yang memilih ukuran Original dengan gilingan "Biji" sebenarnya meminta
+  // biji utuh, jadi harganya harga Premium ukuran yang sama (keputusan
+  // pemilik, 2026-12-17). Pasangannya dicari lewat label di produk yang sama
+  // -- "200 g Original" dengan "200 g Premium" -- tanpa peduli spasi dan
+  // huruf besar. Produk tanpa pasangan Premium tidak terpengaruh.
+  function gilingBiji(g) { return /^\s*biji/i.test(g || ''); }
+
+  function kunciLabel(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+
+  function pasanganPremium(daftarVarian, v) {
+    if (!v || !/original/i.test(v.label_ukuran || '')) return null;
+    const cari = kunciLabel(String(v.label_ukuran).replace(/original/i, 'Premium'));
+    return (daftarVarian || []).find(function (x) {
+      return x.produk_id === v.produk_id && x.id !== v.id && kunciLabel(x.label_ukuran) === cari;
+    }) || null;
+  }
+
   function ringkasKeranjang(katalog, isi) {
     const baris = [];
     const hilang = [];
@@ -646,14 +664,16 @@
       if (!p) { hilang.push(x); return; }
 
       const qty = Math.max(1, Math.floor(Number(x.q) || 1));
-      const subtotal = Number(v.harga) * qty;
+      const premium = gilingBiji(x.g) ? pasanganPremium(katalog.varian, v) : null;
+      const harga = Number(premium ? premium.harga : v.harga);
+      const subtotal = harga * qty;
       total += subtotal;
       jumlah += qty;
 
       baris.push({
         varianId: v.id, qty: qty, giling: x.g || null,
         nama: p.nama, slug: p.slug, foto: p.foto || null,
-        ukuran: v.label_ukuran, harga: Number(v.harga), subtotal: subtotal,
+        ukuran: v.label_ukuran, harga: harga, subtotal: subtotal, hargaBiji: !!premium,
         // stok null berarti tidak dibatasi. Yang dibatasi dan kurang dari qty
         // ditandai di sini, bukan saat menekan tombol lanjut -- pembeli berhak
         // tahu sebelum dia merasa pesanannya sudah beres.
@@ -844,6 +864,7 @@
     const barang = ringkas.baris.map(function (b) {
       return '- ' + b.nama + ' ' + b.ukuran +
         (b.giling ? ' (' + b.giling + ')' : '') +
+        (b.hargaBiji ? ' [biji utuh, harga Premium]' : '') +
         ' x' + b.qty + ' = ' + rp(b.subtotal);
     });
 
@@ -883,6 +904,7 @@
     const baris = ringkas.baris.map(function (b) {
       return '- ' + b.nama + ' ' + b.ukuran +
         (b.giling ? ' (' + b.giling + ')' : '') +
+        (b.hargaBiji ? ' [biji utuh, harga Premium]' : '') +
         ' x' + b.qty + ' = ' + rp(b.subtotal);
     });
     return 'Halo Gemeos Coffee, saya mau pesan:\n\n' + baris.join('\n') +
@@ -1044,6 +1066,7 @@
     const opsiUkuran = varian.map(function (v) {
       return '<button type="button" data-varian="' + v.id + '" data-harga="' + v.harga +
         '" data-coret="' + (v.harga_coret || '') + '" data-habis="' + varianHabis(v) +
+        (pasanganPremium(varian, v) ? '" data-harga-biji="' + pasanganPremium(varian, v).harga : '') +
         '" aria-pressed="' + (v === pertama) + '"' + (varianHabis(v) ? ' disabled' : '') + '>' +
         esc(v.label_ukuran) + '</button>';
     }).join('');
