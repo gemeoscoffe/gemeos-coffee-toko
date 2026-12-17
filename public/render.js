@@ -497,8 +497,14 @@
     const rows = seksiDari(data, 'home', 'lokasi').filter(seksiTerisi);
     if (!rows.length) return '';
 
+    // Kolom teks di blok ini adalah alamat. Tanpa alamat, "Kunjungi / Tempat
+    // kami" mengajak orang datang ke tempat yang tidak disebutkan -- pemilik
+    // memilih tidak memajangnya dan mengarahkan pembeli ke WhatsApp saja.
+    const adaAlamat = rows.some(function (s) { return !!s.teks; });
+
     return '<div class="wrap"><section>' +
-      '<div class="kepala-bagian"><div><span class="plat">Kunjungi</span><h2>Tempat kami</h2></div></div>' +
+      '<div class="kepala-bagian"><div><span class="plat">' + (adaAlamat ? 'Kunjungi' : 'Kontak') + '</span>' +
+        '<h2>' + (adaAlamat ? 'Tempat kami' : 'Hubungi kami') + '</h2></div></div>' +
       '<div class="lokasi">' + rows.map(function (s) {
         return '<article>' +
           (s.judul ? '<h3>' + esc(s.judul) + '</h3>' : '') +

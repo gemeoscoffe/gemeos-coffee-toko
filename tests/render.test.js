@@ -701,3 +701,30 @@ test('halaman depan punya tepat satu h1, dan itu milik hero', function () {
   }));
   assert.strictEqual(hitungTag(html, 'h1'), 1);
 });
+
+// Pemilik memilih tidak memajang alamat (2026-12-17): blok lokasi tetap ada,
+// tapi isinya cuma nama toko dan tombol WhatsApp. Judul "Kunjungi / Tempat
+// kami" di atas blok tanpa alamat mengajak orang datang ke tempat yang tidak
+// disebutkan -- judulnya harus ikut berubah jadi ajakan menghubungi.
+test('blok lokasi tanpa alamat berjudul ajakan menghubungi, bukan "Tempat kami"', function () {
+  const html = RENDER.beranda(data({
+    seksi: [
+      seksi({ id: 1, blok: 'lokasi', urutan: 1, judul: 'Gemeos Coffee',
+              tombol2_label: 'WhatsApp', tombol2_url: 'https://wa.me/620000' })
+    ]
+  }));
+  assert.match(html, /class="lokasi"/);
+  assert.doesNotMatch(html, /Tempat kami/);
+  assert.doesNotMatch(html, />Kunjungi</);
+  assert.match(html, /<h2>Hubungi kami<\/h2>/);
+  assert.match(html, /href="https:\/\/wa\.me\/620000"/);
+});
+
+test('blok lokasi yang memuat alamat tetap berjudul "Tempat kami"', function () {
+  const html = RENDER.beranda(data({
+    seksi: [
+      seksi({ id: 1, blok: 'lokasi', urutan: 1, judul: 'Roastery', teks: 'Jalan Contoh 1' })
+    ]
+  }));
+  assert.match(html, /<h2>Tempat kami<\/h2>/);
+});
