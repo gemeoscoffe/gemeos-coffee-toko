@@ -908,6 +908,11 @@ footer { background: var(--sangrai); color: var(--susu); margin-top: 40px; }
 .tulisan-halaman ul { margin: 0 0 18px; padding-left: 20px; color: var(--kabut); }
 .tulisan-halaman li { margin-bottom: 7px; }
 .tulisan-halaman .tombol { margin-top: 4px; }
+/* Tanya-jawab FAQ: satu garis per pertanyaan, jawaban terbuka di bawahnya. */
+.tulisan-halaman details.tanya { border-bottom: 1px solid var(--garis, rgba(127,127,127,.25)); padding: 14px 0; }
+.tulisan-halaman details.tanya summary { cursor: pointer; font-weight: 600; list-style-position: outside; }
+.tulisan-halaman details.tanya[open] summary { margin-bottom: 10px; }
+.tulisan-halaman details.tanya p { margin: 0; }
 
 /* ---------------------------------------------------------------------------
    Tombol melayang: WhatsApp dan kembali ke atas

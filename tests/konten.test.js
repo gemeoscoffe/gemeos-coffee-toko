@@ -25,6 +25,7 @@ function teks(slug) {
     if (b.p) return b.p;
     if (b.ul) return b.ul.join(' ');
     if (b.tombol) return b.tombol.teks + ' ' + b.tombol.ke;
+    if (b.tanya) return b.tanya.q + ' ' + b.tanya.a;
     return '';
   }).join('\n');
 }
@@ -44,7 +45,7 @@ test('slug tidak ada yang kembar', function () {
 });
 
 test('tiap blok berupa bentuk yang bisa dirakit build.js', function () {
-  const dikenal = ['h', 'p', 'ul', 'tombol'];
+  const dikenal = ['h', 'p', 'ul', 'tombol', 'tanya'];
   for (const h of KONTEN.halaman) {
     for (const b of h.blok) {
       const kunci = Object.keys(b);
@@ -103,4 +104,58 @@ test('email login pengelola tidak dipakai sebagai alamat layanan pelanggan', fun
     assert.ok(teks(h.slug).indexOf('gemeoscoffe@gmail.com') === -1,
       h.slug + ' menyebut email login pengelola');
   }
+});
+
+// -- FAQ dan halaman reseller (2026-12-17) ----------------------------------
+//
+// FAQ menjawab yang paling sering ditanyakan di chat: beda Original dan
+// Premium, halal, dan umur simpan. Angka di dalamnya datang dari pemilik dan
+// dokumennya, jadi yang dijaga di sini adalah angkanya tidak berubah di satu
+// tempat saja.
+
+test('FAQ ada dan tiap tanya-jawabnya lengkap', function () {
+  const h = halamanDengan('faq');
+  const tanya = h.blok.filter(function (b) { return b.tanya; });
+  assert.ok(tanya.length >= 6, 'FAQ terlalu sedikit pertanyaan');
+  tanya.forEach(function (b) {
+    assert.ok(b.tanya.q && /\?$/.test(b.tanya.q.trim()), 'pertanyaan harus diakhiri tanda tanya: ' + b.tanya.q);
+    assert.ok(b.tanya.a && b.tanya.a.length > 20, 'jawaban kosong untuk: ' + b.tanya.q);
+  });
+});
+
+test('FAQ menyebut nomor halal dan umur simpan dari pemilik', function () {
+  const t = teks('faq');
+  assert.match(t, /ID32110053138700426/);
+  assert.match(t, /3 bulan/);
+  assert.match(t, /1 bulan/);
+});
+
+test('FAQ menjelaskan beda Original dan Premium, termasuk aturan biji utuh', function () {
+  const t = teks('faq');
+  assert.match(t, /Original/);
+  assert.match(t, /Premium/);
+  assert.match(t, /biji utuh/i);
+  assert.match(t, /pecah/i);
+  assert.match(t, /harga Premium/i, 'aturan Original + Biji = harga Premium harus dijelaskan');
+});
+
+test('janji pengiriman dan klaim di FAQ sama dengan halaman kebijakan', function () {
+  const t = teks('faq');
+  assert.match(t, /1 sampai 3 hari kerja/);
+  assert.match(t, /2 x 24 jam/);
+});
+
+test('halaman reseller mengajak lewat WhatsApp yang sama, dengan pesan terisi', function () {
+  const h = halamanDengan('reseller');
+  const tombol = h.blok.filter(function (b) { return b.tombol; });
+  assert.ok(tombol.length >= 1, 'halaman reseller tanpa tombol');
+  assert.ok(tombol.some(function (b) {
+    return b.tombol.ke.indexOf(KONTEN.kontak.whatsapp + '?text=') === 0;
+  }), 'tombolnya harus ke WhatsApp toko dengan pesan terisi');
+});
+
+// Pesanan sekarang ditutup di WhatsApp; halaman Pengiriman tidak boleh lagi
+// menjanjikan tarif kurir yang muncul "saat checkout".
+test('halaman Pengiriman tidak lagi menjanjikan ongkir muncul saat checkout', function () {
+  assert.doesNotMatch(teks('pengiriman'), /muncul saat checkout/);
 });

@@ -125,10 +125,12 @@ function kaki() {
             '<span class="plat">Belanja</span>' +
             '<a href="/shop/">Semua produk</a>' +
             '<a href="/tentang/">Tentang kami</a>' +
+            '<a href="/reseller/">Jadi reseller</a>' +
             '<a href="' + RENDER.MARKETPLACE + '" target="_blank" rel="noopener">TikTok Shop</a>' +
           '</section>' +
           '<section>' +
             '<span class="plat">Bantuan</span>' +
+            '<a href="/faq/">FAQ</a>' +
             '<a href="/pengiriman/">Pengiriman</a>' +
             '<a href="/retur/">Retur &amp; penukaran</a>' +
             '<a href="/syarat/">Syarat &amp; ketentuan</a>' +
@@ -306,6 +308,10 @@ function halamanTulisan(hal) {
     if (b.ul) return '<ul>' + b.ul.map(function (x) { return '<li>' + RENDER.esc(x) + '</li>'; }).join('') + '</ul>';
     if (b.tombol) return '<p><a class="tombol amber" href="' + RENDER.esc(b.tombol.ke) +
       '" target="_blank" rel="noopener">' + RENDER.esc(b.tombol.teks) + '</a></p>';
+    // Tanya-jawab FAQ: tertutup sampai diketuk, supaya halaman sepanjang
+    // sebelas pertanyaan tetap bisa dipindai dari judulnya saja.
+    if (b.tanya) return '<details class="tanya"><summary>' + RENDER.esc(b.tanya.q) + '</summary>' +
+      '<p>' + RENDER.esc(b.tanya.a) + '</p></details>';
     return '';
   }).join('');
 
@@ -528,13 +534,24 @@ async function bangun() {
     gratisOngkirDari: (data.setelan || {}).gratis_ongkir_dari || null
   }), 'utf8');
 
-  // Halaman tulisan: pengiriman, retur, syarat, privasi, kontak.
+  // Halaman tulisan: pengiriman, retur, syarat, privasi, FAQ, reseller, kontak.
+  // Halaman yang memuat tanya-jawab ikut membawa FAQPage, supaya pertanyaannya
+  // bisa tampil langsung di hasil pencarian begitu situs boleh diindeks.
   for (const hal of KONTEN.halaman) {
+    const tanya = hal.blok.filter(function (b) { return b.tanya; });
     tulis('/' + hal.slug + '/', halaman({
       alamat: '/' + hal.slug + '/',
       judul: hal.judul + ' — Gemeos Coffee',
       deskripsi: hal.ringkas,
-      isi: halamanTulisan(hal)
+      isi: halamanTulisan(hal),
+      jsonld: tanya.length ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: tanya.map(function (b) {
+          return { '@type': 'Question', name: b.tanya.q,
+                   acceptedAnswer: { '@type': 'Answer', text: b.tanya.a } };
+        })
+      } : null
     }));
     alamat.push({ url: '/' + hal.slug + '/', prioritas: '0.4' });
   }
