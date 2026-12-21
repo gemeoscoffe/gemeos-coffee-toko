@@ -547,7 +547,17 @@ async function bangun() {
     gratisOngkirDari: (data.setelan || {}).gratis_ongkir_dari || null
   }), 'utf8');
 
-  // Halaman tulisan: pengiriman, retur, syarat, privasi, FAQ, reseller, kontak.
+  // FAQ: isinya dari web_seksi, disunting pemilik di /admin (2026-12-21).
+  tulis('/faq/', halaman({
+    alamat: '/faq/',
+    judul: 'Pertanyaan yang Sering Ditanyakan — Gemeos Coffee',
+    deskripsi: 'Beda Original dan Premium, halal, umur simpan, gilingan, cara pesan, dan pengiriman kopi Gemeos Coffee.',
+    isi: RENDER.faq(data, WA_TOKO),
+    jsonld: RENDER.faqJsonld(data)
+  }));
+  alamat.push({ url: '/faq/', prioritas: '0.5' });
+
+  // Halaman tulisan: pengiriman, retur, syarat, privasi, reseller, kontak.
   // Halaman yang memuat tanya-jawab ikut membawa FAQPage, supaya pertanyaannya
   // bisa tampil langsung di hasil pencarian begitu situs boleh diindeks.
   for (const hal of KONTEN.halaman) {

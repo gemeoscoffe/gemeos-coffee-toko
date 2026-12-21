@@ -118,3 +118,12 @@ test('satu foto menunjuk semua berkas ukurannya', function () {
   );
   assert.deepStrictEqual(Array.from(seksiBerkasFoto(seksi({ foto_path: null }))), []);
 });
+
+// FAQ disunting dari /admin, satu baris satu pertanyaan (2026-12-21).
+test('FAQ punya layar sendiri di /admin dengan kolom kelompok, pertanyaan, jawaban', function () {
+  assert.deepEqual(Array.from(SEKSI_LAYAR['toko-seksi-faq']), ['faq/tanya']);
+  const b = SEKSI_BENTUK['faq/tanya'];
+  assert.ok(b && b.banyak, 'FAQ harus bisa banyak baris');
+  const kolom = b.kolom.map(function (k) { return k.k; });
+  ['subjudul', 'judul', 'teks'].forEach(function (k) { assert.ok(kolom.indexOf(k) !== -1, 'kolom ' + k + ' tidak ada'); });
+});

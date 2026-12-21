@@ -108,42 +108,9 @@ test('email login pengelola tidak dipakai sebagai alamat layanan pelanggan', fun
 
 // -- FAQ dan halaman reseller (2026-12-17) ----------------------------------
 //
-// FAQ menjawab yang paling sering ditanyakan di chat: beda Original dan
-// Premium, halal, dan umur simpan. Angka di dalamnya datang dari pemilik dan
-// dokumennya, jadi yang dijaga di sini adalah angkanya tidak berubah di satu
-// tempat saja.
-
-test('FAQ ada dan tiap tanya-jawabnya lengkap', function () {
-  const h = halamanDengan('faq');
-  const tanya = h.blok.filter(function (b) { return b.tanya; });
-  assert.ok(tanya.length >= 6, 'FAQ terlalu sedikit pertanyaan');
-  tanya.forEach(function (b) {
-    assert.ok(b.tanya.q && /\?$/.test(b.tanya.q.trim()), 'pertanyaan harus diakhiri tanda tanya: ' + b.tanya.q);
-    assert.ok(b.tanya.a && b.tanya.a.length > 20, 'jawaban kosong untuk: ' + b.tanya.q);
-  });
-});
-
-test('FAQ menyebut nomor halal dan umur simpan dari pemilik', function () {
-  const t = teks('faq');
-  assert.match(t, /ID32110053138700426/);
-  assert.match(t, /3 bulan/);
-  assert.match(t, /1 bulan/);
-});
-
-test('FAQ menjelaskan beda Original dan Premium, termasuk aturan biji utuh', function () {
-  const t = teks('faq');
-  assert.match(t, /Original/);
-  assert.match(t, /Premium/);
-  assert.match(t, /biji utuh/i);
-  assert.match(t, /pecah/i);
-  assert.match(t, /harga Premium/i, 'aturan Original + Biji = harga Premium harus dijelaskan');
-});
-
-test('janji pengiriman dan klaim di FAQ sama dengan halaman kebijakan', function () {
-  const t = teks('faq');
-  assert.match(t, /1 sampai 3 hari kerja/);
-  assert.match(t, /2 x 24 jam/);
-});
+// Isi FAQ pindah ke database (web_seksi, halaman 'faq') pada 2026-12-21 supaya
+// pemilik bisa menyuntingnya sendiri di /admin; bentuknya diuji di
+// render.test.js. Yang tersisa di sini halaman reseller.
 
 test('halaman reseller mengajak lewat WhatsApp yang sama, dengan pesan terisi', function () {
   const h = halamanDengan('reseller');

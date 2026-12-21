@@ -918,3 +918,68 @@ test('baris tanpa kolom aktif dianggap tampil', function () {
   assert.strictEqual(d.produk.length, 1);
   assert.strictEqual(d.varian.length, 2);
 });
+
+// -- FAQ dari database, bisa disunting di /admin (2026-12-21) ---------------
+//
+// Dulu isi FAQ tertulis di konten.js, jadi tiap jawaban yang berubah harus
+// lewat kode. Sekarang satu baris web_seksi (halaman 'faq', blok 'tanya') satu
+// pertanyaan: judul = pertanyaan, teks = jawaban, subjudul = kelompoknya.
+
+function tanya(id, urutan, kelompok, q, a, aktif) {
+  return seksi({ id: id, halaman: 'faq', blok: 'tanya', urutan: urutan,
+                 subjudul: kelompok, judul: q, teks: a, aktif: aktif !== false });
+}
+
+const WA = 'https://wa.me/628815865698';
+
+test('FAQ dikelompokkan menurut kelompoknya, sesuai urutan', function () {
+  const html = RENDER.faq(data({ seksi: [
+    tanya(1, 1, 'Tentang kopinya', 'Apakah halal?', 'Ya, bersertifikat halal.'),
+    tanya(2, 2, 'Tentang kopinya', 'Berapa lama tahan?', 'Biji 3 bulan, bubuk 1 bulan.'),
+    tanya(3, 3, 'Pesan dan pengiriman', 'Kapan dikirim?', 'Dalam 1 sampai 3 hari kerja.')
+  ] }), WA);
+  assert.match(html, /<h1>Pertanyaan yang Sering Ditanyakan<\/h1>/);
+  assert.match(html, /<h2 id="tentang-kopinya">Tentang kopinya<\/h2>[\s\S]*Apakah halal\?[\s\S]*Berapa lama tahan\?[\s\S]*<h2 id="pesan-dan-pengiriman">Pesan dan pengiriman<\/h2>[\s\S]*Kapan dikirim\?/);
+  assert.match(html, /<details class="tanya"><summary>Apakah halal\?<\/summary><p>Ya, bersertifikat halal\.<\/p><\/details>/);
+  assert.match(html, new RegExp('href="' + WA.replace(/[./]/g, '\\$&') + '"'));
+});
+
+test('FAQ: teks dari admin di-escape, baris tanpa pertanyaan atau jawaban dilewati', function () {
+  const html = RENDER.faq(data({ seksi: [
+    tanya(1, 1, null, 'Pakai <b>tag</b>?', 'Jawaban & "kutip"'),
+    tanya(2, 2, null, 'Belum dijawab?', null),
+    tanya(3, 3, null, null, 'Jawaban tanpa pertanyaan')
+  ] }), WA);
+  assert.match(html, /Pakai &lt;b&gt;tag&lt;\/b&gt;\?/);
+  assert.doesNotMatch(html, /<b>tag<\/b>/);
+  assert.doesNotMatch(html, /Belum dijawab/);
+  assert.doesNotMatch(html, /Jawaban tanpa pertanyaan/);
+});
+
+test('FAQ yang disembunyikan tidak tayang', function () {
+  const html = RENDER.faq(RENDER.saringAktif(data({ seksi: [
+    tanya(1, 1, 'A', 'Tampil?', 'Ya tampil.'),
+    tanya(2, 2, 'A', 'Rahasia?', 'Disembunyikan.', false)
+  ] })), WA);
+  assert.match(html, /Tampil\?/);
+  assert.doesNotMatch(html, /Rahasia\?/);
+});
+
+test('FAQ kosong tetap punya halaman yang jujur dan jalan ke WhatsApp', function () {
+  const html = RENDER.faq(data({ seksi: [] }), WA);
+  assert.match(html, /<h1>Pertanyaan yang Sering Ditanyakan<\/h1>/);
+  assert.match(html, /wa\.me/);
+  assert.doesNotMatch(html, /<details/);
+});
+
+test('data terstruktur FAQPage mengikuti isi FAQ', function () {
+  const j = RENDER.faqJsonld(data({ seksi: [
+    tanya(1, 1, 'A', 'Apakah halal?', 'Ya.'),
+    tanya(2, 2, 'A', 'Tanpa jawaban?', null)
+  ] }));
+  assert.strictEqual(j['@type'], 'FAQPage');
+  assert.strictEqual(j.mainEntity.length, 1);
+  assert.strictEqual(j.mainEntity[0].name, 'Apakah halal?');
+  assert.strictEqual(j.mainEntity[0].acceptedAnswer.text, 'Ya.');
+  assert.strictEqual(RENDER.faqJsonld(data({ seksi: [] })), null);
+});

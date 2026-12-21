@@ -31,7 +31,7 @@
  * Alamat usaha sengaja tidak dipajang -- keputusan pemilik di hari yang sama;
  * pembeli diarahkan ke WhatsApp.
  *
- * FAQ dan halaman reseller (2026-12-17) memakai fakta dari pemilik dan dari
+ * Halaman reseller (2026-12-17) memakai fakta dari pemilik dan dari
  * "Keterangan Barang" di daftar harga offline-nya: grade, proses, dan biji
  * utuh atau pecah tiap produk. Panduan gilingannya sama dengan gambar panduan
  * di galeri produk. Syarat reseller (minimal order, potongan) belum ada dan
@@ -245,60 +245,6 @@ const halaman = [
       { p: 'Situs ini memakai Cloudflare Web Analytics, yang menghitung kunjungan tanpa cookie dan ' +
            'tanpa membentuk profil pengunjung. Keranjang belanjamu disimpan di peramban sendiri, ' +
            'bukan di server kami, dan hilang saat kamu membersihkan data peramban.' }
-    ]
-  },
-
-  {
-    slug: 'faq',
-    judul: 'Pertanyaan yang Sering Ditanyakan',
-    ringkas: 'Beda Original dan Premium, halal, umur simpan, gilingan, cara pesan, dan pengiriman kopi Gemeos Coffee.',
-    blok: [
-      { h: 'Tentang kopinya' },
-      { tanya: { q: 'Apa beda Original dan Premium?',
-        a: 'Premium memakai biji utuh, Original memakai biji pecah hasil sortir. Pada Arabika Puntang, ' +
-           'Premium adalah Grade 1 proses natural anaerobic dengan keasaman tinggi, sedangkan Original ' +
-           'adalah Grade 3 proses natural dengan keasaman yang lebih seimbang. Pada Robusta Puntang, ' +
-           'keduanya Grade 3: Premium biji utuh dengan rasa strong dan bold, Original biji pecah dengan ' +
-           'body sedang.' } },
-      { tanya: { q: 'Saya pilih Original tapi minta biji, kenapa harganya ikut Premium?',
-        a: 'Karena biji utuh adalah Premium. Original berupa biji pecah, jadi pesanan Original dalam bentuk ' +
-           'biji sebenarnya meminta biji utuh, dan harganya mengikuti harga Premium untuk ukuran yang sama. ' +
-           'Kalau digiling, Original tetap dengan harga Original.' } },
-      { tanya: { q: 'House Blend itu campuran apa?',
-        a: 'Campuran 50% Robusta dan 50% Arabika proses semiwash. House Blend Premium memakai keduanya ' +
-           'dari Grade 1, House Blend Original dari Grade 3.' } },
-      { tanya: { q: 'Commodity Blend itu kopi apa?',
-        a: 'Arabika 100% proses semiwash, Grade 2. Tersedia dari ukuran 100 g sampai 1 kg.' } },
-      { tanya: { q: 'Apakah kopi Gemeos Coffee halal?',
-        a: 'Ya. Kopi kami bersertifikat halal dengan nomor ID32110053138700426.' } },
-      { tanya: { q: 'Berapa lama kopinya bisa disimpan?',
-        a: 'Dalam bentuk biji paling lama 3 bulan. Kopi bubuk sebaiknya dihabiskan dalam 1 bulan, karena ' +
-           'aromanya lebih cepat hilang setelah digiling. Simpan dalam kemasan yang tertutup rapat, jauh ' +
-           'dari panas, lembap, dan sinar matahari langsung.' } },
-      { tanya: { q: 'Gilingan mana yang cocok untuk alat seduh saya?',
-        a: 'Halus untuk AeroPress, espresso, dan tubruk. Sedang untuk V60, Vietnam drip, dan Kalita Wave. ' +
-           'Kasar untuk French press, Chemex, dan cold drip. Kalau ingin menggiling sendiri, pilih biji.' } },
-
-      { h: 'Pesan dan pengiriman' },
-      { tanya: { q: 'Bagaimana cara memesan?',
-        a: 'Pilih kopi, ukuran, dan gilingannya, lalu tambahkan ke keranjang. Di keranjang, tekan Pesan ' +
-           'lewat WhatsApp: pesananmu terkirim lengkap ke chat kami, lalu kami balas dengan ongkir dan ' +
-           'cara pembayarannya.' } },
-      { tanya: { q: 'Berapa ongkirnya?',
-        a: 'Ongkir dihitung dari kota tujuan dan berat paket. Kami sebutkan di WhatsApp setelah kamu ' +
-           'mengirim alamat, sebelum kamu membayar.' } },
-      { tanya: { q: 'Kapan pesanan saya dikirim?',
-        a: 'Kopi disangrai dan dikemas setelah pembayaran diterima, lalu diserahkan ke kurir dalam ' +
-           '1 sampai 3 hari kerja.' } },
-      { tanya: { q: 'Bagaimana kalau paket saya rusak atau hilang?',
-        a: 'Rekam video saat membuka paket, tanpa potongan, lalu hubungi kami paling lambat 2 x 24 jam ' +
-           'sejak paket diterima. Paket yang hilang atau rusak di tangan kurir kami ganti lebih dulu. ' +
-           'Selengkapnya ada di halaman Retur & Penukaran.' } },
-      { tanya: { q: 'Apakah bisa beli untuk dijual lagi?',
-        a: 'Bisa. Kami punya harga khusus untuk reseller, kedai kopi, dan toko. Lihat halaman Jadi Reseller.' } },
-
-      { h: 'Masih ada pertanyaan?' },
-      { tombol: { teks: 'Tanya lewat WhatsApp', ke: WHATSAPP } }
     ]
   },
 

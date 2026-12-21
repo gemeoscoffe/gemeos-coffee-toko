@@ -264,6 +264,53 @@
       .sort(function (a, b) { return a.urutan - b.urutan; });
   }
 
+  // FAQ dari web_seksi (halaman 'faq', blok 'tanya'): judul = pertanyaan,
+  // teks = jawaban, subjudul = kelompoknya. Disunting pemilik di /admin sejak
+  // 2026-12-21; sebelumnya tertulis di konten.js dan tiap jawaban yang
+  // berubah harus lewat kode. Baris tanpa pertanyaan atau tanpa jawaban
+  // dilewati -- itu baris yang baru dibuat dan belum selesai diisi.
+  function idJudul(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  function tanyaFaq(data) {
+    return seksiDari(data, 'faq', 'tanya').filter(function (s) { return s.judul && s.teks; });
+  }
+
+  function faq(data, waDasar) {
+    let kelompok = null;
+    const isi = tanyaFaq(data).map(function (s) {
+      const k = (s.subjudul || '').trim();
+      const kepala = k && k !== kelompok ? '<h2 id="' + idJudul(k) + '">' + esc(k) + '</h2>' : '';
+      kelompok = k;
+      return kepala + '<details class="tanya"><summary>' + esc(s.judul) + '</summary>' +
+        '<p>' + esc(s.teks) + '</p></details>';
+    }).join('');
+
+    return '<div class="wrap"><article class="tulisan-halaman">' +
+      '<span class="plat">Gemeos Coffee</span>' +
+      '<h1>Pertanyaan yang Sering Ditanyakan</h1>' +
+      (isi || '<p>Daftar pertanyaan sedang kami susun. Sementara itu, tanyakan langsung lewat WhatsApp.</p>') +
+      '<h2 id="masih-ada-pertanyaan">Masih ada pertanyaan?</h2>' +
+      '<p><a class="tombol amber" href="' + esc(waDasar || '/kontak/') + '"' +
+        (waDasar ? ' target="_blank" rel="noopener"' : '') + '>Tanya lewat WhatsApp</a></p>' +
+    '</article></div>';
+  }
+
+  // Data terstruktur FAQPage, supaya pertanyaannya bisa tampil langsung di
+  // hasil pencarian begitu situs boleh diindeks. Null kalau FAQ masih kosong.
+  function faqJsonld(data) {
+    const rows = tanyaFaq(data);
+    if (!rows.length) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: rows.map(function (s) {
+        return { '@type': 'Question', name: s.judul, acceptedAnswer: { '@type': 'Answer', text: s.teks } };
+      })
+    };
+  }
+
   function seksiSatu(data, halaman, blok) {
     return seksiDari(data, halaman, blok)[0] || null;
   }
@@ -1193,6 +1240,8 @@
     eksklusifBeranda: eksklusifBeranda,
     MARKETPLACE: MARKETPLACE,
     saringAktif: saringAktif,
+    faq: faq,
+    faqJsonld: faqJsonld,
     MARKETPLACES: MARKETPLACES
   };
 

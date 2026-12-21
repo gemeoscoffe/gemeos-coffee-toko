@@ -151,6 +151,19 @@ const SEKSI_BENTUK = {
     foto: 'Foto lebar di bawah judul'
   },
 
+  'faq/tanya': {
+    nama: 'Tanya-jawab',
+    catatan: 'Satu kartu satu pertanyaan di halaman /faq/. <b>Kelompok</b> jadi judul kecil di atasnya ' +
+      '&mdash; pertanyaan berurutan dengan kelompok yang sama digabung di bawah satu judul. Pertanyaan ' +
+      'atau jawaban yang masih kosong tidak tampil.',
+    banyak: true,
+    kolom: [
+      { k: 'subjudul', label: 'Kelompok', ph: 'Tentang kopinya', kecil: true },
+      { k: 'judul', label: 'Pertanyaan', ph: 'Apakah kopinya halal?' },
+      { k: 'teks', label: 'Jawaban', panjang: true, ph: '' }
+    ]
+  },
+
   'tentang/isi': {
     nama: 'Bagian Tentang Kami',
     catatan: 'Bagian bertumpuk di bawah kepala halaman. Foto berselang-seling kiri-kanan dengan sendirinya.',
@@ -171,7 +184,8 @@ const SEKSI_BENTUK = {
 const SEKSI_LAYAR = {
   'toko-seksi-depan':   ['home/hero', 'home/spanduk', 'home/eksklusif', 'home/alasan',
                          'home/spanduk-geser', 'home/cerita', 'home/testimoni', 'home/lokasi'],
-  'toko-seksi-tentang': ['tentang/hero', 'tentang/isi']
+  'toko-seksi-tentang': ['tentang/hero', 'tentang/isi'],
+  'toko-seksi-faq':     ['faq/tanya']
 };
 
 function seksiKunci(s) { return s.halaman + '/' + s.blok; }
