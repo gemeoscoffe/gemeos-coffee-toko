@@ -262,6 +262,12 @@ function halaman(opsi) {
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="color-scheme" content="light dark">\n' +
     TEMA_AWAL +
+    // Inter, huruf yang sama dengan konten Instagram toko. display=swap: teks
+    // langsung tampil dengan huruf sistem lalu berganti begitu Inter termuat,
+    // bukan halaman kosong menunggu berkas huruf.
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">\n' +
     '<link rel="stylesheet" href="/etalase.css">\n' +
     (opsi.jsonld ? '<script type="application/ld+json">' + JSON.stringify(opsi.jsonld) + '</script>\n' : '') +
     '</head>\n<body>\n' +

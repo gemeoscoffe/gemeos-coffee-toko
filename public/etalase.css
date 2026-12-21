@@ -49,11 +49,12 @@
      keterbacaan. Yang dipakai versi yang jauh lebih terang. */
   --gelap-merah:       #FF8A7C;
 
-  /* Seluruh situs memakai sans-serif (pemilik, 2026-12-21). --serif dulu
-     Georgia untuk judul dan harga, --data huruf mesin ketik untuk label kecil.
-     Namanya dibiarkan supaya puluhan aturan di bawah tidak perlu disentuh;
-     isinya sekarang huruf yang sama dengan teks biasa. */
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Seluruh situs memakai Inter (pemilik, 2026-12-21), huruf yang sama
+     dengan konten Instagram @gemeoscoffee_. --serif dulu Georgia untuk judul
+     dan harga, --data huruf mesin ketik untuk label kecil. Namanya dibiarkan
+     supaya puluhan aturan di bawah tidak perlu disentuh. Inter dimuat dari
+     Google Fonts di <head>; selama belum termuat, huruf sistem yang dipakai. */
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: var(--sans);
   --data: var(--sans);
 
@@ -144,9 +145,11 @@ img { max-width: 100%; display: block; }
   color: var(--kabut);
 }
 
+/* Judul tebal dan rapat seperti judul di konten Instagram: Inter ExtraBold
+   untuk h1, Bold untuk h2. */
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(38px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.025em; }
-h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.1; letter-spacing: -0.02em; }
+h1 { font-size: clamp(38px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; }
+h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; }
 h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
 
 /* ---------------------------------------------------------------------------
@@ -554,7 +557,7 @@ section { padding: 72px 0; }
   font-variant-numeric: tabular-nums;
 }
 
-.harga b { font-family: var(--serif); font-size: 21px; font-weight: 600; }
+.harga b { font-family: var(--serif); font-size: 21px; font-weight: 700; }
 .harga .plat { font-size: 10px; }
 
 .kartu .lanjut {
@@ -619,7 +622,7 @@ section { padding: 72px 0; }
 .beli h1 { font-size: clamp(30px, 3.4vw, 44px); }
 
 .harga-besar { display: flex; align-items: baseline; gap: 14px; font-variant-numeric: tabular-nums; }
-.harga-besar b { font-family: var(--serif); font-size: 36px; font-weight: 600; letter-spacing: -0.02em; }
+.harga-besar b { font-family: var(--serif); font-size: 36px; font-weight: 800; letter-spacing: -0.02em; }
 .harga-besar s { font-size: 17px; color: var(--kabut); }
 
 .pilihan { display: flex; flex-direction: column; gap: 10px; }
