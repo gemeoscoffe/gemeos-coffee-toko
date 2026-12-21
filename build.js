@@ -282,10 +282,11 @@ function halaman(opsi) {
         // Jumlah barang diisi JavaScript dari keranjang di peramban ini. Dibangun
         // kosong karena berkas HTML yang sama dikirim ke semua orang -- angka
         // apa pun yang dicetak di sini akan salah bagi hampir semuanya.
-        // Di ponsel yang tampil ikonnya saja. Dengan lima tautan berupa kata,
-        // menunya jadi lebih lebar dari layar dan seluruh situs bisa digeser
-        // mendatar -- dan yang hilang bukan cuma kerapian: halaman yang
-        // meleset ke samping membuat tombol di tepi kanan sulit dijangkau.
+        // Keranjang dan tombol tema berdiri di luar daftar menu: di ponsel
+        // keduanya naik ke baris merek, sehingga baris menu cukup untuk empat
+        // kata tanpa ada yang patah jadi dua baris.
+      '</nav>' +
+      '<div class="bar-aksi">' +
         '<a class="tautan-keranjang" href="/keranjang/"' +
           (opsi.alamat === '/keranjang/' ? ' aria-current="page"' : '') + '>' +
           '<svg class="ikon-keranjang" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -295,7 +296,7 @@ function halaman(opsi) {
           '<span class="teks-keranjang">Keranjang</span>' +
           '<span class="jumlah-keranjang" id="jumlah-keranjang" hidden></span></a>' +
         tombolTema() +
-      '</nav>' +
+      '</div>' +
     '</div></header>\n' +
     '<main>' + opsi.isi + '</main>\n' +
     kaki() + '\n' +

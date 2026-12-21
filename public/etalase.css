@@ -194,9 +194,13 @@ h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
 
 .merek span { color: var(--amber); }
 
-.bar nav { display: flex; gap: 26px; margin-left: auto; font-size: 14px; }
-.bar nav a { text-decoration: none; color: var(--kabut); }
-.bar nav a:hover { color: var(--tinta); }
+/* align-items: center -- tanpa ini tiap tautan menempel ke atas kotaknya
+   sementara baris menu setinggi tombol tema, dan "Keranjang" yang diratakan
+   sendiri ke tengah tampak lebih rendah dari Home, Shop, dan seterusnya. */
+.bar nav { display: flex; align-items: center; gap: 26px; margin-left: auto; font-size: 14px; }
+.bar-aksi { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+.bar nav a, .bar-aksi a { position: relative; text-decoration: none; color: var(--kabut); white-space: nowrap; }
+.bar nav a:hover, .bar-aksi a:hover { color: var(--tinta); }
 
 /* Di ponsel merek dan menu tidak muat sebaris -- dengan lima tautan, menunya
    sendiri lebih lebar dari layar dan seluruh halaman jadi bisa digeser
@@ -207,11 +211,26 @@ h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
    Padding tegaknya dikurangi supaya kepala halaman yang menempel di atas layar
    tidak memakan dua kali lipat tinggi hanya karena jadi dua baris. */
 @media (max-width: 700px) {
-  .bar .wrap { flex-wrap: wrap; gap: 10px; padding-top: 11px; padding-bottom: 11px; }
-  .bar nav { margin-left: 0; width: 100%; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .bar .wrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "merek aksi" "menu menu";
+    gap: 10px 14px;
+    padding-top: 11px;
+    padding-bottom: 13px;
+  }
+  .bar .merek { grid-area: merek; }
+  .bar-aksi { grid-area: aksi; gap: 14px; }
+  .bar nav { grid-area: menu; margin-left: 0; justify-content: space-between; gap: 8px; font-size: 14px; }
 }
 
-@media (max-width: 360px) { .bar nav { font-size: 12px; gap: 8px; } }
+@media (max-width: 360px) { .bar nav { font-size: 13px; } }
+
+/* Kalimat pengumuman di bilah paling atas dibuat muat satu baris di ponsel;
+   dua baris huruf kapital berjarak lebar memakan tempat di atas layar. */
+@media (max-width: 480px) {
+  .siar { padding: 8px 12px; font-size: 9.5px; letter-spacing: 0.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 
 /* ---------------------------------------------------------------------------
    Tombol
@@ -514,6 +533,18 @@ section { padding: 72px 0; }
    terlihat di layar penguji dan selalu terlihat di layar pembeli. */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 28px; }
 
+/* Di ponsel dua kartu per baris, seperti marketplace. Satu kartu selebar layar
+   membuat empat produk butuh empat kali gulir penuh. */
+@media (max-width: 560px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 22px 12px; }
+  .grid .isi { padding-top: 10px; gap: 4px; }
+  .grid .isi h3 { font-size: 15px; line-height: 1.25; }
+  .grid .isi .asal { font-size: 11.5px; line-height: 1.4; }
+  .grid .harga { padding-top: 8px; gap: 2px 6px; flex-wrap: wrap; }
+  .grid .harga b { font-size: 16px; }
+  .grid .kartu .lanjut { margin-top: 8px; font-size: 10px; letter-spacing: 0.1em; }
+}
+
 .kartu { display: flex; flex-direction: column; text-decoration: none; }
 
 .foto {
@@ -621,7 +652,15 @@ section { padding: 72px 0; }
 
 .beli h1 { font-size: clamp(30px, 3.4vw, 44px); }
 
-.harga-besar { display: flex; align-items: baseline; gap: 14px; font-variant-numeric: tabular-nums; }
+.harga-besar { display: flex; align-items: baseline; gap: 14px; margin: 0; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+/* Di ponsel jarak antarbagian dirapatkan, supaya tombol "Tambah ke keranjang"
+   tidak terdorong jauh ke bawah oleh ruang kosong. */
+@media (max-width: 900px) {
+  .produk-atas { padding-top: 16px; padding-bottom: 40px; }
+  .beli { gap: 16px; }
+  .harga-besar b { font-size: 30px; }
+}
 .harga-besar b { font-family: var(--serif); font-size: 36px; font-weight: 800; letter-spacing: -0.02em; }
 .harga-besar s { font-size: 17px; color: var(--kabut); }
 
@@ -700,7 +739,13 @@ footer { background: var(--sangrai); color: var(--susu); margin-top: 40px; }
 .kaki-grid { display: grid; grid-template-columns: 1.6fr 1fr 1.1fr 1.3fr; gap: 40px; padding: 56px 0 34px; }
 
 @media (max-width: 1000px) { .kaki-grid { grid-template-columns: 1fr 1fr; gap: 32px 40px; } }
-@media (max-width: 760px) { .kaki-grid { grid-template-columns: 1fr; gap: 28px; } }
+/* Di ponsel daftar tautannya dua kolom; satu kolom membuat lima belas tautan
+   berderet sepanjang beberapa layar. Bagian merek tetap selebar penuh. */
+@media (max-width: 760px) {
+  .kaki-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .kaki-grid section:first-child { grid-column: 1 / -1; }
+  .kaki-grid a { overflow-wrap: anywhere; }
+}
 
 .kaki-grid section { padding: 0; display: flex; flex-direction: column; gap: 11px; }
 .kaki-grid .merek { color: var(--susu); }
@@ -749,12 +794,16 @@ footer { background: var(--sangrai); color: var(--susu); margin-top: 40px; }
    yang gagal dimuat.
    =========================================================================== */
 
-.bar nav a[aria-current="page"] { color: var(--tinta); }
+.bar nav a[aria-current="page"], .bar-aksi a[aria-current="page"] { color: var(--tinta); }
+/* Garisnya diletakkan di luar alur, supaya tautan yang sedang aktif tidak
+   lebih tinggi dari tetangganya dan teksnya tetap sebaris. */
 .bar nav a[aria-current="page"]::after {
   content: "";
-  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
   height: 2px;
-  margin-top: 4px;
   background: var(--amber);
 }
 
@@ -1262,10 +1311,18 @@ footer { background: var(--sangrai); color: var(--susu); margin-top: 40px; }
 /* Di ponsel kartunya jadi dua baris: foto dan tulisan di atas, pengatur jumlah
    dan harga di bawah. Lima kolom pada layar 360 px membuat harganya terpotong. */
 @media (max-width: 620px) {
-  .k-baris { grid-template-columns: 64px 1fr auto; row-gap: 12px; }
-  .k-baris img, .k-nofoto { width: 64px; height: 64px; }
-  .k-jumlah { grid-column: 2; }
-  .k-harga { grid-column: 3; }
+  .k-baris {
+    grid-template-columns: 64px 1fr auto;
+    grid-template-areas: "foto tulisan buang" "foto jumlah harga";
+    align-items: start;
+    row-gap: 12px;
+  }
+  .k-baris img, .k-nofoto { grid-area: foto; width: 64px; height: 64px; }
+  .k-tulisan { grid-area: tulisan; }
+  /* Tombol hapus di pojok kanan atas baris, tidak jatuh ke baris sendiri. */
+  .k-buang { grid-area: buang; }
+  .k-jumlah { grid-area: jumlah; }
+  .k-harga { grid-area: harga; align-self: center; }
 }
 
 /* Di layar paling sempit, baris "Rp177.200 / bungkus" yang membuat kolom harga
