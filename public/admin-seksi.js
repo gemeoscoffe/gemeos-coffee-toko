@@ -65,22 +65,26 @@ const SEKSI_BENTUK = {
     banyak: true,
     kolom: [
       { k: 'judul', label: 'Keterangan gambar', ph: 'Juara 1 Tokopedia Paling Nyam 2024' },
-      { k: 'subjudul', label: 'Ketik "penuh" untuk melebar sampai tepi layar', ph: '', kecil: true },
-      { k: 'tombol_url', label: 'Dibuka ke mana kalau diklik (opsional)', ph: '/shop/', kecil: true }
+      { k: 'subjudul', label: 'Lebar', ph: 'kosong = selebar halaman', kecil: true,
+        bantuan: 'Ketik &ldquo;penuh&rdquo; supaya melebar sampai tepi layar.' },
+      { k: 'tombol_url', label: 'Tautan (opsional)', ph: '/shop/', kecil: true,
+        bantuan: 'Halaman yang dibuka kalau spanduknya diklik.' }
     ],
     foto: 'Gambar spanduk'
   },
 
   'home/spanduk-geser': {
     nama: 'Spanduk bergulir',
-    catatan: 'Beberapa spanduk dalam satu barisan yang bisa digeser, dengan panah kiri-kanan. Letaknya di ' +
-      'bawah bagian Eksklusif. Panahnya hanya muncul kalau spanduknya lebih dari yang muat di layar &mdash; ' +
-      'satu spanduk saja tidak akan menampilkan panah, dan memang tidak perlu. ' +
+    catatan: 'Beberapa spanduk dalam satu barisan yang bergeser sendiri tiap 6 detik &mdash; dari yang ' +
+      'pertama sampai yang terakhir, lalu kembali ke awal. Letaknya di bawah bagian Eksklusif. Selama ' +
+      'kursor ada di atasnya barisan itu diam, dan tiap kali disentuh atau digeser tangan hitungannya mulai ' +
+      'lagi dari nol. Panah kiri-kanan tetap ada. Satu spanduk saja tidak bergeser dan tidak berpanah. ' +
       '<b>Keterangan gambar wajib diisi</b>, alasannya sama dengan spanduk di atas.',
     banyak: true,
     kolom: [
       { k: 'judul', label: 'Keterangan gambar', ph: 'Promo gratis ongkir Agustus' },
-      { k: 'tombol_url', label: 'Dibuka ke mana kalau diklik (opsional)', ph: '/shop/', kecil: true }
+      { k: 'tombol_url', label: 'Tautan (opsional)', ph: '/shop/', kecil: true,
+        bantuan: 'Halaman yang dibuka kalau spanduknya diklik.' }
     ],
     foto: 'Gambar spanduk'
   },
@@ -241,28 +245,50 @@ function renderSeksiKotak(s, kolom) {
   const atribut = 'class="seksi-isi" data-id="' + s.id + '" data-kolom="' + kolom.k + '" ' +
     'placeholder="' + esc(kolom.ph || '') + '"';
 
-  return '<div style="' + (kolom.kecil ? 'width:230px' : 'flex:1;min-width:260px') + '">' +
+  // Kotak panjang (textarea) selalu mengambil satu baris sendiri: kalau berbagi
+  // baris dengan kotak pendek, kotak pendeknya turun ke dasar textarea dan
+  // labelnya melayang di tengah. Lebar tiap jenis diatur di styles.css.
+  const kelas = 'isian' + (kolom.panjang ? ' isian-panjang' : (kolom.kecil ? ' isian-kecil' : ''));
+
+  return '<div class="' + kelas + '">' +
     '<label>' + kolom.label + '</label>' +
     (kolom.panjang
       ? '<textarea ' + atribut + ' rows="4">' + esc(nilai) + '</textarea>'
       : '<input ' + atribut + ' value="' + esc(nilai) + '">') +
+    (kolom.bantuan ? '<p class="isian-bantuan">' + kolom.bantuan + '</p>' : '') +
+  '</div>';
+}
+
+// Foto dan video digambar dengan bentuk yang sama: pratinjau kecil di kiri,
+// pilihan berkas dan tombol hapus di kanannya. Kotak pratinjaunya tetap ada
+// sebelum berkasnya diunggah, supaya tombol di sebelahnya tidak melompat begitu
+// fotonya masuk.
+function renderSeksiMedia(m) {
+  return '<div class="media-isian">' +
+    '<div class="media-pratinjau">' + m.pratinjau + '</div>' +
+    '<div class="media-isi">' +
+      '<label>' + m.label + '</label>' +
+      '<div class="media-tombol">' + m.isian + (m.hapus || '') + '</div>' +
+      (m.bantuan ? '<p class="isian-bantuan">' + m.bantuan + '</p>' : '') +
+      m.status +
+    '</div>' +
   '</div>';
 }
 
 function renderSeksiFoto(s, bentuk) {
   if (!bentuk.foto) return '';
 
-  return '<div class="row" style="align-items:flex-end">' +
-      '<div><label>' + bentuk.foto + '</label>' +
-        '<input type="file" class="seksi-foto-file" data-id="' + s.id + '" accept="image/*"></div>' +
-      (s.foto_path
-        ? '<div class="seksi-pratinjau">' +
-            '<img src="' + esc(seksiUrlFoto(s, 400)) + '" alt="" loading="lazy">' +
-            '<button class="btn-secondary seksi-foto-hapus" data-id="' + s.id + '">Hapus Foto</button>' +
-          '</div>'
-        : '<p class="muted" style="font-size:13px;margin:0 0 6px">Belum ada foto.</p>') +
-    '</div>' +
-    '<p class="seksi-status" data-id="' + s.id + '" style="margin:6px 0 0;font-size:13px"></p>';
+  return renderSeksiMedia({
+    label: bentuk.foto,
+    pratinjau: s.foto_path
+      ? '<img src="' + esc(seksiUrlFoto(s, 400)) + '" alt="" loading="lazy">'
+      : '<span>Belum ada foto</span>',
+    isian: '<input type="file" class="seksi-foto-file" data-id="' + s.id + '" accept="image/*">',
+    hapus: s.foto_path
+      ? '<button class="btn-secondary btn-hapus seksi-foto-hapus" data-id="' + s.id + '">Hapus Foto</button>'
+      : '',
+    status: '<p class="seksi-status status-teks" data-id="' + s.id + '"></p>'
+  });
 }
 
 // Batas 45 MB, bukan angka bulat yang enak dilihat: Supabase menolak unggahan
@@ -278,40 +304,42 @@ const SEKSI_VIDEO_MAKS = 45 * 1024 * 1024;
 function renderSeksiVideo(s, bentuk) {
   if (!bentuk.video) return '';
 
-  return '<div class="row" style="align-items:flex-end">' +
-      '<div><label>' + bentuk.video + '</label>' +
-        '<input type="file" class="seksi-video-file" data-id="' + s.id + '" accept="video/mp4,video/webm"></div>' +
-      (s.video_path
-        ? '<div class="seksi-pratinjau">' +
-            '<video src="' + esc(SUPABASE_URL + '/storage/v1/object/public/' + SEKSI_BUCKET + '/' + s.video_path) +
-              '" muted playsinline preload="metadata"></video>' +
-            '<button class="btn-secondary seksi-video-hapus" data-id="' + s.id + '">Hapus Video</button>' +
-          '</div>'
-        : '<p class="muted" style="font-size:13px;margin:0 0 6px">Belum ada video. Tanpa video, hero tampil polos dengan garis konturnya.</p>') +
-    '</div>' +
-    '<p class="note" style="margin:6px 0 0">Tanpa suara dan berulang sendiri &mdash; audio di dalamnya tidak akan pernah terdengar, ' +
-      'jadi lebih baik dibuang sebelum diunggah. Usahakan di bawah 5 MB: berkas ini diunduh tiap kali halaman depan dibuka.</p>' +
-    '<p class="seksi-video-status" data-id="' + s.id + '" style="margin:6px 0 0;font-size:13px"></p>';
+  return renderSeksiMedia({
+    label: bentuk.video,
+    pratinjau: s.video_path
+      ? '<video src="' + esc(SUPABASE_URL + '/storage/v1/object/public/' + SEKSI_BUCKET + '/' + s.video_path) +
+          '" muted playsinline preload="metadata"></video>'
+      : '<span>Belum ada video</span>',
+    isian: '<input type="file" class="seksi-video-file" data-id="' + s.id + '" accept="video/mp4,video/webm">',
+    hapus: s.video_path
+      ? '<button class="btn-secondary btn-hapus seksi-video-hapus" data-id="' + s.id + '">Hapus Video</button>'
+      : '',
+    bantuan: (s.video_path ? '' : 'Tanpa video, hero tampil polos dengan garis konturnya. ') +
+      'Tanpa suara dan berulang sendiri &mdash; audio di dalamnya tidak akan pernah terdengar, jadi lebih ' +
+      'baik dibuang sebelum diunggah. Usahakan di bawah 5 MB: berkas ini diunduh tiap kali halaman depan dibuka.',
+    status: '<p class="seksi-video-status status-teks" data-id="' + s.id + '"></p>'
+  });
 }
 
 function renderSeksiBaris(s, bentuk, nomor) {
-  return '<div class="seksi-baris">' +
+  // Bagian yang disembunyikan tetap bisa disunting, tapi tampak redup supaya
+  // tidak disangka sedang tayang.
+  return '<div class="seksi-baris' + (s.aktif ? '' : ' seksi-mati') + '">' +
     '<div class="seksi-kepala">' +
       '<span class="plat-admin">' + (bentuk.banyak ? '#' + nomor : 'Bagian') + '</span>' +
       '<label class="toko-switch" title="Tampilkan bagian ini di website">' +
-        '<input type="checkbox" class="seksi-aktif" data-id="' + s.id + '"' + (s.aktif ? ' checked' : '') + '>' +
+        '<input type="checkbox" class="seksi-aktif" data-id="' + s.id + '"' + (s.aktif ? ' checked' : '') + '> ' +
+        (s.aktif ? 'Tampil' : 'Disembunyikan') +
       '</label>' +
-      '<span class="muted" style="font-size:12px">' + (s.aktif ? 'Tampil' : 'Disembunyikan') + '</span>' +
       (bentuk.banyak
-        ? '<div style="margin-left:auto;display:flex;gap:8px;align-items:center">' +
-            '<label style="margin:0">Urutan</label>' +
-            '<input class="seksi-isi" type="number" data-id="' + s.id + '" data-kolom="urutan" ' +
-              'value="' + Number(s.urutan) + '" style="width:74px">' +
-            '<button class="btn-secondary seksi-hapus" data-id="' + s.id + '">Hapus</button>' +
+        ? '<div class="seksi-kendali">' +
+            '<label>Urutan <input class="seksi-isi isian-angka" type="number" data-id="' + s.id + '" data-kolom="urutan" ' +
+              'value="' + Number(s.urutan) + '"></label>' +
+            '<button class="btn-secondary btn-hapus seksi-hapus" data-id="' + s.id + '">Hapus</button>' +
           '</div>'
         : '') +
     '</div>' +
-    '<div class="row">' + bentuk.kolom.map(function(k) { return renderSeksiKotak(s, k); }).join('') + '</div>' +
+    '<div class="row isian-baris">' + bentuk.kolom.map(function(k) { return renderSeksiKotak(s, k); }).join('') + '</div>' +
     renderSeksiVideo(s, bentuk) +
     renderSeksiFoto(s, bentuk) +
   '</div>';
@@ -328,8 +356,8 @@ function renderSeksiKartu(kunci) {
       ? baris.map(function(s, i) { return renderSeksiBaris(s, bentuk, i + 1); }).join('')
       : '<p class="muted">Belum ada isinya.</p>') +
     (bentuk.banyak
-      ? '<button class="btn-secondary seksi-tambah" data-kunci="' + kunci + '" style="margin-top:10px">' +
-          'Tambah ' + bentuk.nama + '</button>'
+      ? '<button class="btn-secondary seksi-tambah" data-kunci="' + kunci + '">' +
+          '+ Tambah ' + bentuk.nama + '</button>'
       : '') +
   '</div>';
 }

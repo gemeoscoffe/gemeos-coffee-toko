@@ -30,7 +30,7 @@ async function loadOngkirPage() {
     setelan.forEach(function(s) { ONGKIR_SETELAN[s.kunci] = s.nilai; });
     renderOngkir();
   } catch (err) {
-    el.innerHTML = '<p class="muted" style="color:var(--red)">Gagal memuat: ' + esc(err.message) + '</p>';
+    el.innerHTML = '<p class="peringatan">Gagal memuat: ' + esc(err.message) + '</p>';
   }
 }
 
@@ -45,23 +45,26 @@ function renderOngkir() {
     // memang ingin gratis, ambang di bawah yang dipakai -- bukan tarif nol,
     // yang tidak terlihat sebagai keputusan dari mana pun.
     (belum.length
-      ? '<p style="color:var(--red);font-size:13px;margin:0 0 10px">' + belum.length +
+      ? '<p class="peringatan">' + belum.length +
         ' zona sudah tampil tapi tarifnya masih nol &mdash; pembeli di sana akan dikirimi gratis.</p>'
       : '') +
-    '<div class="table-scroll"><table><thead><tr>' +
+    // Di HP tabel ini digambar sebagai kartu, dan `data-label` jadi nama kolomnya --
+    // tanpa itu kotak tarif dan kotak urutan tampil sebagai dua angka tanpa nama.
+    '<div class="table-scroll"><table class="tabel-kartu"><thead><tr>' +
       '<th>Zona</th><th class="num">Tarif per kg</th><th class="num">Urutan</th>' +
       '<th>Provinsi</th><th>Dipakai</th></tr></thead><tbody>' +
     ONGKIR_ZONA.map(function(z) {
       return '<tr>' +
-        '<td><b>' + esc(z.nama) + '</b></td>' +
-        '<td class="num"><input class="ongkir-tarif" data-id="' + z.id + '" type="number" min="0" ' +
-          'step="500" value="' + Number(z.tarif_per_kg) + '" style="width:110px">' +
-          '<div class="muted" style="font-size:12px">' + fmtRp(Number(z.tarif_per_kg)) + '</div></td>' +
-        '<td class="num"><input class="ongkir-urutan" data-id="' + z.id + '" type="number" ' +
-          'value="' + Number(z.urutan) + '" style="width:70px"></td>' +
-        '<td class="muted" style="font-size:12px;max-width:320px">' +
+        '<td class="sel-judul" data-label="Zona"><b>' + esc(z.nama) + '</b></td>' +
+        '<td class="num" data-label="Tarif per kg"><div class="sel-isi">' +
+          '<input class="ongkir-tarif isian-uang" data-id="' + z.id + '" type="number" min="0" ' +
+          'step="500" value="' + Number(z.tarif_per_kg) + '">' +
+          '<div class="muted kecil">' + fmtRp(Number(z.tarif_per_kg)) + '</div></div></td>' +
+        '<td class="num" data-label="Urutan"><input class="ongkir-urutan isian-angka" data-id="' + z.id + '" type="number" ' +
+          'value="' + Number(z.urutan) + '"></td>' +
+        '<td class="muted kecil sel-provinsi" data-label="Provinsi">' +
           esc((z.provinsi || []).join(', ')) + '</td>' +
-        '<td><label class="toko-switch"><input type="checkbox" class="ongkir-aktif" data-id="' + z.id + '"' +
+        '<td data-label="Dipakai"><label class="toko-switch"><input type="checkbox" class="ongkir-aktif" data-id="' + z.id + '"' +
           (z.aktif ? ' checked' : '') + '> ' + (z.aktif ? 'Dipakai' : 'Tidak dilayani') + '</label></td>' +
       '</tr>';
     }).join('') + '</tbody></table></div>';

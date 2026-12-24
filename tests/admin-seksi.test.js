@@ -127,3 +127,54 @@ test('FAQ punya layar sendiri di /admin dengan kolom kelompok, pertanyaan, jawab
   const kolom = b.kolom.map(function (k) { return k.k; });
   ['subjudul', 'judul', 'teks'].forEach(function (k) { assert.ok(kolom.indexOf(k) !== -1, 'kolom ' + k + ' tidak ada'); });
 });
+
+// ---------------------------------------------------------------------------
+// Tampilan (2026-12-24)
+// ---------------------------------------------------------------------------
+
+// Formulir Halaman Depan dulu berantakan karena kotak panjang berbagi baris
+// dengan kotak pendek: kotak pendeknya turun ke dasar textarea dan labelnya
+// melayang di tengah. Sekarang lebar tiap kotak ditentukan kelasnya, dan
+// textarea mengambil satu baris sendiri. Tidak ada style di HTML-nya: lebar
+// yang ditulis di sana harus dilawan dengan !important di layar HP.
+test('kolom panjang mengambil satu baris penuh, kolom pendek tidak', function () {
+  pasang(ctx, 'SEKSI', [
+    seksi({ id: 7, blok: 'hero' }),
+    seksi({ id: 8, blok: 'testimoni', urutan: 1, foto_path: 'seksi/a.jpg' })
+  ]);
+  const hero = renderSeksiKartu('home/hero');
+  assert.match(hero, /<div class="isian isian-panjang"><label>Kalimat pembuka<\/label><textarea/);
+  assert.match(hero, /<div class="isian isian-kecil"><label>Teks tombol<\/label><input/);
+  assert.match(hero, /<div class="isian"><label>Judul besar<\/label><input/);
+  assert.doesNotMatch(hero, /style="/);
+  assert.doesNotMatch(renderSeksiKartu('home/testimoni'), /style="/);
+});
+
+// Label yang panjang membungkus jadi dua baris dan menurunkan kotaknya lebih
+// rendah dari kotak di sebelahnya. Penjelasannya pindah ke bawah kotak.
+test('penjelasan sebuah kolom tampil di bawah kotaknya, labelnya tetap pendek', function () {
+  pasang(ctx, 'SEKSI', [seksi({ id: 3, blok: 'spanduk', urutan: 1 })]);
+  assert.match(renderSeksiKartu('home/spanduk'),
+    /<label>Lebar<\/label><input[^>]*data-kolom="subjudul"[^>]*><p class="isian-bantuan">[^<]*penuh/);
+
+  Object.keys(SEKSI_BENTUK).forEach(function (kunci) {
+    (SEKSI_BENTUK[kunci].kolom || []).forEach(function (k) {
+      assert.ok(k.label.length <= 28,
+        kunci + ': label "' + k.label + '" terlalu panjang -- pindahkan penjelasannya ke bantuan');
+    });
+  });
+});
+
+test('tombol yang menghapus bagian atau fotonya ditandai berbeda', function () {
+  pasang(ctx, 'SEKSI', [seksi({ id: 8, blok: 'spanduk', urutan: 1, foto_path: 'seksi/a.jpg' })]);
+  const html = renderSeksiKartu('home/spanduk');
+  assert.match(html, /class="[^"]*\bbtn-hapus\b[^"]*\bseksi-hapus\b/);
+  assert.match(html, /class="[^"]*\bbtn-hapus\b[^"]*\bseksi-foto-hapus\b/);
+});
+
+// Spanduk bergulir sekarang bergeser sendiri (2026-12-24); catatan di /admin
+// yang masih menyebut "digeser dengan panah" saja akan membuat pemiliknya
+// mengira barisannya diam.
+test('catatan spanduk bergulir menyebut bahwa barisannya bergeser sendiri', function () {
+  assert.match(SEKSI_BENTUK['home/spanduk-geser'].catatan, /sendiri/);
+});

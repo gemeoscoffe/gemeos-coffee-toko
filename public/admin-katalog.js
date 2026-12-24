@@ -149,20 +149,20 @@ function renderTokoKategori() {
     return;
   }
 
-  el.innerHTML = '<div class="table-scroll"><table><thead><tr>' +
+  el.innerHTML = '<div class="table-scroll"><table class="tabel-kartu"><thead><tr>' +
     '<th>Nama</th><th>Alamat</th><th class="num">Urutan</th><th class="num">Produk</th>' +
     '<th>Tampil di Toko</th><th class="num">Aksi</th></tr></thead><tbody>' +
     TOKO_KATEGORI.map(function(k) {
       const jumlah = tokoProdukDiKategori(k.id);
       return '<tr>' +
-        '<td><input class="kat-nama" data-id="' + k.id + '" value="' + esc(k.nama) + '" style="width:200px"></td>' +
-        '<td><code>/kategori/' + esc(k.slug) + '/</code></td>' +
-        '<td class="num"><input class="kat-urutan" data-id="' + k.id + '" type="number" value="' +
-          (k.urutan || 0) + '" style="width:74px"></td>' +
-        '<td class="num">' + jumlah + (jumlah === 0 ? ' <span class="muted">(tidak digambar)</span>' : '') + '</td>' +
-        '<td><label class="toko-switch"><input type="checkbox" class="kat-aktif" data-id="' + k.id + '"' +
+        '<td data-label="Nama"><input class="kat-nama" data-id="' + k.id + '" value="' + esc(k.nama) + '"></td>' +
+        '<td data-label="Alamat"><code>/kategori/' + esc(k.slug) + '/</code></td>' +
+        '<td class="num" data-label="Urutan"><input class="kat-urutan isian-angka" data-id="' + k.id + '" type="number" value="' +
+          (k.urutan || 0) + '"></td>' +
+        '<td class="num" data-label="Produk">' + jumlah + (jumlah === 0 ? ' <span class="muted">(tidak digambar)</span>' : '') + '</td>' +
+        '<td data-label="Tampil di toko"><label class="toko-switch"><input type="checkbox" class="kat-aktif" data-id="' + k.id + '"' +
           (k.aktif ? ' checked' : '') + '> ' + (k.aktif ? 'Tampil' : 'Disembunyikan') + '</label></td>' +
-        '<td class="num"><button class="btn-secondary kat-hapus" data-id="' + k.id + '">Hapus</button></td></tr>';
+        '<td class="num sel-aksi" data-label="Aksi"><button class="btn-secondary btn-hapus kat-hapus" data-id="' + k.id + '">Hapus</button></td></tr>';
     }).join('') + '</tbody></table></div>';
 
   wireTokoKategori();
@@ -294,6 +294,13 @@ function tokoKategoriSel(produkId) {
   return punya.map(function(k) { return esc(k.nama); }).join(', ');
 }
 
+// Panel Kelola dibuka dan ditutup jauh dari tombol yang ditekan, jadi layarnya
+// diikutkan ke tempat perubahan itu terjadi.
+function gulirKe(id) {
+  const el = document.getElementById(id);
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function renderTokoProduk() {
   const el = document.getElementById('toko-produk-table');
 
@@ -302,22 +309,28 @@ function renderTokoProduk() {
     return;
   }
 
-  el.innerHTML = '<div class="table-scroll"><table><thead><tr>' +
+  // `data-label` tiap sel jadi nama kolomnya waktu stylesheet menggambar tabel
+  // ini sebagai kartu di layar sempit.
+  el.innerHTML = '<div class="table-scroll"><table class="tabel-kartu"><thead><tr>' +
     '<th>Produk</th><th>Kategori</th><th class="num">Varian</th><th class="num">Stok Terendah</th>' +
     '<th>Sorot di Beranda</th><th>Tampil di Toko</th><th class="num">Aksi</th></tr></thead><tbody>' +
     TOKO_PRODUK.map(function(p) {
       const varian = tokoVarianDari(p.id);
-      return '<tr' + (p.id === TOKO_PILIH ? ' class="baris-aktif"' : '') + '>' +
-        '<td><b>' + esc(p.nama) + '</b><div class="muted" style="font-size:12px">/' + esc(p.slug) + '</div></td>' +
-        '<td>' + tokoKategoriSel(p.id) + '</td>' +
-        '<td class="num">' + varian.length + '</td>' +
-        '<td class="num">' + (varian.length ? tokoStokSel(tokoStokTerendah(p.id)) : '<span class="muted">&ndash;</span>') + '</td>' +
-        '<td><label class="toko-switch"><input type="checkbox" class="toko-sorot" data-id="' + p.id + '"' +
+      const dibuka = p.id === TOKO_PILIH;
+      return '<tr' + (dibuka ? ' class="baris-aktif"' : '') + '>' +
+        '<td class="sel-judul" data-label="Produk"><b>' + esc(p.nama) + '</b>' +
+          '<div class="muted kecil">/' + esc(p.slug) + '</div></td>' +
+        '<td data-label="Kategori">' + tokoKategoriSel(p.id) + '</td>' +
+        '<td class="num" data-label="Varian">' + varian.length + '</td>' +
+        '<td class="num" data-label="Stok terendah">' +
+          (varian.length ? tokoStokSel(tokoStokTerendah(p.id)) : '<span class="muted">&ndash;</span>') + '</td>' +
+        '<td data-label="Sorot di beranda"><label class="toko-switch"><input type="checkbox" class="toko-sorot" data-id="' + p.id + '"' +
           (p.sorot ? ' checked' : '') + '> ' + (p.sorot ? 'Disorot' : 'Tidak') + '</label></td>' +
-        '<td><label class="toko-switch"><input type="checkbox" class="toko-aktif" data-id="' + p.id + '"' +
+        '<td data-label="Tampil di toko"><label class="toko-switch"><input type="checkbox" class="toko-aktif" data-id="' + p.id + '"' +
           (p.aktif ? ' checked' : '') + '> ' + (p.aktif ? 'Tampil' : 'Disembunyikan') + '</label></td>' +
-        '<td class="num"><button class="btn-secondary toko-kelola" data-id="' + p.id + '">Kelola</button> ' +
-        '<button class="btn-secondary toko-hapus" data-id="' + p.id + '">Hapus</button></td></tr>';
+        '<td class="num sel-aksi" data-label="Aksi"><button class="btn-secondary toko-kelola" data-id="' + p.id + '">' +
+          (dibuka ? 'Tutup' : 'Kelola') + '</button> ' +
+        '<button class="btn-secondary btn-hapus toko-hapus" data-id="' + p.id + '">Hapus</button></td></tr>';
     }).join('') + '</tbody></table></div>';
 
   el.querySelectorAll('.toko-kelola').forEach(function(b) {
@@ -325,6 +338,9 @@ function renderTokoProduk() {
       TOKO_PILIH = TOKO_PILIH === Number(b.dataset.id) ? null : Number(b.dataset.id);
       renderTokoProduk();
       renderTokoKelola();
+      // Panelnya di bawah tabel. Tanpa digulung ke sana, menekan Kelola di HP
+      // terlihat tidak melakukan apa-apa: yang berubah ada di luar layar.
+      if (TOKO_PILIH !== null) gulirKe('toko-kelola');
     });
   });
   el.querySelectorAll('.toko-hapus').forEach(function(b) {
@@ -459,8 +475,8 @@ function renderTokoKelola() {
 
   el.innerHTML =
     '<div class="card">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
-        '<h3>' + esc(p.nama) + '</h3>' +
+      '<div class="kelola-kepala">' +
+        '<div><span class="plat-admin">Kelola produk</span><h3>' + esc(p.nama) + '</h3></div>' +
         '<button class="btn-secondary" id="toko-tutup">Tutup</button>' +
       '</div>' +
       '<p class="card-note">Alamat di toko: <code>/produk/' + esc(p.slug) + '</code></p>' +
@@ -477,58 +493,57 @@ function renderTokoKelola() {
         'tinggi dari harga jual &mdash; kosongkan kalau tidak sedang diskon. Semua kolom disunting ' +
         'langsung di barisnya dan tersimpan begitu kotaknya ditinggalkan.</p>' +
       renderTokoVarianForm(p) +
-      '<div id="toko-varian-table" style="margin-top:12px">' + renderTokoVarianTable(p) + '</div>' +
+      '<div id="toko-varian-table" class="jarak-atas">' + renderTokoVarianTable(p) + '</div>' +
     '</div>' +
     '<div class="card">' +
       '<h3>Foto</h3>' +
       '<p class="card-note">Foto pertama dipakai sebagai gambar utama di katalog. Pakai gambar persegi ' +
         'supaya tidak terpotong.</p>' +
       '<div class="row">' +
-        '<div><label>Tambah Foto</label><input type="file" id="toko-foto-file" accept="image/*" multiple></div>' +
+        '<div class="isian isian-lebar"><label for="toko-foto-file">Tambah foto</label>' +
+          '<input type="file" id="toko-foto-file" accept="image/*" multiple></div>' +
       '</div>' +
-      '<p id="toko-foto-status" style="margin-top:8px;font-size:13px"></p>' +
-      '<div id="toko-foto-list" style="margin-top:12px">' + renderTokoFotoList(p) + '</div>' +
+      '<p id="toko-foto-status" class="status-teks"></p>' +
+      '<div id="toko-foto-list" class="jarak-atas">' + renderTokoFotoList(p) + '</div>' +
     '</div>';
 
   wireTokoKelola(p);
 }
 
+// Satu kisi empat kolom, bukan baris-baris flex yang tiap barisnya punya lebar
+// sendiri: kotak yang sejajar jadi sama lebar, dan di kartu yang sempit kisinya
+// tinggal dua kolom (styles.css).
 function renderTokoDetailForm(p) {
-  const isi = function(id, label, nilai, lebar) {
-    return '<div style="' + (lebar || 'flex:1;min-width:180px') + '"><label>' + label + '</label>' +
-      '<input id="' + id + '" value="' + esc(nilai || '') + '"></div>';
+  const isi = function(id, label, nilai, kelas, tambahan, bantuan) {
+    return '<div class="isian' + (kelas ? ' ' + kelas : '') + '"><label for="' + id + '">' + label + '</label>' +
+      '<input id="' + id + '" value="' + esc(nilai === null || nilai === undefined ? '' : nilai) + '"' +
+        (tambahan || '') + '>' +
+      (bantuan ? '<p class="isian-bantuan">' + bantuan + '</p>' : '') +
+    '</div>';
   };
-  return '<div class="row">' +
-      isi('toko-e-nama', 'Nama Produk', p.nama) +
-      isi('toko-e-slug', 'Alamat (slug)', p.slug, 'width:200px') +
-      '<div style="width:110px"><label>Urutan</label><input id="toko-e-urutan" type="number" value="' + (p.urutan || 0) + '"></div>' +
-    '</div>' +
-    '<div class="row">' +
-      '<div style="flex:1;min-width:260px"><label>Ringkas (satu kalimat di kartu katalog)</label>' +
-        '<input id="toko-e-ringkas" value="' + esc(p.ringkas || '') + '"></div>' +
-    '</div>' +
-    renderTokoKategoriPilih(p) +
-    '<div class="row">' +
-      '<div style="flex:1;min-width:260px"><label>Pilihan Gilingan (pisahkan dengan koma)</label>' +
-        '<input id="toko-e-giling" value="' + esc((p.opsi_giling || []).join(', ')) +
-        '" placeholder="Biji, Gilingan Kasar, Gilingan Sedang, Gilingan Halus"></div>' +
-    '</div>' +
-    '<div class="row">' +
+  return '<div class="kisi-isian">' +
+      isi('toko-e-nama', 'Nama produk', p.nama, 'isian-2') +
+      isi('toko-e-slug', 'Alamat (slug)', p.slug) +
+      isi('toko-e-urutan', 'Urutan', p.urutan || 0, '', ' type="number"') +
+      isi('toko-e-ringkas', 'Ringkas', p.ringkas, 'isian-penuh', '',
+        'Satu kalimat yang tampil di kartu katalog.') +
+      renderTokoKategoriPilih(p) +
+      isi('toko-e-giling', 'Pilihan gilingan', (p.opsi_giling || []).join(', '), 'isian-penuh',
+        ' placeholder="Biji, Gilingan Kasar, Gilingan Sedang, Gilingan Halus"',
+        'Pisahkan dengan koma. Yang pertama jadi pilihan awal di toko.') +
       isi('toko-e-origin', 'Origin', p.origin) +
       isi('toko-e-proses', 'Proses', p.proses) +
-      isi('toko-e-roast', 'Profil Roast', p.roast) +
+      isi('toko-e-roast', 'Profil roast', p.roast) +
       isi('toko-e-altitude', 'Ketinggian', p.altitude) +
-    '</div>' +
-    '<div class="row">' +
-      isi('toko-e-varietas', 'Varietas', p.varietas) +
-      isi('toko-e-rasa', 'Catatan Rasa', p.catatan_rasa) +
-    '</div>' +
-    '<div class="row">' +
-      '<div style="flex:1;min-width:260px"><label>Deskripsi Lengkap</label>' +
+      isi('toko-e-varietas', 'Varietas', p.varietas, 'isian-2') +
+      isi('toko-e-rasa', 'Catatan rasa', p.catatan_rasa, 'isian-2') +
+      '<div class="isian isian-penuh"><label for="toko-e-deskripsi">Deskripsi lengkap</label>' +
         '<textarea id="toko-e-deskripsi" rows="5">' + esc(p.deskripsi || '') + '</textarea></div>' +
     '</div>' +
-    '<button class="btn-primary" id="toko-e-simpan">Simpan Detail</button>' +
-    '<p id="toko-e-status" style="margin-top:8px;font-size:13px"></p>';
+    '<div class="baris-tombol">' +
+      '<button class="btn-primary" id="toko-e-simpan">Simpan Detail</button>' +
+      '<p id="toko-e-status" class="status-teks"></p>' +
+    '</div>';
 }
 
 // Kategori disimpan begitu kotaknya dicentang, tidak menunggu tombol Simpan
@@ -536,11 +551,11 @@ function renderTokoDetailForm(p) {
 // adalah kebohongan kecil yang baru ketahuan setelah Terbitkan.
 function renderTokoKategoriPilih(p) {
   if (TOKO_KATEGORI.length === 0) {
-    return '<div class="row"><p class="muted">Belum ada kategori. Buat dulu di kartu ' +
-      '<b>Kategori</b> di atas.</p></div>';
+    return '<div class="isian isian-penuh"><label>Kategori</label><p class="muted">Belum ada kategori. ' +
+      'Buat dulu di kartu <b>Kategori</b>.</p></div>';
   }
   const punya = tokoKategoriDari(p.id).map(function(k) { return k.id; });
-  return '<div class="row"><div style="flex:1"><label>Kategori</label>' +
+  return '<div class="isian isian-penuh"><label>Kategori</label>' +
     '<div class="kat-pilih">' +
       TOKO_KATEGORI.map(function(k) {
         return '<label class="kat-kotak"><input type="checkbox" class="kat-produk" data-kat="' + k.id + '"' +
@@ -548,32 +563,38 @@ function renderTokoKategoriPilih(p) {
           (k.aktif ? '' : ' <span class="muted">(disembunyikan)</span>') + '</label>';
       }).join('') +
     '</div>' +
-    '<p class="note" style="margin-top:6px">Boleh lebih dari satu. Tersimpan begitu dicentang.</p>' +
-    '</div></div>';
+    '<p class="isian-bantuan">Boleh lebih dari satu. Tersimpan begitu dicentang.</p>' +
+    '</div>';
 }
 
+// Urutannya sama dengan kartu varian di bawahnya: ukuran dan harga dulu, berat
+// belakangan -- yang terakhir itu jarang berubah setelah diisi sekali.
 function renderTokoVarianForm() {
-  return '<div class="row">' +
-    '<div style="width:130px"><label>SKU</label><input id="toko-v-sku" placeholder="mis. 30200"></div>' +
-    '<div style="width:120px"><label>Ukuran</label><input id="toko-v-ukuran" placeholder="mis. 200 g"></div>' +
-    '<div style="width:110px"><label>Berat (g)</label><input id="toko-v-berat" type="number"></div>' +
-    '<div style="width:130px"><label>Berat Kirim (g)</label><input id="toko-v-beratkirim" type="number"></div>' +
-    '<div style="width:130px"><label>Harga (Rp)</label><input id="toko-v-harga" type="number"></div>' +
-    '<div style="width:130px"><label>Harga Coret (Rp)</label><input id="toko-v-coret" type="number"></div>' +
-    '<div style="width:110px"><label>Stok</label><input id="toko-v-stok" type="number" min="0" placeholder="&infin;"></div>' +
-    '<button class="btn-primary" id="toko-v-add" style="margin-top:20px">Tambah Varian</button>' +
+  const kotak = function(id, label, tambahan) {
+    return '<div class="isian"><label for="' + id + '">' + label + '</label>' +
+      '<input id="' + id + '"' + (tambahan || '') + '></div>';
+  };
+  return '<div class="kisi-isian kisi-rapat">' +
+    kotak('toko-v-ukuran', 'Ukuran', ' placeholder="mis. 200 g"') +
+    kotak('toko-v-sku', 'SKU', ' placeholder="mis. 30200"') +
+    kotak('toko-v-harga', 'Harga (Rp)', ' type="number"') +
+    kotak('toko-v-coret', 'Harga coret (Rp)', ' type="number"') +
+    kotak('toko-v-stok', 'Stok', ' type="number" min="0" placeholder="&infin;"') +
+    kotak('toko-v-berat', 'Berat (g)', ' type="number"') +
+    kotak('toko-v-beratkirim', 'Berat kirim (g)', ' type="number"') +
+    '<div class="isian isian-tombol"><button class="btn-primary" id="toko-v-add">Tambah Varian</button></div>' +
   '</div>' +
-  '<p id="toko-v-status" style="margin-top:8px;font-size:13px"></p>';
+  '<p id="toko-v-status" class="status-teks"></p>';
 }
 
 // Satu kotak isian untuk satu kolom varian. Semua kolom memakai bentuk yang
 // sama supaya penyimpanannya juga satu jalan -- `setTokoVarianKolom` di bawah
 // yang mengurus semuanya, dan aturan per kolom tinggal di satu tempat.
-function inputVarian(v, kolom, tipe, lebar, tambahan) {
+function inputVarian(v, kolom, tipe, tambahan) {
   const isi = v[kolom];
   return '<input class="toko-v-edit" type="' + tipe + '" data-id="' + v.id + '" data-kolom="' + kolom + '" ' +
-    'value="' + esc(isi === null || isi === undefined ? '' : (tipe === 'number' ? Number(isi) : isi)) + '" ' +
-    'style="width:' + lebar + 'px"' + (tambahan || '') + '>';
+    'value="' + esc(isi === null || isi === undefined ? '' : (tipe === 'number' ? Number(isi) : isi)) + '"' +
+    (tambahan || '') + '>';
 }
 
 function renderTokoVarianTable(p) {
@@ -586,26 +607,31 @@ function renderTokoVarianTable(p) {
   // hubungan barisnya dengan pesanan yang sudah pernah menyebut id itu.
   // Sekarang tiap kolom adalah kotak isian yang menyimpan dirinya sendiri saat
   // ditinggalkan, sama seperti kolom stok sejak awal.
-  return '<div class="table-scroll"><table><thead><tr>' +
+  //
+  // Di kartu selebar monitor besar ini tabel biasa. Di bawahnya stylesheet
+  // menggambar tiap baris sebagai kartu, dan `data-label` jadi label di atas tiap
+  // kotak -- lebar kotaknya juga diatur di sana, bukan di sini.
+  return '<div class="table-scroll"><table class="tabel-varian"><thead><tr>' +
     '<th class="num">Urutan</th><th>SKU</th><th>Ukuran</th><th class="num">Berat</th><th class="num">Berat Kirim</th>' +
     '<th class="num">Harga</th><th class="num">Coret</th><th class="num">Stok</th><th>Aktif</th><th class="num">Aksi</th>' +
     '</tr></thead><tbody>' +
     rows.map(function(v) {
-      return '<tr><td class="num">' + inputVarian(v, 'urutan', 'number', 64) + '</td>' +
-        '<td>' + inputVarian(v, 'sku', 'text', 90, ' title="Penghubung ke HPP dan resep -- harus sama dengan SKU di hpp_master"') + '</td>' +
-        '<td>' + inputVarian(v, 'label_ukuran', 'text', 150) +
+      return '<tr><td class="num v-urutan" data-label="Urutan">' + inputVarian(v, 'urutan', 'number') + '</td>' +
+        '<td class="v-sku" data-label="SKU">' + inputVarian(v, 'sku', 'text',
+          ' title="Penghubung ke HPP dan resep -- harus sama dengan SKU di hpp_master"') + '</td>' +
+        '<td class="v-ukuran" data-label="Ukuran">' + inputVarian(v, 'label_ukuran', 'text') +
           (v.label_giling ? ' <span class="muted">&middot; ' + esc(v.label_giling) + '</span>' : '') + '</td>' +
-        '<td class="num">' + inputVarian(v, 'berat_g', 'number', 80) + '</td>' +
-        '<td class="num">' + inputVarian(v, 'berat_kirim_g', 'number', 90) + '</td>' +
-        '<td class="num">' + inputVarian(v, 'harga', 'number', 110) + '</td>' +
-        '<td class="num">' + inputVarian(v, 'harga_coret', 'number', 110,
+        '<td class="num v-berat" data-label="Berat (g)">' + inputVarian(v, 'berat_g', 'number') + '</td>' +
+        '<td class="num v-kirim" data-label="Berat kirim (g)">' + inputVarian(v, 'berat_kirim_g', 'number') + '</td>' +
+        '<td class="num v-harga" data-label="Harga (Rp)">' + inputVarian(v, 'harga', 'number') + '</td>' +
+        '<td class="num v-coret" data-label="Harga coret">' + inputVarian(v, 'harga_coret', 'number',
           ' placeholder="&ndash;" title="Harga sebelum diskon, dicoret di toko. Kosongkan kalau tidak sedang diskon."') + '</td>' +
-        '<td class="num"><input class="toko-v-stok" type="number" min="0" data-id="' + v.id + '" ' +
+        '<td class="num v-stok" data-label="Stok"><input class="toko-v-stok" type="number" min="0" data-id="' + v.id + '" ' +
           'value="' + (v.stok === null || v.stok === undefined ? '' : v.stok) + '" ' +
-          'placeholder="&infin;" title="Kosongkan kalau tidak ingin dibatasi" style="width:80px"></td>' +
-        '<td><label class="toko-switch"><input type="checkbox" class="toko-v-aktif" data-id="' + v.id + '"' +
+          'placeholder="&infin;" title="Kosongkan kalau tidak ingin dibatasi"></td>' +
+        '<td class="v-aktif" data-label="Aktif"><label class="toko-switch"><input type="checkbox" class="toko-v-aktif" data-id="' + v.id + '"' +
           (v.aktif ? ' checked' : '') + '></label></td>' +
-        '<td class="num"><button class="btn-secondary toko-v-del" data-id="' + v.id + '">Hapus</button></td></tr>';
+        '<td class="num v-aksi" data-label="Aksi"><button class="btn-secondary btn-hapus toko-v-del" data-id="' + v.id + '">Hapus</button></td></tr>';
     }).join('') + '</tbody></table></div>';
 }
 
@@ -617,7 +643,7 @@ function renderTokoFotoList(p) {
     return '<figure class="toko-foto">' +
       '<img src="' + esc(tokoUrlFoto(f, 400)) + '" alt="' + esc(f.alt || '') + '" loading="lazy">' +
       '<figcaption>' + (i === 0 ? '<b>Gambar utama</b>' : 'Foto ' + (i + 1)) + '</figcaption>' +
-      '<button class="btn-secondary toko-f-del" data-id="' + f.id + '">Hapus</button>' +
+      '<button class="btn-secondary btn-hapus toko-f-del" data-id="' + f.id + '">Hapus</button>' +
     '</figure>';
   }).join('') + '</div>';
 }
@@ -627,6 +653,7 @@ function wireTokoKelola(p) {
     TOKO_PILIH = null;
     renderTokoProduk();
     renderTokoKelola();
+    gulirKe('kartu-produk');
   });
 
   document.getElementById('toko-e-simpan').addEventListener('click', function() { simpanTokoDetail(p.id); });

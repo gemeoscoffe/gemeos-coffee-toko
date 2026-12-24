@@ -239,15 +239,81 @@ a { color: var(--blue); }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px;
-  margin-bottom: 18px;
+  /* Lebar kartu, bukan lebar layar, yang menentukan kapan tabel jadi tumpukan
+     kartu dan kisi isian jadi dua kolom: panel Kelola di laptop bisa sama
+     sempitnya dengan tablet. */
+  container: kartu / inline-size;
 }
+
+/* Jarak antarkartu diatur wadahnya. Dulu tiap kartu membawa margin sendiri, dan
+   kartu yang langsung di .content (yang juga memberi jarak) berjarak dua kali
+   lipat dari kartu di dalam panel Kelola. */
+.tumpuk { display: flex; flex-direction: column; gap: 18px; }
 
 .card h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -0.01em; }
 .card-note, .note { margin: 6px 0 14px; color: var(--text-faint); font-size: 13px; }
 .card-note b, .note b { color: var(--text-muted); }
 
+/* Catatan yang lebih dari dua baris dilipat oleh admin-nav.js. */
+.terlipat {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.card-note.berlipat, .note.berlipat { margin-bottom: 2px; }
+.catatan-tombol {
+  display: inline-block; margin: 0 0 14px; padding: 0;
+  background: none; border: 0; color: var(--blue);
+  font-size: 12.5px; font-weight: 600;
+}
+.catatan-tombol:hover { text-decoration: underline; }
+
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .row > div { display: flex; flex-direction: column; gap: 5px; }
+.row + .row { margin-top: 14px; }
+
+/* Kotak isian. Lebarnya ditentukan kelas di sini, bukan style di HTML-nya --
+   lebar yang ditulis di HTML harus dilawan dengan !important di layar HP. */
+.isian { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.row > .isian-lebar { flex: 1 1 240px; }
+.row > .isian-sedang { width: 210px; }
+.row > .isian-sempit { width: 110px; }
+.isian-bantuan { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-faint); }
+.isian-angka { width: 72px; }
+.isian-uang { width: 110px; }
+
+/* Isian bagian halaman: baris dimulai dari atas, dan kotak panjang mengambil
+   satu baris sendiri. Kalau tidak, kotak pendek di sebelah textarea turun ke
+   dasarnya dan labelnya melayang di tengah. */
+.isian-baris { align-items: flex-start; }
+.isian-baris > .isian { flex: 2 1 260px; }
+.isian-baris > .isian-kecil { flex: 1 1 170px; }
+.isian-baris > .isian-panjang { flex: 1 1 100%; }
+
+/* Kisi empat kolom untuk formulir yang panjang (detail produk): kotak yang
+   sejajar jadi sama lebar, tidak bergantung panjang labelnya. */
+.kisi-isian { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.kisi-isian > .isian-2 { grid-column: span 2; }
+.kisi-isian > .isian-penuh { grid-column: 1 / -1; }
+/* Varian baru: kotak pendek sebanyak yang muat per baris, tombol di ujungnya. */
+.kisi-isian.kisi-rapat { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); align-items: end; }
+.isian-tombol .btn-primary { width: 100%; }
+
+@container kartu (max-width: 560px) {
+  .kisi-isian:not(.kisi-rapat) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kisi-isian > .isian-2 { grid-column: 1 / -1; }
+}
+
+.baris-tombol { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.baris-tombol .status-teks { margin: 0; }
+
+.status-teks { margin: 8px 0 0; font-size: 13px; }
+.status-teks:empty { display: none; }
+.jarak-atas { margin-top: 14px; }
+.kecil { font-size: 12px; }
+.peringatan { color: var(--red); font-size: 13px; margin: 0 0 10px; }
 
 label { font-size: 12px; color: var(--text-muted); }
 
@@ -263,6 +329,25 @@ input, select, textarea {
 }
 
 textarea { resize: vertical; }
+
+/* Tanpa ini kotak centang ikut lebar 100% di atas, dan kotak kategori di panel
+   Kelola melebar memisahkan centangnya dari namanya. */
+input[type="checkbox"], input[type="radio"] { width: auto; padding: 0; margin: 0; accent-color: var(--blue); }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+}
+
+input[type="file"] { padding: 6px; font-size: 13px; color: var(--text-faint); border-style: dashed; cursor: pointer; }
+input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 600; color: var(--text-muted);
+  background: var(--hover); border: 1px solid var(--border-strong); border-radius: 6px;
+  padding: 6px 12px; margin-right: 10px; cursor: pointer;
+}
+input[type="file"]:hover::file-selector-button { background: #eef2f6; color: var(--text); }
 
 button { font-family: inherit; cursor: pointer; }
 
@@ -281,27 +366,147 @@ button { font-family: inherit; cursor: pointer; }
 .btn-secondary { background: #fff; color: var(--text-muted); border: 1px solid var(--border-strong); }
 .btn-secondary:hover { background: var(--hover); color: var(--text); }
 
+/* Tombol yang membuang sesuatu tidak boleh tampak sama dengan tombol yang
+   membuka sesuatu -- di tabel produk keduanya bersebelahan. */
+.btn-hapus { color: var(--red); }
+.btn-hapus:hover { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+
 /* ---------------------------------------------------------------------------
    Tabel
    --------------------------------------------------------------------------- */
 
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-th { color: var(--text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+th {
+  color: var(--text-muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
+  white-space: nowrap; background: var(--hover);
+}
 tbody tr:hover > td { background: var(--hover); }
 td code { background: var(--hover); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+td input:not([type="checkbox"]) { padding: 7px 9px; font-size: 13.5px; }
+td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
+.sel-aksi { white-space: nowrap; }
+.sel-isi { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.sel-provinsi { max-width: 320px; }
+.kat-nama { min-width: 160px; }
 
+/* Dulu tabelnya dipaksa minimal 860px dan tiap selnya tidak boleh membungkus,
+   jadi di laptop kolom Tampil dan Aksi selalu terpotong di balik gulungan
+   samping. Sekarang tabel mengikuti lebar kartunya, dan di kartu yang sempit
+   digambar ulang sebagai tumpukan kartu. Gulungan samping tinggal jaring
+   pengaman. */
 .table-scroll { overflow-x: auto; }
-.table-scroll table { min-width: 860px; }
-.table-scroll td { white-space: nowrap; }
+
+/* Tabel jadi kartu: tiap baris satu kotak, tiap sel satu baris "nama: isi".
+   Namanya diambil dari data-label yang dibawa tiap sel. */
+@container kartu (max-width: 640px) {
+  .tabel-kartu thead { display: none; }
+  .tabel-kartu, .tabel-kartu tbody, .tabel-kartu tr { display: block; width: 100%; }
+  .tabel-kartu tr {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 2px 14px; margin-bottom: 10px;
+  }
+  .tabel-kartu tbody tr:hover > td { background: none; }
+  .tabel-kartu tr.baris-aktif { border-color: #9db8f5; background: var(--blue-soft); }
+  .tabel-kartu tr.baris-aktif > td { background: none; }
+  .tabel-kartu td {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 9px 0; text-align: right; max-width: none;
+  }
+  .tabel-kartu td:last-child { border-bottom: 0; }
+  .tabel-kartu td::before {
+    content: attr(data-label); flex-shrink: 0; text-align: left;
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+  }
+  .tabel-kartu td.sel-judul { display: block; text-align: left; }
+  .tabel-kartu td.sel-judul::before, .tabel-kartu td.sel-aksi::before { content: none; }
+  .tabel-kartu td.sel-aksi { justify-content: flex-end; gap: 8px; }
+  .tabel-kartu td > input:not([type="checkbox"]) { flex: 1; max-width: 240px; }
+}
+
+/* Tabel varian. Sepuluh kolom isian hanya muat di kartu selebar monitor besar.
+   Di bawahnya tiap varian jadi kartu dua baris: ukuran dan harga di atas karena
+   itulah yang paling sering diubah, berat dan urutan di bawah. */
+.tabel-varian th, .tabel-varian td { padding: 8px 6px; }
+.tabel-varian .v-urutan input { width: 56px; }
+.tabel-varian .v-sku input { width: 84px; }
+.tabel-varian .v-ukuran input { min-width: 130px; }
+.tabel-varian .v-berat input, .tabel-varian .v-kirim input { width: 72px; }
+.tabel-varian .v-harga input, .tabel-varian .v-coret input { width: 96px; }
+.tabel-varian .v-stok input { width: 66px; }
+.tabel-varian .v-ukuran .muted { font-size: 12px; }
+
+@container kartu (max-width: 940px) {
+  .tabel-varian thead { display: none; }
+  .tabel-varian, .tabel-varian tbody { display: block; }
+  .tabel-varian tr {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      "ukuran ukuran sku harga coret stok"
+      "berat  kirim  urutan aktif . aksi";
+    gap: 10px 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .tabel-varian tbody tr:hover > td { background: none; }
+  .tabel-varian td {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+    min-width: 0; padding: 0; border: 0; text-align: left;
+  }
+  .tabel-varian td::before { content: attr(data-label); font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+  .tabel-varian td input:not([type="checkbox"]) { width: 100%; min-width: 0; }
+  .tabel-varian .v-urutan { grid-area: urutan; }
+  .tabel-varian .v-sku    { grid-area: sku; }
+  .tabel-varian .v-ukuran { grid-area: ukuran; }
+  .tabel-varian .v-berat  { grid-area: berat; }
+  .tabel-varian .v-kirim  { grid-area: kirim; }
+  .tabel-varian .v-harga  { grid-area: harga; }
+  .tabel-varian .v-coret  { grid-area: coret; }
+  .tabel-varian .v-stok   { grid-area: stok; }
+  .tabel-varian .v-aktif  { grid-area: aktif; }
+  .tabel-varian .v-aktif .toko-switch { min-height: 36px; }
+  .tabel-varian .v-aksi   { grid-area: aksi; flex-direction: row; align-items: flex-end; justify-content: flex-end; }
+  .tabel-varian .v-aksi::before { content: none; }
+}
+
+@container kartu (max-width: 520px) {
+  .tabel-varian tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "ukuran ukuran" "sku urutan" "harga coret" "stok aktif" "berat kirim" "aksi aksi";
+  }
+}
 
 /* Baris produk yang sedang dikelola, supaya jelas panel di bawah halaman ini
    milik yang mana -- daftarnya bisa lebih panjang dari satu layar. */
 .baris-aktif > td { background: var(--blue-soft); }
 
-.toko-switch { display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+.toko-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
                font-size: 13px; color: var(--text-muted); white-space: nowrap; }
-.toko-switch input { cursor: pointer; margin: 0; width: auto; }
+
+/* Kotak centang tampil/sembunyi digambar sebagai sakelar: hijau berarti ikut
+   tayang. Di bawahnya tetap kotak centang biasa, jadi papan ketik dan pembaca
+   layar memperlakukannya sama. Bulatannya gradien latar, bukan ::before --
+   elemen semu di <input> tidak digambar di semua browser. */
+.toko-switch input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  width: 34px; height: 20px; flex-shrink: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background-color: #cbd5e1;
+  background-image: radial-gradient(circle at center, #fff 0 7px, transparent 7.5px);
+  background-size: 20px 20px; background-repeat: no-repeat; background-position: 0 0;
+  transition: background-color .15s ease, background-position .15s ease;
+}
+.toko-switch input[type="checkbox"]:checked { background-color: var(--green); background-position: 14px 0; }
+
+/* Panel Kelola: tiga kartu milik satu produk, ditandai garis biru supaya tidak
+   tercampur dengan kartu Kategori di bawahnya. */
+#toko-kelola, #kartu-produk { scroll-margin-top: 14px; }
+#toko-kelola > .card { border-left: 3px solid var(--blue); }
+.kelola-kepala { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.kelola-kepala h3 { margin-top: 2px; }
 
 /* ---------------------------------------------------------------------------
    Foto
@@ -356,11 +561,26 @@ td code { background: var(--hover); border: 1px solid var(--border); border-radi
  * berturut-turut terlihat seperti satu formulir panjang.
  */
 
-.seksi-baris { padding: 14px 0; border-top: 1px solid var(--border); }
-.seksi-baris:first-of-type { border-top: none; padding-top: 4px; }
+.seksi-baris {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 16px 16px;
+  margin-top: 12px;
+}
 
-.seksi-kepala { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.seksi-kepala {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0 -16px 14px; padding: 8px 16px; min-height: 48px;
+  background: var(--hover);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
 .seksi-kepala label { margin: 0; }
+.seksi-kendali { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.seksi-kendali label { display: inline-flex; align-items: center; gap: 6px; }
+.seksi-kendali .isian-angka { padding: 6px 8px; }
+.seksi-mati > :not(.seksi-kepala) { opacity: .55; }
+.seksi-tambah { margin-top: 12px; }
 
 .plat-admin {
   font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
@@ -372,17 +592,25 @@ td code { background: var(--hover); border: 1px solid var(--border); border-radi
 
 /* Pratinjau sengaja kecil: yang perlu dipastikan di sini cuma "foto yang benar
    sudah terpasang", bukan detailnya -- untuk itu ada tombol Lihat toko. */
-.seksi-pratinjau { display: flex; align-items: center; gap: 10px; }
-.seksi-pratinjau img,
-.seksi-pratinjau video {
-  width: 84px;
-  height: 84px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  display: block;
-  background: #0f172a;
+.media-isian {
+  display: flex; align-items: flex-start; gap: 14px;
+  margin-top: 14px; padding-top: 14px;
+  border-top: 1px dashed var(--border);
 }
+.media-pratinjau {
+  width: 88px; height: 88px; flex-shrink: 0;
+  display: grid; place-items: center; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--hover);
+  color: var(--text-faint); font-size: 11px; text-align: center; line-height: 1.3;
+}
+.media-pratinjau span { padding: 6px; }
+.media-pratinjau img, .media-pratinjau video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media-pratinjau video { background: #0f172a; }
+.media-isi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.media-tombol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.media-tombol input[type="file"] { flex: 1 1 220px; width: auto; min-width: 0; }
+.media-isi .status-teks { margin: 0; }
 
 .seksi-baris textarea { min-height: 84px; }
 

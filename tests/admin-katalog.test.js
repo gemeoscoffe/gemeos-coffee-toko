@@ -218,3 +218,84 @@ test('jumlah produk per kategori dihitung dari baris penghubung', function() {
   assert.strictEqual(tokoProdukDiKategori(1), 2);
   assert.strictEqual(tokoProdukDiKategori(99), 0);
 });
+
+// ---------------------------------------------------------------------------
+// Tampilan (2026-12-24)
+//
+// Di wadah yang sempit -- HP, atau panel Kelola di layar laptop -- stylesheet
+// menggambar tabel sebagai tumpukan kartu, dan nama kolomnya pindah ke samping
+// tiap isian lewat `data-label`. Sel yang lupa membawanya tetap tampil, hanya
+// tanpa keterangan: angka 240 di HP tidak lagi jelas berat kirim atau harga.
+// Salah semacam itu tidak berbunyi, jadi dijaga di sini.
+// ---------------------------------------------------------------------------
+
+function selTanpaLabel(html) {
+  return (html.match(/<td\b[^>]*>/g) || []).filter(function(td) { return !/data-label="/.test(td); });
+}
+
+function isiProduk() {
+  pasang(ctx, 'TOKO_PRODUK', [
+    { id: 1, nama: 'Kopi Arabika', slug: 'kopi-arabika', aktif: true, sorot: false },
+    { id: 2, nama: 'Kopi Robusta', slug: 'kopi-robusta', aktif: false, sorot: true }
+  ]);
+  pasang(ctx, 'TOKO_VARIAN', [varian({ id: 1, produk_id: 1, stok: 3 })]);
+  pasang(ctx, 'TOKO_FOTO', [{ id: 9, produk_id: 1, path: '1/a.jpg', urutan: 0 }]);
+  pasang(ctx, 'TOKO_KATEGORI', [{ id: 5, nama: 'Arabika', slug: 'arabika', urutan: 1, aktif: true }]);
+  pasang(ctx, 'TOKO_PK', [{ produk_id: 1, kategori_id: 5 }]);
+  pasang(ctx, 'TOKO_PILIH', null);
+}
+
+function htmlTabelProduk() {
+  ambil(ctx, 'renderTokoProduk')();
+  return ctx.document.getElementById('toko-produk-table').innerHTML;
+}
+
+function htmlTabelKategori() {
+  ambil(ctx, 'renderTokoKategori')();
+  return ctx.document.getElementById('toko-kat-table').innerHTML;
+}
+
+test('tiap sel tabel varian membawa nama kolomnya', function() {
+  pasang(ctx, 'TOKO_VARIAN', [varian({ id: 1 }), varian({ id: 2, harga_coret: 70000 })]);
+  const html = renderTokoVarianTable({ id: 1 });
+  assert.ok((html.match(/<td\b/g) || []).length >= 20, 'dua baris varian, sepuluh kolom');
+  assert.deepStrictEqual(selTanpaLabel(html), []);
+  assert.match(html, /data-label="Harga coret"/);
+  assert.match(html, /data-label="Berat kirim \(g\)"/);
+});
+
+test('tiap sel tabel produk dan kategori membawa nama kolomnya', function() {
+  isiProduk();
+  const produk = htmlTabelProduk();
+  assert.match(produk, /<td\b/);
+  assert.deepStrictEqual(selTanpaLabel(produk), []);
+
+  const kategori = htmlTabelKategori();
+  assert.match(kategori, /<td\b/);
+  assert.deepStrictEqual(selTanpaLabel(kategori), []);
+});
+
+// Hapus di sebelah Kelola dulu tampil persis sama dengannya: yang satu membuka
+// panel, yang satu membuang produk beserta varian dan fotonya.
+test('tombol yang menghapus ditandai berbeda dari tombol biasa', function() {
+  isiProduk();
+  assert.match(renderTokoVarianTable({ id: 1 }), /class="[^"]*\bbtn-hapus\b[^"]*\btoko-v-del\b/);
+  assert.match(renderTokoFotoList({ id: 1 }), /class="[^"]*\bbtn-hapus\b[^"]*\btoko-f-del\b/);
+
+  const produk = htmlTabelProduk();
+  assert.match(produk, /class="[^"]*\bbtn-hapus\b[^"]*\btoko-hapus\b/);
+  assert.doesNotMatch(produk, /class="[^"]*\bbtn-hapus\b[^"]*\btoko-kelola\b/);
+
+  assert.match(htmlTabelKategori(), /class="[^"]*\bbtn-hapus\b[^"]*\bkat-hapus\b/);
+});
+
+// Menekan Kelola lagi di baris yang sama menutup panelnya; tombolnya harus
+// mengatakan itu, bukan tetap bertuliskan Kelola.
+test('tombol Kelola di baris yang sedang dibuka berganti jadi Tutup', function() {
+  isiProduk();
+  pasang(ctx, 'TOKO_PILIH', 2);
+  const html = htmlTabelProduk();
+  assert.match(html, /data-id="1">Kelola</);
+  assert.match(html, /data-id="2">Tutup</);
+  pasang(ctx, 'TOKO_PILIH', null);
+});
