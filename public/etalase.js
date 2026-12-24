@@ -275,7 +275,10 @@
   const kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.spanduk-geser .geser').forEach(function (kotak) {
     const rel = kotak.querySelector('.geser-rel');
-    if (!rel || rel.children.length < 2 || kurangiGerak) return;
+    // Aturan gesernya tinggal di render.js supaya teruji, dan build.js memuat
+    // berkas itu di halaman depan khusus untuk barisan ini. Tanpa RENDER jamnya
+    // tidak dipasang sama sekali -- bukan dipasang lalu gagal di detak pertama.
+    if (!rel || rel.children.length < 2 || kurangiGerak || typeof RENDER === 'undefined') return;
 
     let dipegang = false;
     let jam = null;

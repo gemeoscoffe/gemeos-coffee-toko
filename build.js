@@ -434,7 +434,12 @@ async function bangun() {
                'Bubuk murni 100%, pilih gilingan sesuai alat seduhmu, kirim ke seluruh Indonesia.',
     isi: RENDER.beranda(data),
     gambar: fotoHero,
-    jsonld: jsonldToko(data)
+    jsonld: jsonldToko(data),
+    // Spanduk bergulir menghitung geserannya dengan RENDER.posisiSpandukBerikut,
+    // jadi render.js ikut dimuat di sini. Berkasnya sama dengan yang dipakai
+    // keranjang dan checkout: sekali diunduh di halaman depan, sudah tersimpan
+    // waktu pembeli membuka keranjang.
+    render: true
   }));
   alamat.push({ url: '/', prioritas: '1.0' });
 
