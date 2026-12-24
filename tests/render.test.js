@@ -983,3 +983,33 @@ test('data terstruktur FAQPage mengikuti isi FAQ', function () {
   assert.strictEqual(j.mainEntity[0].acceptedAnswer.text, 'Ya.');
   assert.strictEqual(RENDER.faqJsonld(data({ seksi: [] })), null);
 });
+
+// ---------------------------------------------------------------------------
+// Spanduk bergulir berganti sendiri (diminta pemilik 2026-12-24)
+// ---------------------------------------------------------------------------
+// etalase.js yang menjalankan jamnya; yang diuji di sini aturan ke mana
+// barisannya bergeser tiap kali berganti.
+
+test('spanduk bergulir maju satu spanduk, lalu kembali ke awal dari yang terakhir', function () {
+  const berikut = RENDER.posisiSpandukBerikut;
+  // Tiga spanduk selebar 1000, layar 1000: ujung geser di 2000.
+  assert.strictEqual(berikut(0, 3000, 1000, 1000), 1000);
+  assert.strictEqual(berikut(1000, 3000, 1000, 1000), 2000);
+  assert.strictEqual(berikut(2000, 3000, 1000, 1000), 0, 'dari yang terakhir kembali ke awal');
+});
+
+test('spanduk bergulir tidak berhenti di tengah dua spanduk', function () {
+  const berikut = RENDER.posisiSpandukBerikut;
+  // Digeser jari setengah jalan lalu dilepas: lanjut ke spanduk utuh berikutnya.
+  assert.strictEqual(berikut(480, 3000, 1000, 1000), 1000);
+  // Pecahan piksel dari peramban tidak dianggap belum sampai ujung.
+  assert.strictEqual(berikut(1999.5, 3000, 1000, 1000), 0);
+  // Celah antarspanduk ikut dihitung dalam langkahnya.
+  assert.strictEqual(berikut(0, 3036, 1000, 1018), 1018);
+});
+
+test('satu spanduk, atau barisan yang tidak bisa digeser, tidak berganti sama sekali', function () {
+  const berikut = RENDER.posisiSpandukBerikut;
+  assert.strictEqual(berikut(0, 1000, 1000, 1000), null);
+  assert.strictEqual(berikut(0, 3000, 1000, 0), null);
+});

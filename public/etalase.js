@@ -261,6 +261,61 @@
     perbarui();
   });
 
+  // Spanduk bergulir berganti sendiri tiap beberapa detik (diminta pemilik
+  // 24 Desember 2026). Hanya barisan spanduk -- barisan produk tetap diam,
+  // karena produk yang bergerak sendiri waktu sedang dibaca itu mengganggu.
+  //
+  // Jamnya berhenti selama pembeli memegang barisannya: kursor di atasnya,
+  // fokus papan ketik di dalamnya, atau tab yang sedang tidak dilihat. Setiap
+  // sentuhan, geseran, atau klik panah memulai hitungannya dari awal lagi,
+  // supaya spanduk tidak melompat tepat setelah digeser sendiri. Pembeli yang
+  // memilih "kurangi gerakan" di perangkatnya tidak mendapat pergantian
+  // otomatis sama sekali.
+  const JEDA_SPANDUK = 6000;
+  const kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.spanduk-geser .geser').forEach(function (kotak) {
+    const rel = kotak.querySelector('.geser-rel');
+    if (!rel || rel.children.length < 2 || kurangiGerak) return;
+
+    let dipegang = false;
+    let jam = null;
+
+    function langkah() {
+      const anak = rel.firstElementChild;
+      const jarak = parseFloat(getComputedStyle(rel).columnGap) || 0;
+      return anak ? anak.getBoundingClientRect().width + jarak : rel.clientWidth;
+    }
+
+    function ganti() {
+      if (dipegang || document.hidden) return;
+      const tujuan = RENDER.posisiSpandukBerikut(rel.scrollLeft, rel.scrollWidth, rel.clientWidth, langkah());
+      if (tujuan !== null) rel.scrollTo({ left: tujuan, behavior: 'smooth' });
+    }
+
+    function mulaiLagi() {
+      clearTimeout(jam);
+      jam = setTimeout(function () { ganti(); mulaiLagi(); }, JEDA_SPANDUK);
+    }
+
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (nama) {
+      kotak.addEventListener(nama, mulaiLagi, { passive: true });
+    });
+    // Hanya kursor sungguhan dan fokus papan ketik yang dihitung memegang. HP
+    // juga mengirim mouseenter tiap kali layarnya diketuk, dan tombol panah yang
+    // diketuk tetap memegang fokus -- dua-duanya akan menghentikan barisannya
+    // sampai pembeli kebetulan mengetuk tempat lain.
+    kotak.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') dipegang = true; });
+    kotak.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'mouse') { dipegang = false; mulaiLagi(); }
+    });
+    kotak.addEventListener('focusin', function (e) {
+      if (e.target.matches && e.target.matches(':focus-visible')) dipegang = true;
+    });
+    kotak.addEventListener('focusout', function () { dipegang = false; mulaiLagi(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) mulaiLagi(); });
+    mulaiLagi();
+  });
+
   // ---------------------------------------------------------------------------
   // Keranjang
   // ---------------------------------------------------------------------------

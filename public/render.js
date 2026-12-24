@@ -634,6 +634,19 @@
     }).join('');
   }
 
+  // Spanduk bergulir berganti sendiri (diminta pemilik 24 Desember 2026):
+  // posisi gulir berikutnya tiap kali jamnya berdetak. Dari spanduk terakhir
+  // kembali ke awal -- barisan yang macet di ujung terlihat seperti rusak.
+  // Posisinya dibulatkan ke spanduk utuh, supaya barisan yang baru dilepas
+  // jari di tengah jalan tidak berhenti di antara dua gambar. null berarti
+  // tidak ada yang bisa digeser: satu spanduk, atau barisannya belum terukur.
+  function posisiSpandukBerikut(kiri, lebarIsi, lebarTampak, langkah) {
+    const ujung = Math.max(0, lebarIsi - lebarTampak);
+    if (ujung <= 1 || !(langkah > 0)) return null;
+    if (kiri >= ujung - 1) return 0;
+    return Math.min((Math.round(kiri / langkah) + 1) * langkah, ujung);
+  }
+
   // Spanduk bergulir: beberapa gambar dalam satu barisan yang bisa digeser,
   // dengan panah kiri-kanan. Bagiannya terpisah dari spanduk tunggal di atas
   // karena keduanya menjawab hal berbeda -- yang satu satu pengumuman besar,
@@ -1240,6 +1253,7 @@
     eksklusifBeranda: eksklusifBeranda,
     MARKETPLACE: MARKETPLACE,
     saringAktif: saringAktif,
+    posisiSpandukBerikut: posisiSpandukBerikut,
     faq: faq,
     faqJsonld: faqJsonld,
     MARKETPLACES: MARKETPLACES
