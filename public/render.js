@@ -113,7 +113,7 @@
 
   // `sizes` memberi tahu browser seberapa lebar gambar ini akan tampil, supaya
   // ia memilih berkas yang benar sebelum tata letaknya selesai dihitung.
-  function gambarProduk(data, p, lebar, sizes) {
+  function gambarProduk(data, p, lebar, sizes, segera) {
     const f = fotoDari(data, p.id)[0];
     if (!f) return '<div class="biji" style="--tone:' + warnaBiji(p.nama) + '"></div>';
 
@@ -122,7 +122,10 @@
            (set ? ' srcset="' + esc(set) + '"' : '') +
            (set && sizes ? ' sizes="' + esc(sizes) + '"' : '') +
            ' alt="' + esc(f.alt || p.nama) + '"' +
-           ' width="' + lebar + '" height="' + lebar + '" loading="lazy" decoding="async">';
+           ' width="' + lebar + '" height="' + lebar + '"' +
+           // Foto utama halaman produk ada di layar pertama, jadi dimuat segera
+           // dan didahulukan. Yang malas hanya foto yang memang di bawah lipatan.
+           (segera ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
   }
 
   // Kalimat ringkas untuk meta description dan kartu berbagi. Dipakai apa adanya
@@ -161,7 +164,7 @@
   // sampai delapan potong sehingga kartunya jadi tidak sama tinggi.
   function kartu(data, p) {
     const varian = varianDari(data, p.id);
-    const diskon = varian.some(function (v) { return v.harga_coret; });
+    const diskon = varian.some(function (v) { return coretSah(v) !== null; });
     const habis = produkHabis(data, p);
     const asal = [p.origin, p.proses, p.roast].filter(Boolean).join(' · ');
 
@@ -750,6 +753,31 @@
     }) || null;
   }
 
+  // Harga coret hanya berarti diskon kalau lebih tinggi dari harga jual. Admin
+  // menolak yang tidak, tapi baris lama atau suntingan langsung di database
+  // masih bisa membawanya -- dan Rp66.000 yang dicoret Rp50.000 sambil diberi
+  // tanda "Diskon" terbaca seperti harga naik. Yang seperti itu dianggap kosong.
+  function coretSah(v) {
+    const coret = Number(v && v.harga_coret);
+    return v && coret > Number(v.harga) ? coret : null;
+  }
+
+  // Harga besar saat halaman produk dibuka harus sama dengan yang akan ditagih
+  // keranjang untuk pilihan yang sudah tertekan: ukuran pertama yang tersedia
+  // dan gilingan pertama. Kalau gilingan itu "Biji" dan ukurannya Original,
+  // yang dibayar harga Premium pasangannya -- dulu halaman tetap menyebut
+  // harga Original sampai "Biji" diklik lagi, dan keranjang menagih lebih.
+  // Markupnya sama persis dengan yang ditulis etalase.js saat pilihan diklik.
+  function hargaAwal(daftarVarian, pertama, giling) {
+    const premium = pertama && gilingBiji((giling || [])[0]) ? pasanganPremium(daftarVarian, pertama) : null;
+    const coret = premium ? null : coretSah(pertama);
+    return '<p class="harga-besar" id="harga-tampil">' +
+      '<b>' + rp(premium ? premium.harga : (pertama ? pertama.harga : 0)) + '</b>' +
+      (coret ? '<s>' + rp(coret) + '</s>' : '') +
+      (premium ? '<span class="plat">Biji utuh &middot; harga Premium</span>' : '') +
+    '</p>';
+  }
+
   function ringkasKeranjang(katalog, isi) {
     const baris = [];
     const hilang = [];
@@ -1044,6 +1072,22 @@
     '</section></div>';
   }
 
+  // Halaman untuk alamat yang tidak ada. build.js menulisnya sebagai 404.html,
+  // dan Cloudflare Pages menyajikannya dengan status 404 untuk alamat apa pun
+  // yang tidak cocok. Tanpa berkas itu, alamat yang salah dijawab halaman depan
+  // dengan status 200, dan pembeli dari tautan produk yang slug-nya sudah
+  // diganti mendarat di sana tanpa tahu kenapa.
+  function tidakDitemukan() {
+    return '<div class="wrap"><article class="tulisan-halaman">' +
+      '<span class="plat">404</span>' +
+      '<h1>Halaman tidak ditemukan</h1>' +
+      '<p>Alamat ini tidak ada, atau produknya sudah pindah alamat. Kopinya kemungkinan masih ada ' +
+        'di katalog.</p>' +
+      '<p><a class="tombol amber" href="/shop/">Lihat katalog</a> ' +
+        '<a class="tombol garis" href="/">Ke halaman depan</a></p>' +
+    '</article></div>';
+  }
+
   // Halaman keranjang dibangun kosong dan diisi di peramban: isinya milik satu
   // pengunjung, tidak boleh ikut ke berkas HTML yang sama untuk semua orang.
   function keranjang(waDasar) {
@@ -1164,7 +1208,7 @@
 
     const opsiUkuran = varian.map(function (v) {
       return '<button type="button" data-varian="' + v.id + '" data-harga="' + v.harga +
-        '" data-coret="' + (v.harga_coret || '') + '" data-habis="' + varianHabis(v) +
+        '" data-coret="' + (coretSah(v) || '') + '" data-habis="' + varianHabis(v) +
         (pasanganPremium(varian, v) ? '" data-harga-biji="' + pasanganPremium(varian, v).harga : '') +
         '" aria-pressed="' + (v === pertama) + '"' + (varianHabis(v) ? ' disabled' : '') + '>' +
         esc(v.label_ukuran) + '</button>';
@@ -1186,7 +1230,7 @@
           '<div class="galeri">' +
             '<div class="galeri-utama" id="galeri-utama">' +
               (habis ? '<span class="tanda habis">Habis</span>' : '') +
-              gambarProduk(data, p, 800, '(max-width: 900px) 92vw, 45vw') +
+              gambarProduk(data, p, 800, '(max-width: 900px) 92vw, 45vw', true) +
             '</div>' +
             kecil +
           '</div>' +
@@ -1195,10 +1239,7 @@
               (utama ? '<span class="plat">' + esc(utama.nama) + '</span>' : '') +
               '<h1>' + esc(p.nama) + '</h1>' +
             '</div>' +
-            '<p class="harga-besar" id="harga-tampil">' +
-              '<b>' + rp(pertama ? pertama.harga : 0) + '</b>' +
-              (pertama && pertama.harga_coret ? '<s>' + rp(pertama.harga_coret) + '</s>' : '') +
-            '</p>' +
+            hargaAwal(varian, pertama, giling) +
             (p.ringkas ? '<p class="catatan-beli">' + esc(p.ringkas) + '</p>' : '') +
             (varian.length
               ? '<div class="pilihan"><span class="plat">Ukuran</span><div class="opsi" id="opsi-ukuran">' + opsiUkuran + '</div></div>'
@@ -1245,7 +1286,7 @@
     zonaUntuk: zonaUntuk, beratKeranjang: beratKeranjang, hitungOngkir: hitungOngkir,
     normalTelepon: normalTelepon, periksaAlamat: periksaAlamat,
     ringkasPesanan: ringkasPesanan, pesanCheckout: pesanCheckout,
-    keranjang: keranjang, checkout: checkout,
+    keranjang: keranjang, checkout: checkout, tidakDitemukan: tidakDitemukan,
     kategoriProduk: kategoriProduk,
     seksiDari: seksiDari, seksiSatu: seksiSatu, seksiTerisi: seksiTerisi,
     beranda: beranda, shop: shop, tentang: tentang, produk: produk,

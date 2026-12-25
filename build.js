@@ -35,7 +35,10 @@ const BASIS_FOTO = SUPABASE_URL + '/storage/v1/object/public/produk';
 // terindeks sama sekali daripada terindeks di alamat yang akan ditinggalkan.
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/+$/, '');
 const BOLEH_INDEKS = SITE_URL !== '';
-const BASIS = SITE_URL || (process.env.CF_PAGES_URL || 'https://gemeos-coffee-toko.pages.dev').replace(/\/+$/, '');
+// Bukan CF_PAGES_URL: itu alamat satu deploy (https://616d01e8.gemeos-...),
+// yang berganti tiap kali Terbitkan ditekan. Alamat kanonis, og:url, dan
+// sitemap yang menunjuk ke sana berpindah-pindah sendiri.
+const BASIS = SITE_URL || 'https://gemeos-coffee-toko.pages.dev';
 
 const NAMA_TOKO = 'Gemeos Coffee';
 
@@ -250,7 +253,7 @@ function halaman(opsi) {
     '<title>' + RENDER.esc(opsi.judul) + '</title>\n' +
     '<meta name="description" content="' + RENDER.esc(opsi.deskripsi) + '">\n' +
     '<link rel="canonical" href="' + RENDER.esc(kanonis) + '">\n' +
-    (BOLEH_INDEKS ? '' : '<meta name="robots" content="noindex, nofollow">\n') +
+    (BOLEH_INDEKS && !opsi.noindex ? '' : '<meta name="robots" content="noindex, nofollow">\n') +
     '<meta property="og:type" content="' + (opsi.tipe || 'website') + '">\n' +
     '<meta property="og:site_name" content="' + NAMA_TOKO + '">\n' +
     '<meta property="og:locale" content="id_ID">\n' +
@@ -526,6 +529,18 @@ async function bangun() {
     deskripsi: 'Isi alamat pengiriman untuk pesanan Gemeos Coffee.',
     isi: RENDER.checkout(WA_TOKO),
     render: true
+  }));
+
+  // Alamat yang tidak cocok dengan berkas mana pun. Dengan 404.html di akar
+  // keluaran, Cloudflare Pages menyajikannya dengan status 404; tanpa itu,
+  // alamat yang salah dijawab halaman depan dengan status 200. Tidak pernah
+  // diindeks, berapa pun nilai SITE_URL.
+  fs.writeFileSync(path.join(KELUAR, '404.html'), halaman({
+    alamat: '/404.html',
+    judul: 'Halaman tidak ditemukan — Gemeos Coffee',
+    deskripsi: 'Alamat ini tidak ada di Gemeos Coffee.',
+    isi: RENDER.tidakDitemukan(),
+    noindex: true
   }));
 
   fs.writeFileSync(path.join(KELUAR, 'katalog.json'), JSON.stringify({

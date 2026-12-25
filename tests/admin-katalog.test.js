@@ -299,3 +299,44 @@ test('tombol Kelola di baris yang sedang dibuka berganti jadi Tutup', function()
   assert.match(html, /data-id="2">Tutup</);
   pasang(ctx, 'TOKO_PILIH', null);
 });
+
+// Formulir Tambah Varian dulu tidak memeriksa harga coret sama sekali, padahal
+// suntingan di tabel sudah menolaknya sejak 21 Agustus. Varian baru bisa
+// langsung tersimpan dengan harga coret di bawah harga jual -- toko lalu
+// menampilkan harga asli dicoret angka yang lebih kecil.
+function isiFormVarian(isi) {
+  Object.keys(isi).forEach(function(k) { ctx.document.getElementById('toko-v-' + k).value = isi[k]; });
+}
+
+test('varian baru dengan harga coret tidak lebih tinggi dari harga jual ditolak sebelum disimpan', async function() {
+  const tulis = [];
+  ctx.sbWrite = async function() { tulis.push(Array.from(arguments)); return [{}]; };
+  ctx.loadTokoPage = async function() {};
+  pasang(ctx, 'TOKO_VARIAN', []);
+  const status = ctx.document.getElementById('toko-v-status');
+
+  isiFormVarian({ sku: '99999', ukuran: '999 g', berat: '200', beratkirim: '240', harga: '66000', coret: '50000', stok: '' });
+  await ambil(ctx, 'tambahTokoVarian')(1);
+  assert.strictEqual(tulis.length, 0, 'tidak boleh ada yang ditulis');
+  assert.match(status.textContent, /Harga coret harus lebih tinggi/);
+
+  isiFormVarian({ coret: '66000' });
+  await ambil(ctx, 'tambahTokoVarian')(1);
+  assert.strictEqual(tulis.length, 0, 'sama dengan harga jual juga bukan diskon');
+});
+
+test('varian baru dengan harga coret yang sah, atau tanpa harga coret, tetap tersimpan', async function() {
+  const tulis = [];
+  ctx.sbWrite = async function() { tulis.push(Array.from(arguments)); return [{}]; };
+  ctx.loadTokoPage = async function() {};
+  pasang(ctx, 'TOKO_VARIAN', []);
+
+  isiFormVarian({ sku: '99999', ukuran: '999 g', berat: '200', beratkirim: '240', harga: '66000', coret: '70000', stok: '' });
+  await ambil(ctx, 'tambahTokoVarian')(1);
+  isiFormVarian({ sku: '99998', ukuran: '998 g', berat: '200', beratkirim: '240', harga: '66000', coret: '', stok: '' });
+  await ambil(ctx, 'tambahTokoVarian')(1);
+
+  assert.strictEqual(tulis.length, 2);
+  assert.strictEqual(tulis[0][3].harga_coret, 70000);
+  assert.strictEqual(tulis[1][3].harga_coret, null);
+});

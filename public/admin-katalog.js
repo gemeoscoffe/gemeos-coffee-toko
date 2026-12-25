@@ -762,6 +762,17 @@ async function tambahTokoVarian(produkId) {
   if (!beratKirim || beratKirim <= 0) { tokoStatus(status, false, 'Berat kirim harus lebih dari 0.'); return; }
   if (!harga || harga <= 0) { tokoStatus(status, false, 'Harga harus lebih dari 0.'); return; }
 
+  // Aturan yang sama dengan suntingan di tabel (KOLOM_VARIAN): harga coret
+  // adalah harga sebelum diskon, jadi harus di atas harga jual. Dulu formulir
+  // ini tidak memeriksanya, dan varian baru bisa langsung tersimpan dengan
+  // harga coret yang lebih kecil.
+  const coret = angka('coret');
+  if (coret !== null && !(coret > harga)) {
+    tokoStatus(status, false, 'Harga coret harus lebih tinggi dari harga jual -- itu harga sebelum diskon. ' +
+      'Kosongkan kalau varian ini tidak sedang diskon.');
+    return;
+  }
+
   try {
     await sbWrite('POST', 'web_varian', '', {
       produk_id: produkId,
@@ -770,7 +781,7 @@ async function tambahTokoVarian(produkId) {
       berat_g: berat,
       berat_kirim_g: beratKirim,
       harga: harga,
-      harga_coret: angka('coret'),
+      harga_coret: coret,
       stok: angka('stok'),
       urutan: tokoVarianDari(produkId).length
     });

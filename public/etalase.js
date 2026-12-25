@@ -363,10 +363,7 @@
   // Keranjang dibuka di dua tab sekaligus bukan hal aneh. Tanpa ini, tab yang
   // satu terus memperlihatkan jumlah yang sudah tidak benar.
   window.addEventListener('storage', function (e) {
-    if (e.key === KUNCI_KERANJANG) {
-      perbaruiJumlahKeranjang();
-      if (document.getElementById('keranjang-isi')) gambarKeranjang();
-    }
+    if (e.key === KUNCI_KERANJANG) perbaruiJumlahKeranjang();
   });
 
   // -- Tombol tambah di halaman produk ----------------------------------------
@@ -518,6 +515,15 @@
         });
       });
     }
+
+    // Keranjang yang diubah di tab lain digambar ulang dari sini, di dalam blok
+    // ini: gambarKeranjang dideklarasikan di dalamnya, dan dalam mode ketat
+    // fungsi di dalam blok tidak terlihat dari luar. Pendengar yang dulu
+    // memanggilnya dari atas melempar ReferenceError, dan tab ini terus
+    // menampilkan jumlah lama -- beserta tautan WhatsApp yang sudah basi.
+    window.addEventListener('storage', function (e) {
+      if (e.key === KUNCI_KERANJANG) gambarKeranjang();
+    });
 
     gambarKeranjang();
   }

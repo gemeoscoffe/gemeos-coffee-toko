@@ -1013,3 +1013,86 @@ test('satu spanduk, atau barisan yang tidak bisa digeser, tidak berganti sama se
   assert.strictEqual(berikut(0, 1000, 1000, 1000), null);
   assert.strictEqual(berikut(0, 3000, 1000, 0), null);
 });
+
+// ---------------------------------------------------------------------------
+// Temuan pemeriksaan menyeluruh (2026-12-25)
+// ---------------------------------------------------------------------------
+
+function dataBiji(giling) {
+  return data({
+    produk: [Object.assign({}, data().produk[0], { opsi_giling: giling })],
+    varian: [
+      { id: 5, produk_id: 1, sku: '10200', label_ukuran: '200 g Original', harga: 58000, harga_coret: 70000, stok: null },
+      { id: 32, produk_id: 1, sku: '11200', label_ukuran: '200 g Premium', harga: 81000, harga_coret: null, stok: null }
+    ]
+  });
+}
+
+// Gilingan yang terpilih saat halaman dibuka adalah yang pertama, dan itu
+// hampir selalu "Biji". Harga besarnya dulu tetap harga Original dan baru
+// berganti ke harga Premium setelah "Biji" diklik lagi -- sementara keranjang
+// langsung menagih harga Premium. Pembeli melihat Rp58.000, menekan Tambah ke
+// keranjang, lalu mendapati Rp81.000.
+test('harga awal halaman produk mengikuti gilingan yang terpilih: Original + Biji = harga Premium', function () {
+  const d = dataBiji(['Biji', 'Gilingan Halus']);
+  const html = RENDER.produk(d, d.produk[0]);
+  // Markupnya sama dengan yang ditulis etalase.js saat gilingan diklik, dan
+  // harga coret Original tidak ikut: yang dibayar harga Premium.
+  assert.match(html, /id="harga-tampil"><b>Rp81\.000<\/b><span class="plat">Biji utuh &middot; harga Premium<\/span><\/p>/);
+});
+
+test('harga awal tetap harga Original kalau gilingan pertama bukan Biji', function () {
+  const d = dataBiji(['Gilingan Halus', 'Biji']);
+  const html = RENDER.produk(d, d.produk[0]);
+  assert.match(html, /id="harga-tampil"><b>Rp58\.000<\/b><s>Rp70\.000<\/s><\/p>/);
+});
+
+// Harga coret yang tidak lebih tinggi dari harga jual bukan diskon. Admin
+// menolaknya, tapi baris lama atau suntingan langsung di database masih bisa
+// membawanya -- dan toko yang mencoret Rp63.100 dengan Rp50.000 sambil
+// memasang tanda "Diskon" terbaca seperti harga naik.
+test('harga coret yang tidak lebih tinggi dari harga jual tidak ditampilkan sebagai diskon', function () {
+  const d = data();
+  d.varian[0].harga_coret = 50000;    // di bawah 63.100
+  d.varian[1].harga_coret = 111900;   // sama persis dengan harganya
+  const html = RENDER.produk(d, d.produk[0]);
+  assert.doesNotMatch(html, /<s>/);
+  assert.match(html, /data-varian="10" data-harga="63100" data-coret=""/);
+  assert.match(html, /data-varian="11" data-harga="111900" data-coret=""/);
+  assert.doesNotMatch(RENDER.shop(d, null), /Diskon/);
+});
+
+test('harga coret yang sah tetap dicoret dan memasang tanda Diskon', function () {
+  const d = data();
+  d.varian[0].harga_coret = 70000;
+  assert.match(RENDER.produk(d, d.produk[0]), /<b>Rp63\.100<\/b><s>Rp70\.000<\/s>/);
+  assert.match(RENDER.shop(d, null), /Diskon/);
+});
+
+// Foto utama halaman produk ada di layar pertama. Dengan loading="lazy"
+// browser menundanya sampai tata letak selesai dihitung, jadi foto terbesar
+// di halaman justru datang paling akhir. Jempol di bawahnya dan kartu katalog
+// tetap malas.
+test('foto utama halaman produk dimuat segera; jempol dan kartu tetap malas', function () {
+  const d = data({ foto: [
+    { id: 1, produk_id: 1, path: '1/a', urutan: 0, lebar_tersedia: [400, 800] },
+    { id: 2, produk_id: 1, path: '1/b', urutan: 1, lebar_tersedia: [400, 800] }
+  ] });
+  const html = RENDER.produk(d, d.produk[0]);
+  const utama = html.match(/id="galeri-utama">[\s\S]*?<img[^>]*>/)[0];
+  assert.doesNotMatch(utama, /loading="lazy"/);
+  assert.match(utama, /fetchpriority="high"/);
+  assert.match(html.slice(html.indexOf('galeri-kecil')), /loading="lazy"/);
+  assert.match(RENDER.shop(d, null), /class="kartu"[\s\S]*?loading="lazy"/);
+});
+
+// Alamat yang tidak ada dulu dijawab halaman depan dengan status 200:
+// Cloudflare Pages memperlakukan situs tanpa 404.html sebagai aplikasi satu
+// halaman. Pembeli dari tautan produk yang slug-nya sudah diganti mendarat di
+// halaman depan tanpa tahu kenapa.
+test('halaman tidak ditemukan mengatakannya dan mengantar ke katalog', function () {
+  const html = RENDER.tidakDitemukan();
+  assert.match(html, /<h1>[^<]*tidak ditemukan/i);
+  assert.match(html, /href="\/shop\/"/);
+  assert.match(html, /href="\/"/);
+});
