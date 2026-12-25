@@ -69,7 +69,8 @@ const halaman = [
       { h: 'Ekspedisi dan jangkauan' },
       { p: 'Kami mengirim ke seluruh Indonesia. Ongkir dihitung dari kota tujuan dan berat paket, ' +
            'lalu kami sebutkan di WhatsApp bersama pilihan kurirnya, sebelum kamu membayar.' },
-      { p: 'Nomor resi dikirim lewat email begitu paket diserahkan ke kurir.' },
+      { p: 'Nomor resi kami kirim lewat WhatsApp, di chat yang sama dengan waktu memesan, begitu ' +
+           'paket diserahkan ke kurir.' },
 
       { h: 'Kemasan' },
       { p: 'Kopi dikemas dalam aluminium foil dengan katup satu arah, lalu dibungkus lagi untuk ' +
@@ -102,7 +103,7 @@ const halaman = [
       { ul: [
         'Kemasan yang sudah dibuka, kecuali isinya memang bermasalah - kopi adalah produk pangan',
         'Kopi yang tidak cocok dengan selera; rasa kopi bergantung pada alat dan cara seduh, dan itu di luar kendali kami',
-        'Pesanan yang keliru dipilih sendiri saat checkout, misalnya salah memilih gilingan'
+        'Pesanan yang keliru dipilih sendiri saat memesan, misalnya salah memilih gilingan'
       ] },
 
       { h: 'Batas waktu' },
@@ -112,7 +113,7 @@ const halaman = [
       { p: 'Sertakan video saat membuka paket, tanpa potongan, mulai dari kemasan luar yang masih ' +
            'tertutup dan nomor resinya terbaca. Tanpa video itu ekspedisi hampir selalu menolak ' +
            'klaim kami, dan penggantian jadi tidak bisa kami proses.' },
-      { p: 'Kirim videonya beserta nomor pesanan lewat WhatsApp atau email di halaman Kontak. ' +
+      { p: 'Kirim videonya beserta nomor resi lewat WhatsApp atau email di halaman Kontak. ' +
            'Kami balas pada hari kerja.' }
     ]
   },
@@ -122,8 +123,8 @@ const halaman = [
     judul: 'Syarat & Ketentuan',
     ringkas: 'Aturan yang berlaku saat kamu memakai situs dan memesan dari Gemeos Coffee.',
     blok: [
-      { p: 'Berlaku sejak 22 Agustus 2026. Dengan memakai situs ini dan memesan dari kami, kamu ' +
-           'terikat pada ketentuan di bawah.' },
+      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 25 Desember 2026. Dengan memakai situs ini ' +
+           'dan memesan dari kami, kamu terikat pada ketentuan di bawah.' },
 
       { h: '1. Penggunaan situs' },
       { p: 'Situs Gemeos Coffee ditawarkan kepadamu dengan syarat kamu menerima seluruh ketentuan ' +
@@ -136,17 +137,19 @@ const halaman = [
            'terlanjur masuk dengan harga itu, dan uang yang sudah dibayar dikembalikan penuh.' },
 
       { h: '3. Memesan tanpa akun' },
-      { p: 'Kamu tidak perlu mendaftar untuk memesan. Data yang kamu isi saat checkout - nama, ' +
-           'email, nomor telepon, dan alamat - hanya dipakai untuk memproses dan mengirim pesanan itu.' },
+      { p: 'Kamu tidak perlu mendaftar untuk memesan. Pesanan dikirim lewat WhatsApp, dan data yang ' +
+           'kamu kirim di sana - nama, nomor telepon, dan alamat - hanya dipakai untuk memproses dan ' +
+           'mengirim pesanan itu.' },
       { p: 'Pastikan alamat dan nomor telepon terisi benar. Pesanan yang gagal terkirim karena ' +
            'alamat keliru dan harus dikirim ulang menanggung ongkos kirim baru.' },
 
       { h: '4. Harga dan pembayaran' },
       { p: 'Harga yang tertera adalah harga akhir per kemasan, belum termasuk ongkos kirim. Ongkos ' +
-           'kirim dihitung saat checkout, dan total yang harus dibayar ditampilkan sebelum kamu ' +
-           'menyelesaikan pembayaran.' },
-      { p: 'Pesanan diproses setelah pembayaran diterima. Pesanan yang tidak dibayar sampai batas ' +
-           'waktu pembayaran gugur dengan sendirinya, dan stoknya kembali tersedia untuk pembeli lain.' },
+           'kirim, total yang harus dibayar, dan cara pembayarannya kami sebutkan di WhatsApp sebelum ' +
+           'kamu membayar.' },
+      { p: 'Pesanan diproses setelah pembayaran diterima. Pesanan yang belum dibayar sampai batas ' +
+           'waktu yang kami sebutkan di WhatsApp kami anggap batal, dan stoknya kembali tersedia untuk ' +
+           'pembeli lain.' },
 
       { h: '5. Pengiriman' },
       { p: 'Pesanan diserahkan ke kurir dalam 1 sampai 3 hari kerja setelah pembayaran diterima. ' +
@@ -176,11 +179,11 @@ const halaman = [
            'untuk keperluan komersial tanpa izin tertulis kami tidak diperbolehkan.' },
 
       { h: '10. Komunikasi elektronik' },
-      { p: 'Kami mengirim email yang berkaitan dengan pesananmu: konfirmasi pembayaran, nomor resi, ' +
-           'dan pemberitahuan bila ada masalah. Email itu bagian dari layanan dan tidak bisa ' +
-           'dinonaktifkan selama pesanan berjalan.' },
-      { p: 'Kami tidak mengirim email promosi kecuali kamu memintanya, dan setiap email semacam itu ' +
-           'memuat tautan berhenti langganan.' },
+      { p: 'Kabar tentang pesananmu - konfirmasi pembayaran, nomor resi, dan pemberitahuan bila ada ' +
+           'masalah - kami kirim lewat WhatsApp, di chat yang sama dengan waktu memesan. Kabar itu ' +
+           'bagian dari layanan selama pesanan berjalan.' },
+      { p: 'Kami tidak mengirim pesan promosi kecuali kamu memintanya, dan kamu bisa memintanya ' +
+           'berhenti kapan saja cukup dengan membalas pesan itu.' },
 
       { h: '11. Batas tanggung jawab' },
       { p: 'Tanggung jawab kami atas satu pesanan terbatas pada nilai pesanan itu. Kami tidak ' +
@@ -206,17 +209,17 @@ const halaman = [
     judul: 'Kebijakan Privasi',
     ringkas: 'Data apa yang Gemeos Coffee kumpulkan, untuk apa dipakai, dan hakmu atas data itu.',
     blok: [
-      { p: 'Berlaku sejak 22 Agustus 2026.' },
+      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 25 Desember 2026.' },
 
       { h: 'Data yang kami kumpulkan' },
       { ul: [
-        'Nama, email, nomor telepon, dan alamat pengiriman yang kamu isi saat checkout',
+        'Nama, nomor telepon, dan alamat pengiriman yang kamu kirim saat memesan lewat WhatsApp',
+        'Alamat email, hanya kalau kamu menghubungi kami lewat email',
         'Rincian pesanan: produk, ukuran, jumlah, dan nilainya',
         'Statistik kunjungan situs yang tidak mengandung identitas'
       ] },
-      { p: 'Kami tidak pernah menerima dan tidak pernah menyimpan nomor kartu, PIN, atau data ' +
-           'rekeningmu. Pembayaran diproses oleh penyedia pembayaran berizin, dan data itu masuk ' +
-           'langsung ke sistem mereka tanpa melewati kami.' },
+      { p: 'Kami tidak pernah meminta nomor kartu, PIN, kode OTP, atau kata sandi apa pun. Cara ' +
+           'pembayarannya kami sebutkan di WhatsApp waktu membalas pesananmu.' },
 
       { h: 'Untuk apa dipakai' },
       { ul: [
@@ -229,8 +232,9 @@ const halaman = [
 
       { h: 'Siapa saja yang menerima datamu' },
       { p: 'Hanya pihak yang memang dibutuhkan agar pesananmu sampai: perusahaan ekspedisi menerima ' +
-           'nama, alamat, dan nomor teleponmu; penyedia pembayaran menerima data yang diperlukan ' +
-           'untuk memproses transaksi. Tidak lebih dari itu.' },
+           'nama, alamat, dan nomor teleponmu. Tidak lebih dari itu.' },
+      { p: 'Percakapan pemesanan berlangsung di WhatsApp, jadi pesan yang kamu kirim di sana juga ' +
+           'tunduk pada kebijakan privasi WhatsApp.' },
 
       { h: 'Berapa lama disimpan' },
       { p: 'Data pesanan disimpan selama masih dibutuhkan untuk pembukuan dan kewajiban pajak. ' +

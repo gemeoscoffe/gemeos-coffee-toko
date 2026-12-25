@@ -134,3 +134,19 @@ test('halaman Kontak mencantumkan semua marketplace dengan tautan yang sama', fu
     assert.ok(t.indexOf(m.url) !== -1, 'Kontak tidak menautkan ' + m.nama);
   });
 });
+
+// Sejak 2026-12-17 pesanan ditutup di WhatsApp: tidak ada formulir checkout,
+// email pembeli tidak pernah diminta, dan belum ada penyedia pembayaran. Halaman
+// kebijakan yang masih menyebut ketiganya menjanjikan hal yang tidak terjadi --
+// resi "lewat email" yang tidak akan pernah datang, dan pembayaran "oleh
+// penyedia berizin" yang sebenarnya transfer biasa (pemeriksaan 2026-12-25).
+test('halaman kebijakan menggambarkan pesanan lewat WhatsApp, bukan checkout dengan email', function () {
+  ['pengiriman', 'retur', 'syarat', 'privasi'].forEach(function (slug) {
+    assert.doesNotMatch(teks(slug), /checkout/i, '/' + slug + '/ masih menyebut checkout');
+  });
+  assert.match(teks('pengiriman'), /resi[^.]*WhatsApp/, 'nomor resi dikirim lewat WhatsApp');
+  assert.doesNotMatch(teks('pengiriman'), /resi[^.]*email/);
+  assert.doesNotMatch(teks('privasi'), /penyedia pembayaran/);
+  assert.doesNotMatch(teks('syarat'), /penyedia pembayaran|gugur dengan sendirinya/);
+  assert.doesNotMatch(teks('syarat'), /Kami mengirim email yang berkaitan dengan pesananmu/);
+});
