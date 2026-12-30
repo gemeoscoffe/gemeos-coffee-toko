@@ -342,6 +342,13 @@
     });
   }
 
+  // Spanduk di luar layar baru diambil saat digeser ke sana, dan selama itu
+  // kotaknya hitam. Begitu halamannya selesai dimuat, sisanya diambil lebih
+  // dulu: tidak memperlambat halaman, dan siap sebelum gilirannya tampil.
+  window.addEventListener('load', function () {
+    document.querySelectorAll('.spanduk-geser img[loading="lazy"]').forEach(function (img) { img.loading = 'eager'; });
+  });
+
   const JEDA_SPANDUK = 6000;
   const kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.geser.spanduk-geser').forEach(function (kotak) {

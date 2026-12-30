@@ -12,6 +12,7 @@
  */
 
 let DISKON = [];
+let DISKON_DIMUAT = false;
 let DISKON_HPP = {};   // SKU ke modal yang berlaku hari ini
 
 const STATUS_PROMO = {
@@ -38,6 +39,7 @@ async function loadDiskonPage() {
       sbSelect('hpp_master', 'select=sku,hpp,berlaku_mulai&order=berlaku_mulai.asc.nullsfirst')
     ]);
     DISKON = diskon;
+    DISKON_DIMUAT = true;
     // Urut dari yang paling lama, jadi yang terakhir ditulis adalah modal
     // terbaru yang sudah berlaku.
     DISKON_HPP = {};
@@ -49,6 +51,13 @@ async function loadDiskonPage() {
   } catch (err) {
     el.innerHTML = '<p class="peringatan">Gagal memuat: ' + esc(err.message) + '</p>';
   }
+}
+
+// Dipanggil tiap kali halamannya dibuka. Harga, nama, dan kategori diubah di
+// menu Produk & Varian; tanpa digambar ulang, "untung paling tipis" di sini
+// masih menghitung harga yang lama.
+function segarkanDiskon() {
+  if (DISKON_DIMUAT) renderDiskon();
 }
 
 // Kalimat galat, atau null kalau boleh disimpan. Database menolak hal yang sama
@@ -124,7 +133,7 @@ function opsiSasaran(dipilih) {
     TOKO_PRODUK.map(function(x) { return opsi('p:' + x.id, x.nama); }).join('');
 }
 
-function renderPromoBaris(p) {
+function renderPromoBaris(p, tampil) {
   const status = RENDER.statusPromo(p, diskonHari());
   const t = RENDER.tulisanPromo(diskonData(), p);
   const kotak = function(label, kolom, tipe, tambahan, kelas) {
@@ -153,20 +162,27 @@ function renderPromoBaris(p) {
       kotak('Tulisan di toko', 'tulisan', 'text', ' maxlength="80" placeholder="' + esc(t.bawaan) + '"', 'isian-panjang') +
     '</div>' +
     (p.jenis === 'potongan' ? renderSisa(p) : '') +
+    (status === 'berjalan' && !tampil
+      ? '<p class="isian-bantuan jarak-atas"><b>Tidak tampil di toko:</b> ' + (p.jenis === 'potongan'
+          ? 'ada diskon lain yang sama atau lebih besar, atau kopinya sedang disembunyikan.'
+          : 'ada gratis ongkir lain dengan belanja minimal yang sama atau lebih rendah.') + '</p>'
+      : '') +
   '</div>';
 }
 
 function renderDiskon() {
+  // Yang disembunyikan pemilik dibuang dulu, sama seperti waktu toko dibangun.
+  const data = RENDER.saringAktif(diskonData());
+  const jalan = RENDER.terapkanPromo(data, diskonHari()).promo;
   const dari = function(jenis) { return DISKON.filter(function(p) { return p.jenis === jenis; }); };
   const isi = function(daftar, kosong) {
-    return daftar.length ? daftar.map(renderPromoBaris).join('') : '<p class="muted jarak-atas">' + kosong + '</p>';
+    return daftar.length ? daftar.map(function(p) { return renderPromoBaris(p, jalan.indexOf(p) !== -1); }).join('') : '<p class="muted jarak-atas">' + kosong + '</p>';
   };
   document.getElementById('diskon-potongan').innerHTML = isi(dari('potongan'), 'Belum ada diskon.');
   document.getElementById('diskon-ongkir').innerHTML = isi(dari('gratis_ongkir'), 'Belum ada gratis ongkir.');
-  document.getElementById('diskon-sasaran').innerHTML = opsiSasaran('semua');
+  const sasaran = document.getElementById('diskon-sasaran');
+  sasaran.innerHTML = opsiSasaran(sasaran.value || 'semua');
 
-  const data = diskonData();
-  const jalan = RENDER.terapkanPromo(data, diskonHari()).promo;
   document.getElementById('diskon-tampil').innerHTML = jalan.length
     ? '<ul class="promo-tampil">' + jalan.map(function(p) {
         const t = RENDER.tulisanPromo(data, p);
@@ -242,6 +258,7 @@ async function tambahPromo(jenis) {
 
   try {
     await sbWrite('POST', 'web_diskon', '', isi);
+    if (jenis === 'potongan') kotak('sasaran').value = 'semua';
     [jenis === 'potongan' ? 'persen' : 'minimal', 'mulai', 'selesai'].forEach(function(n) { kotak(n).value = ''; });
     await loadDiskonPage();
     tokoStatus(statusDiskon(isi), true, 'Ditambahkan. Tekan Terbitkan ke Toko supaya tayang.');

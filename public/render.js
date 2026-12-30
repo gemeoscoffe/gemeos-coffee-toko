@@ -212,10 +212,19 @@
   //
   // Ukuran ikut dimasukkan meski tidak tertulis di kartu: "1 kg" adalah salah
   // satu hal yang paling sering diketik orang, dan kartunya harus tetap ketemu.
+  // Labelnya campur, "200 g" dan "200g", jadi dua-duanya ikut ditulis bersama
+  // bentuk panjangnya: yang mengetik "200gram" pun menemukan semuanya.
+  function ukuranCari(label) {
+    const m = String(label || '').toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\b/);
+    if (!m) return label;
+    return [label, m[1], m[2], m[1] + m[2], m[1] + (m[2] === 'kg' ? 'kilo' : 'gram'), m[2] === 'g' ? m[1] + 'gr' : '']
+      .filter(Boolean).join(' ');
+  }
+
   function kataCari(data, p) {
     const bagian = [p.nama, p.origin, p.proses, p.roast, p.varietas, p.catatan_rasa, p.ringkas];
     kategoriProduk(data, p.id).forEach(function (k) { bagian.push(k.nama); });
-    varianDari(data, p.id).forEach(function (v) { bagian.push(v.label_ukuran); });
+    varianDari(data, p.id).forEach(function (v) { bagian.push(ukuranCari(v.label_ukuran)); });
     return bagian.filter(Boolean).join(' ').toLowerCase();
   }
 
@@ -378,8 +387,16 @@
     return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
+  // Jawaban soal ongkir ditambah kalimat gratis ongkir selama promonya berjalan.
+  // Pemilik mengatur promonya di satu tempat; tanpa ini FAQ-nya tetap bilang
+  // ongkir selalu dihitung.
   function tanyaFaq(data) {
-    return seksiDari(data, 'faq', 'tanya').filter(function (s) { return s.judul && s.teks; });
+    const gratis = kalimatGratisOngkir(data);
+    return seksiDari(data, 'faq', 'tanya').filter(function (s) { return s.judul && s.teks; }).map(function (s) {
+      return gratis && /ongkir|ongkos kirim/i.test(s.judul) && !/gratis ongkir/i.test(s.teks)
+        ? Object.assign({}, s, { teks: String(s.teks).trim() + ' ' + gratis })
+        : s;
+    });
   }
 
   function faq(data, waDasar) {
@@ -985,28 +1002,37 @@
   // tidak ada yang mengetik angka 40 di mana pun.
   function terapkanPromo(data, hari) {
     const jalan = (data.diskon || []).filter(function (p) { return statusPromo(p, hari) === 'berjalan'; });
-    const semua = data.varian || [];
-    const minimal = jalan.filter(function (p) { return p.jenis === 'gratis_ongkir' && Number(p.minimal) > 0; })
-      .map(function (p) { return Number(p.minimal); });
+    const ongkir = jalan.filter(function (p) { return p.jenis === 'gratis_ongkir' && Number(p.minimal) > 0; })
+      .reduce(function (m, p) { return !m || Number(p.minimal) < Number(m.minimal) ? p : m; }, null);
+
+    // Yang diumumkan hanya promo yang benar-benar dipakai: diskon yang menang di
+    // sedikitnya satu ukuran, dan gratis ongkir yang ambangnya paling rendah.
+    const dipakai = ongkir ? [ongkir] : [];
 
     return Object.assign({}, data, {
-      varian: semua.map(function (v) {
-        const persen = jalan.reduce(function (m, p) {
-          return kenaPromo(data, p, v) ? Math.max(m, Number(p.persen) || 0) : m;
-        }, 0);
+      varian: (data.varian || []).map(function (v) {
+        const menang = jalan.reduce(function (m, p) {
+          return kenaPromo(data, p, v) && Number(p.persen) > (m ? Number(m.persen) : 0) ? p : m;
+        }, null);
+        if (menang && dipakai.indexOf(menang) === -1) dipakai.push(menang);
+        const persen = menang ? Number(menang.persen) : 0;
         return Object.assign({}, v, persen > 0
           ? { harga: hargaPotong(v.harga, persen), harga_coret: Number(v.harga) }
           : { harga_coret: null });
       }),
-      // Diskon yang tidak mengenai satu barang pun tidak diumumkan.
-      promo: jalan.filter(function (p) {
-        return p.jenis === 'gratis_ongkir' || semua.some(function (v) { return kenaPromo(data, p, v); });
-      }).sort(function (a, b) {
+      promo: dipakai.sort(function (a, b) {
         return (a.jenis === 'potongan' ? 0 : 1) - (b.jenis === 'potongan' ? 0 : 1) ||
           (Number(b.persen) || 0) - (Number(a.persen) || 0);
       }),
-      gratisOngkirDari: minimal.length ? Math.min.apply(null, minimal) : null
+      gratisOngkirDari: ongkir ? Number(ongkir.minimal) : null
     });
+  }
+
+  // Untuk halaman yang menerangkan ongkir. Kosong kalau tidak ada promonya.
+  function kalimatGratisOngkir(data) {
+    return Number(data.gratisOngkirDari) > 0
+      ? 'Gratis ongkir untuk belanja minimal ' + rp(data.gratisOngkirDari) + ', dihitung dari total harga kopi.'
+      : '';
   }
 
   // Kalimat promonya. Dibuat dari ketentuannya supaya angkanya tidak pernah
@@ -1566,7 +1592,7 @@
             '<ul class="janji"><li>Bubuk murni 100%</li><li>Bersertifikat halal</li><li>Sangrai per pesanan</li></ul>' +
             lipat('Kirim ke seluruh Indonesia<small>Diserahkan ke kurir 1–3 hari kerja</small>',
               '<p>Kopi disangrai dan dikemas setelah pembayaran diterima. Ongkir dihitung dari kota tujuan dan berat ' +
-              'paket, lalu kami sebutkan di WhatsApp sebelum kamu membayar. <a href="/pengiriman/">Info pengiriman</a></p>', false, 'truk') +
+              'paket, lalu kami sebutkan di WhatsApp sebelum kamu membayar. ' + esc(kalimatGratisOngkir(data)) + ' <a href="/pengiriman/">Info pengiriman</a></p>', false, 'truk') +
             lipat('Jaminan uang kembali 100%<small>Barang bermasalah, hilang, atau diretur</small>',
               '<p>Rekam video saat membuka paket, tanpa potongan, lalu hubungi kami paling lambat 2 x 24 jam sejak paket ' +
               'diterima. <a href="/retur/">Syarat lengkapnya</a></p>', false, 'perisai') +
@@ -1614,7 +1640,7 @@
     produkHabis: produkHabis, hargaTerendah: hargaTerendah,
     kategoriDaftar: kategoriDaftar, produkKategori: produkKategori,
     hariWib: hariWib, statusPromo: statusPromo, kenaPromo: kenaPromo, hargaPotong: hargaPotong,
-    terapkanPromo: terapkanPromo, tulisanPromo: tulisanPromo, promoBeranda: promoBeranda,
+    terapkanPromo: terapkanPromo, kalimatGratisOngkir: kalimatGratisOngkir, tulisanPromo: tulisanPromo, promoBeranda: promoBeranda,
     kataCari: kataCari, produkSorot: produkSorot,
     ringkasKeranjang: ringkasKeranjang, pesanWhatsapp: pesanWhatsapp, kakiKeranjang: kakiKeranjang,
     zonaUntuk: zonaUntuk, beratKeranjang: beratKeranjang, hitungOngkir: hitungOngkir,

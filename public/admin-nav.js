@@ -29,6 +29,7 @@ function showHalamanAdmin(nama) {
   });
   document.getElementById('page-title-text').textContent = HALAMAN_ADMIN[nama].judul;
   document.getElementById('page-subtitle').textContent = HALAMAN_ADMIN[nama].sub;
+  if (nama === 'diskon') segarkanDiskon();
 }
 
 // Di bawah 900px sidebarnya jadi laci. Harus tertutup tiap kali berpindah;

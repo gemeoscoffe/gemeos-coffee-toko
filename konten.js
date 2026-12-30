@@ -70,7 +70,7 @@ const halaman = [
 
       { h: 'Ekspedisi dan jangkauan' },
       { p: 'Kami mengirim ke seluruh Indonesia. Ongkir dihitung dari kota tujuan dan berat paket, ' +
-           'lalu kami sebutkan di WhatsApp bersama pilihan kurirnya, sebelum kamu membayar.' },
+           'lalu kami sebutkan di WhatsApp bersama pilihan kurirnya, sebelum kamu membayar.', gratisOngkir: true },
       { p: 'Nomor resi kami kirim lewat WhatsApp, di chat yang sama dengan waktu memesan, begitu ' +
            'paket diserahkan ke kurir.' },
 
@@ -151,7 +151,7 @@ const halaman = [
       { h: '4. Harga dan pembayaran' },
       { p: 'Harga yang tertera adalah harga akhir per kemasan, belum termasuk ongkos kirim. Ongkos ' +
            'kirim, total yang harus dibayar, dan cara pembayarannya kami sebutkan di WhatsApp sebelum ' +
-           'kamu membayar.' },
+           'kamu membayar.', gratisOngkir: true },
       { p: 'Pesanan diproses setelah pembayaran diterima. Pesanan yang belum dibayar sampai batas ' +
            'waktu yang kami sebutkan di WhatsApp kami anggap batal, dan stoknya kembali tersedia untuk ' +
            'pembeli lain.' },

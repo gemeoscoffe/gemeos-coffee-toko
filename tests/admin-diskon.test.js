@@ -94,3 +94,31 @@ test('menu Diskon & Promo ada, dan gratis ongkir hanya diatur di sana', function
   assert.doesNotMatch(html, /ongkir-gratis/);
   assert.ok(html.indexOf('src="render.js"') < html.indexOf('src="admin-diskon.js"'));
 });
+
+// Yang disembunyikan pemilik dibuang sebelum toko dibangun, jadi promonya juga
+// tidak tampil. Pratinjau yang tetap menyebutnya menjanjikan yang tidak terjadi.
+test('pratinjau tulisan mengikuti toko: produk tersembunyi dan promo yang kalah tidak disebut', function () {
+  const semula = ambil(ctx, 'TOKO_PRODUK');
+  pasang(ctx, 'TOKO_PRODUK', [{ id: 1, nama: 'Kopi Arabika', slug: 'arabika' }, { id: 2, nama: 'House Blend', slug: 'house', aktif: false }]);
+  pasang(ctx, 'DISKON', [promo({ id: 1, persen: 5 }), promo({ id: 2, persen: 10, produk_id: 2 })]);
+  ambil(ctx, 'renderDiskon')();
+  const tampil = ctx.document.getElementById('diskon-tampil').innerHTML;
+  const daftar = ctx.document.getElementById('diskon-potongan').innerHTML;
+  assert.match(tampil, /Diskon 5% semua kopi/);
+  assert.doesNotMatch(tampil, /House Blend/);
+  assert.strictEqual((daftar.match(/Tidak tampil di toko/g) || []).length, 1, 'yang tidak tampil diberi tahu alasannya');
+  pasang(ctx, 'TOKO_PRODUK', semula);
+});
+
+test('halaman Diskon digambar ulang tiap dibuka, supaya untungnya memakai harga terbaru', function () {
+  const kode = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-nav.js'), 'utf8');
+  assert.match(kode, /segarkanDiskon/);
+  pasang(ctx, 'DISKON', [promo({ persen: 5 })]);
+  pasang(ctx, 'DISKON_DIMUAT', true);
+  ambil(ctx, 'segarkanDiskon')();
+  assert.match(ctx.document.getElementById('diskon-potongan').innerHTML, /sisa Rp ?19\.800/);
+  ambil(ctx, 'TOKO_VARIAN')[0].harga = 38000;
+  ambil(ctx, 'segarkanDiskon')();
+  assert.match(ctx.document.getElementById('diskon-potongan').innerHTML, /sisa Rp ?800/);
+  ambil(ctx, 'TOKO_VARIAN')[0].harga = 58000;
+});

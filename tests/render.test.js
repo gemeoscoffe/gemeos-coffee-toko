@@ -827,3 +827,24 @@ test('halaman tidak ditemukan mengatakannya dan mengantar ke katalog', function 
   assert.match(html, /href="\/shop\/"/);
   assert.match(html, /href="\/"/);
 });
+
+// Label ukurannya campur: "200 g" di Arabika, "200g" di Robusta. Pembeli yang
+// mengetik salah satunya harus menemukan semuanya.
+test('ukuran ketemu dicari dengan atau tanpa spasi', function () {
+  const kata = function (label) {
+    return RENDER.kataCari({ kategori: [], produkKategori: [], varian: [{ id: 1, produk_id: 1, label_ukuran: label, harga: 1 }] }, { id: 1, nama: 'Kopi' });
+  };
+  const ketemu = function (label, cari) {
+    const teks = kata(label);
+    return cari.split(' ').every(function (x) { return teks.includes(x); });
+  };
+  ['200 g Original', '200g Original'].forEach(function (label) {
+    ['200g', '200 g', '200gr', '200 gram', '200gram'].forEach(function (cari) {
+      assert.ok(ketemu(label, cari), label + ' harus ketemu dengan "' + cari + '"');
+    });
+    assert.ok(!ketemu(label, '500g'));
+  });
+  ['1 kg', '1kg Premium'].forEach(function (label) {
+    ['1kg', '1 kg', '1 kilo', '1kilo'].forEach(function (cari) { assert.ok(ketemu(label, cari), label + ' / ' + cari); });
+  });
+});

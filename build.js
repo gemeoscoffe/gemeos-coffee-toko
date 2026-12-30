@@ -602,7 +602,13 @@ async function bangun() {
   // Halaman tulisan: pengiriman, retur, syarat, privasi, reseller, kontak.
   // Halaman yang memuat tanya-jawab ikut membawa FAQPage, supaya pertanyaannya
   // bisa tampil langsung di hasil pencarian begitu situs boleh diindeks.
-  for (const hal of KONTEN.halaman) {
+  // Paragraf bertanda gratisOngkir menerangkan ongkir, jadi ikut menyebut
+  // promonya selama berjalan.
+  const gratis = RENDER.kalimatGratisOngkir(data);
+  for (const asal of KONTEN.halaman) {
+    const hal = Object.assign({}, asal, { blok: asal.blok.map(function (b) {
+      return b.gratisOngkir && gratis ? Object.assign({}, b, { p: b.p + ' ' + gratis }) : b;
+    }) });
     const tanya = hal.blok.filter(function (b) { return b.tanya; });
     tulis('/' + hal.slug + '/', halaman({
       alamat: '/' + hal.slug + '/',

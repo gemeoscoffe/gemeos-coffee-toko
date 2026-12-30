@@ -138,3 +138,32 @@ test('keranjang menyebut kurang berapa lagi, lalu gratis ongkir, sampai ke pesan
   assert.doesNotMatch(kaki(3, 150000), /Belum termasuk ongkos kirim/);
   assert.doesNotMatch(kaki(3, null), /gratis ongkir/i);
 });
+
+// Dua diskon yang bertumpuk tidak dijumlahkan, jadi yang kalah tidak boleh ikut
+// diumumkan: "Diskon 5% semua kopi" di sebelah "Diskon 10% semua kopi" membuat
+// pembeli menebak harga mana yang benar.
+test('promo yang kalah oleh promo lain tidak diumumkan', function () {
+  const id = function (diskon) { return RENDER.terapkanPromo(data(diskon), HARI).promo.map(function (p) { return p.id; }); };
+  assert.deepStrictEqual(id([potongan({ id: 1, persen: 5 }), potongan({ id: 3, persen: 10 })]), [3]);
+  assert.deepStrictEqual(id([potongan({ id: 1, persen: 5 }), potongan({ id: 3, persen: 10, produk_id: 1 })]), [3, 1], 'yang 5% masih berlaku di Robusta');
+  assert.deepStrictEqual(id([potongan({ id: 1, persen: 5 }), potongan({ id: 3, persen: 5 })]), [1], 'yang kembar cukup sekali');
+  assert.deepStrictEqual(id([ongkir({ id: 2, minimal: 300000 }), ongkir({ id: 4, minimal: 200000 })]), [4]);
+});
+
+test('keterangan ongkir di produk dan FAQ ikut menyebut gratis ongkir selama promonya berjalan', function () {
+  const isi = data([ongkir({ minimal: 200000 })]);
+  isi.seksi = [
+    { id: 1, halaman: 'faq', blok: 'tanya', judul: 'Berapa ongkirnya?', teks: 'Ongkir dihitung dari kota tujuan.', urutan: 1 },
+    { id: 2, halaman: 'faq', blok: 'tanya', judul: 'Apakah halal?', teks: 'Ya.', urutan: 2 }
+  ];
+  const ada = RENDER.terapkanPromo(isi, HARI);
+  const kalimat = 'Gratis ongkir untuk belanja minimal Rp200.000, dihitung dari total harga kopi.';
+  assert.strictEqual(RENDER.kalimatGratisOngkir(ada), kalimat);
+  assert.ok(RENDER.produk(ada, ada.produk[0]).includes(kalimat));
+  assert.strictEqual(RENDER.faq(ada).split(kalimat).length - 1, 1, 'hanya di pertanyaan soal ongkir');
+  assert.ok(RENDER.faqJsonld(ada).mainEntity[0].acceptedAnswer.text.endsWith(kalimat));
+
+  const tanpa = RENDER.terapkanPromo(Object.assign({}, isi, { diskon: [] }), HARI);
+  assert.strictEqual(RENDER.kalimatGratisOngkir(tanpa), '');
+  assert.doesNotMatch(RENDER.produk(tanpa, tanpa.produk[0]) + RENDER.faq(tanpa), /gratis ongkir/i);
+});

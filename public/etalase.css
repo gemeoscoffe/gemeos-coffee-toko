@@ -233,6 +233,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .promo-kartu { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--aksen-muda); border: 1px dashed var(--aksen-ikon); border-radius: 12px; text-decoration: none; }
 .promo-kartu:hover { border-style: solid; }
 .promo-kartu .bulat { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--aksen); color: #fff; }
+:root[data-tema="gelap"] .promo-kartu .bulat { background: var(--aksen); }
 .promo-kartu .ikon { width: 20px; height: 20px; }
 .promo-isi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .promo-isi b { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--aksen-teks); overflow-wrap: anywhere; }

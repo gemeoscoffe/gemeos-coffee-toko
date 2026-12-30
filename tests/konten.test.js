@@ -48,12 +48,20 @@ test('tiap blok berupa bentuk yang bisa dirakit build.js', function () {
   const dikenal = ['h', 'p', 'ul', 'tombol', 'tanya'];
   for (const h of KONTEN.halaman) {
     for (const b of h.blok) {
-      const kunci = Object.keys(b);
+      // gratisOngkir bukan bentuk, melainkan tanda di paragraf yang menerangkan
+      // ongkir: build.js menambah kalimat promonya di situ.
+      const kunci = Object.keys(b).filter(function (k) { return !(k === 'gratisOngkir' && b.p); });
       assert.strictEqual(kunci.length, 1, h.slug + ': satu blok memuat lebih dari satu bentuk');
       assert.ok(dikenal.indexOf(kunci[0]) !== -1,
         h.slug + ': bentuk blok "' + kunci[0] + '" tidak dikenal build.js dan akan hilang diam-diam');
     }
   }
+});
+
+test('tiap paragraf yang bilang ongkir dihitung ditandai, supaya promonya ikut disebut', function () {
+  const tanda = KONTEN.halaman.filter(function (h) { return h.blok.some(function (b) { return b.gratisOngkir; }); })
+    .map(function (h) { return h.slug; });
+  assert.deepStrictEqual(tanda.sort(), ['pengiriman', 'syarat']);
 });
 
 // -- Janji yang ditulis di lebih dari satu tempat ----------------------------
