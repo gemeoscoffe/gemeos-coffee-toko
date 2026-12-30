@@ -228,7 +228,7 @@
   // sedang mencari kemasan besar, dan itu ada di produk yang sama.
   function kartu(data, p) {
     const varian = varianDari(data, p.id);
-    const diskon = varian.some(function (v) { return coretSah(v) !== null; });
+    const diskon = tandaDiskon(varian);
     const habis = produkHabis(data, p);
     const harga = varian.map(function (v) { return Math.round(Number(v.harga)); });
     // Harga lama hanya milik ukuran yang harganya tertulis di kartu. Coretan
@@ -240,15 +240,19 @@
         '" data-kategori="' + esc(kategoriProduk(data, p.id).map(function (k) { return k.slug; }).join(' ')) +
         '" data-harga="' + harga.join(' ') + '" data-id="' + p.id + '">' +
         '<div class="foto">' +
-          (habis ? '<span class="tanda habis">Habis</span>'
-                 : diskon ? '<span class="tanda sale">Diskon</span>' : '') +
+          (habis ? '<span class="tanda habis">Habis</span>' : '') +
           gambarProduk(data, p, 400, '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 300px') +
         '</div>' +
         '<div class="isi">' +
           '<h3>' + esc(p.nama) + '</h3>' +
           (harga.length
             ? '<p class="harga">' + (Math.min.apply(null, harga) !== Math.max.apply(null, harga) ? '<small>mulai</small> ' : '') +
-              '<b>' + rp(hargaTerendah(data, p)) + '</b>' + (coret ? ' <s>' + rp(coret) + '</s>' : '') + '</p>'
+              '<b>' + rp(hargaTerendah(data, p)) + '</b></p>'
+            : '') +
+          // Di bawah harga, bukan di atas foto: foto produknya memuat nama
+          // kopinya di sudut yang biasa dipakai untuk tanda diskon.
+          (diskon && !habis
+            ? '<p class="potongan"><span class="tanda sale">' + diskon + '</span>' + (coret ? '<s>' + rp(coret) + '</s>' : '') + '</p>'
             : '') +
         '</div>' +
       '</a>';
@@ -936,6 +940,20 @@
   function coretSah(v) {
     const coret = Number(v && v.harga_coret);
     return v && coret > Number(v.harga) ? coret : null;
+  }
+
+  // Persennya dihitung dari harga, bukan ditulis tangan, dan dibulatkan ke
+  // bawah supaya tidak menjanjikan lebih dari potongannya. "s/d" dipakai begitu
+  // ada satu ukuran yang potongannya berbeda atau tidak ikut diskon.
+  function tandaDiskon(varian) {
+    const persen = varian.map(function (v) {
+      const coret = coretSah(v);
+      return coret === null ? 0 : Math.floor((1 - Number(v.harga) / coret) * 100 + 1e-6);
+    });
+    if (!varian.some(function (v) { return coretSah(v) !== null; })) return '';
+    const terbesar = Math.max.apply(null, persen);
+    if (terbesar < 1) return 'Diskon';
+    return 'Diskon ' + (Math.min.apply(null, persen) === terbesar ? '' : 's/d ') + terbesar + '%';
   }
 
   // Harga besar saat halaman produk dibuka harus sama dengan yang akan ditagih

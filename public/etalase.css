@@ -335,7 +335,9 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .harga { margin: 5px 0 0; color: var(--aksen-teks); }
 .harga b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
 .harga small { font-size: 12px; font-weight: 500; }
-.harga s { color: var(--kabut); font-size: 13px; }
+.potongan { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 0; }
+.potongan s { color: var(--kabut); font-size: 13px; }
+.tanda.sale { position: static; padding: 2px 7px; background: var(--aksen-muda); color: var(--aksen-teks); }
 
 /* --- Artikel --- */
 .artikel { background: var(--kertas); padding: 48px 0; }

@@ -265,7 +265,9 @@ test('kartu katalog mencoret harga lama ukuran termurahnya, dan diam kalau yang 
   const d = data();
   d.varian[0].harga_coret = 65000;
   const kartuArabika = function () { return RENDER.shop(d).match(/<a class="kartu" href="\/produk\/arabika\/"[\s\S]*?<\/a>/)[0]; };
-  assert.match(kartuArabika(), /<b>Rp58\.000<\/b> <s>Rp65\.000<\/s>/);
+  assert.match(kartuArabika(), /<b>Rp58\.000<\/b><\/p><p class="potongan"><span class="tanda sale">[^<]*<\/span><s>Rp65\.000<\/s>/);
+  // Foto pemilik memuat nama kopinya di sudut kiri atas; tanda di sana menutupinya.
+  assert.doesNotMatch(kartuArabika().split('class="isi"')[0], /Diskon/);
   d.varian[0].harga_coret = null;
   d.varian[1].harga_coret = 200000;
   const html = kartuArabika();
@@ -318,4 +320,19 @@ test('cokelatnya terbaca di mode terang dan gelap', function () {
       assert.ok(kontras(w['aksen-teks'], w[alas]) >= 4.5, tema + ': harga di atas ' + alas);
     });
   });
+});
+
+test('tanda diskon menyebut persennya, dan "s/d" kalau tidak semua ukuran sama', function () {
+  const d = data();
+  const tanda = function () { return (RENDER.shop(d).match(/<span class="tanda sale">([^<]*)</) || [])[1]; };
+  d.varian[0].harga = 55100; d.varian[0].harga_coret = 58000;
+  d.varian[1].harga = 171000; d.varian[1].harga_coret = 180000;
+  assert.strictEqual(tanda(), 'Diskon 5%');
+  d.varian[1].harga = 162000;
+  assert.strictEqual(tanda(), 'Diskon s/d 10%');
+  d.varian[1].harga = 180000; d.varian[1].harga_coret = null;
+  assert.strictEqual(tanda(), 'Diskon s/d 5%', '1 kg tidak ikut diskon');
+  // Dibulatkan ke bawah: potongan 5,9% tidak boleh ditulis 6%.
+  d.varian[0].harga = 54600;
+  assert.strictEqual(tanda(), 'Diskon s/d 5%');
 });
