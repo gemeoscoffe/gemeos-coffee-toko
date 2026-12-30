@@ -137,11 +137,11 @@ function glifWa() {
   return '<svg class="glif-wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + WA_PATH + '"/></svg>';
 }
 
-// Bilah oranye paling atas. Tiga hal yang memang dijanjikan toko, masing-masing
+// Bilah paling atas. Tiga hal yang memang dijanjikan toko, masing-masing
 // menuju halaman yang menjelaskannya.
 function bilahJanji() {
   return '<div class="siar"><div class="wrap">' +
-    [['perisai', 'Rusak Kami Ganti', '/retur/'], ['truk', 'Kirim Seluruh Indonesia', '/pengiriman/'],
+    [['perisai', 'Jaminan Uang Kembali 100%', '/retur/'], ['truk', 'Kirim Seluruh Indonesia', '/pengiriman/'],
      ['lencana', 'Bersertifikat Halal', '/faq/']].map(function (x) {
       return '<a href="' + x[2] + '">' + RENDER.ikon(x[0]) + x[1] + '</a>';
     }).join('') + '</div></div>\n';

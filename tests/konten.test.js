@@ -69,8 +69,8 @@ test('tenggat klaim sama di halaman Retur dan Syarat', function () {
 });
 
 test('paket hilang ditanggung toko, bukan dilempar ke pembeli', function () {
-  assert.match(teks('pengiriman'), /kami ganti lebih dulu/);
-  assert.match(teks('syarat'), /kami ganti lebih dulu/);
+  assert.match(teks('pengiriman'), /uangmu kami kembalikan 100%/);
+  assert.match(teks('syarat'), /uangmu kami kembalikan 100%/);
   assert.match(teks('retur'), /hilang di tangan kurir/);
 });
 
@@ -149,4 +149,18 @@ test('halaman kebijakan menggambarkan pesanan lewat WhatsApp, bukan checkout den
   assert.doesNotMatch(teks('privasi'), /penyedia pembayaran/);
   assert.doesNotMatch(teks('syarat'), /penyedia pembayaran|gugur dengan sendirinya/);
   assert.doesNotMatch(teks('syarat'), /Kami mengirim email yang berkaitan dengan pesananmu/);
+});
+
+// Pemilik mengganti "Rusak Kami Ganti" dengan "Jaminan Uang Kembali 100%" pada
+// 30 Desember 2026. Label di bilah atas menjanjikan uang, jadi halaman yang
+// ditujunya tidak boleh lagi berkata uang hanya kembali kalau stoknya kosong.
+test('jaminan uang kembali sama bunyinya di halaman retur dan di halaman depan', function () {
+  const semua = JSON.stringify(KONTEN);
+  assert.doesNotMatch(semua, /kami ganti lebih dulu|kalau stoknya sedang tidak ada/);
+  assert.match(teks('retur'), /uang kembali 100%/i);
+  assert.match(teks('retur'), /2 x 24 jam/, 'syaratnya tetap disebut');
+  const alasan = KONTEN.kenapa.find(function (k) { return k.ikon === 'perisai'; });
+  assert.strictEqual(alasan.judul, 'Jaminan Uang Kembali 100%');
+  assert.match(alasan.teks, /bermasalah, hilang di ekspedisi, atau harus diretur/, 'kapan jaminannya berlaku ikut disebut');
+  assert.match(teks('retur'), /masalah dengan barangnya/);
 });

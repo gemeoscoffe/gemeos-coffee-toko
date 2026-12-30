@@ -272,3 +272,50 @@ test('kartu katalog mencoret harga lama ukuran termurahnya, dan diam kalau yang 
   assert.match(html, /Diskon/);
   assert.doesNotMatch(html, /<s>/, 'coret 1 kg di sebelah harga 200 g menyesatkan');
 });
+
+// ---------------------------------------------------------------------------
+// Warna toko: cokelat logo, bukan oranye (diminta pemilik 30 Desember 2026)
+// ---------------------------------------------------------------------------
+
+const fs = require('node:fs');
+const path = require('node:path');
+const baca = function (nama) { return fs.readFileSync(path.join(__dirname, '..', nama), 'utf8'); };
+
+function palet(tema) {
+  const css = baca('public/etalase.css');
+  const ambil = function (awal) {
+    const blok = css.slice(css.indexOf(awal), css.indexOf('}', css.indexOf(awal)));
+    return Object.fromEntries(Array.from(blok.matchAll(/--([a-z-]+):\s*(#[0-9A-Fa-f]{6})/g), function (m) { return [m[1], m[2]]; }));
+  };
+  const terang = ambil(':root, :root[data-tema="terang"] {');
+  return tema === 'gelap' ? Object.assign({}, terang, ambil(':root[data-tema="gelap"] {')) : terang;
+}
+
+function kontras(a, b) {
+  const terang = function (h) {
+    const k = [1, 3, 5].map(function (i) {
+      const v = parseInt(h.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+  };
+  const x = [terang(a), terang(b)].sort(function (p, q) { return q - p; });
+  return (x[0] + 0.05) / (x[1] + 0.05);
+}
+
+test('tidak ada sisa oranye acuan di toko', function () {
+  ['public/etalase.css', 'public/render.js', 'public/etalase.js', 'build.js'].forEach(function (f) {
+    assert.doesNotMatch(baca(f), /E87D55|D86B42|FDF1EC|F9DDCF|F3C3AE|oranye/i, f);
+  });
+  assert.strictEqual(palet('terang').aksen, '#694013', 'cokelat tua dari berkas logo');
+});
+
+test('cokelatnya terbaca di mode terang dan gelap', function () {
+  ['terang', 'gelap'].forEach(function (tema) {
+    const w = palet(tema);
+    assert.ok(kontras('#FFFFFF', w.aksen) >= 4.5, tema + ': tulisan putih di tombol');
+    ['kertas', 'alas', 'kartu', 'aksen-muda'].forEach(function (alas) {
+      assert.ok(kontras(w['aksen-teks'], w[alas]) >= 4.5, tema + ': harga di atas ' + alas);
+    });
+  });
+});

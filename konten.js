@@ -11,8 +11,10 @@
  * 2026-08-22, waktu menyiapkan pendaftaran payment gateway:
  *
  *   - Pesanan diserahkan ke kurir 1-3 hari kerja setelah pembayaran diterima.
- *   - Paket yang hilang atau rusak di tangan kurir diganti toko lebih dulu;
- *     urusan klaim ke ekspedisi jadi urusan toko, bukan pembeli.
+ *   - Paket yang hilang atau rusak di tangan kurir ditanggung toko lebih dulu;
+ *     urusan klaim ke ekspedisi jadi urusan toko, bukan pembeli. Sejak
+ *     2026-12-30 bentuknya jaminan uang kembali 100% (permintaan pemilik);
+ *     sebelumnya barangnya diganti, dan uang hanya kembali kalau stok kosong.
  *   - Klaim kerusakan wajib disertai video buka paket tanpa potongan, paling
  *     lambat 2 x 24 jam sejak paket diterima menurut catatan ekspedisi.
  *
@@ -78,8 +80,9 @@ const halaman = [
            'kopinya tidak perlu diangin-anginkan lebih dulu.' },
 
       { h: 'Kalau paket tidak sampai' },
-      { p: 'Paket yang hilang atau rusak parah di tangan kurir kami ganti lebih dulu. Urusan klaim ' +
-           'ke ekspedisi jadi urusan kami, bukan urusan kamu. Syaratnya ada di halaman Retur & ' +
+      { p: 'Kalau paketnya hilang atau rusak di tangan kurir, uangmu kami kembalikan 100%, atau kami ' +
+           'kirim gantinya kalau kamu lebih suka itu. Urusan klaim ke ekspedisi jadi urusan kami, ' +
+           'bukan urusan kamu. Syaratnya ada di halaman Retur & ' +
            'Penukaran, dan satu di antaranya harus dipenuhi sejak paket dibuka.' }
     ]
   },
@@ -87,17 +90,19 @@ const halaman = [
   {
     slug: 'retur',
     judul: 'Retur & Penukaran',
-    ringkas: 'Apa yang bisa dikembalikan, batas waktunya, dan cara mengajukannya.',
+    ringkas: 'Jaminan uang kembali 100%: kapan berlaku, batas waktunya, dan cara mengajukannya.',
     blok: [
-      { h: 'Yang kami ganti' },
+      { h: 'Jaminan uang kembali 100%' },
+      { p: 'Berlaku kalau ada masalah dengan barangnya, baik hilang di ekspedisi maupun harus diretur:' },
       { ul: [
         'Kemasan bocor, sobek, atau rusak saat diterima',
         'Produk yang dikirim tidak sesuai pesanan - salah jenis, salah ukuran, atau salah gilingan',
         'Jumlah yang diterima kurang dari yang dipesan',
+        'Isi kopinya bermasalah walau kemasannya utuh',
         'Paket yang hilang di tangan kurir'
       ] },
-      { p: 'Klaim yang kami terima diganti dengan produk yang sama, atau uangnya dikembalikan penuh ' +
-           'kalau stoknya sedang tidak ada. Ongkos kirim penggantinya kami tanggung.' },
+      { p: 'Untuk klaim yang kami terima, kamu yang memilih: uang kembali 100%, atau produk yang sama ' +
+           'kami kirim ulang dan ongkos kirimnya kami tanggung.' },
 
       { h: 'Yang tidak bisa dikembalikan' },
       { ul: [
@@ -112,7 +117,7 @@ const halaman = [
       { h: 'Cara mengajukan' },
       { p: 'Sertakan video saat membuka paket, tanpa potongan, mulai dari kemasan luar yang masih ' +
            'tertutup dan nomor resinya terbaca. Tanpa video itu ekspedisi hampir selalu menolak ' +
-           'klaim kami, dan penggantian jadi tidak bisa kami proses.' },
+           'klaim kami, dan klaimmu jadi tidak bisa kami proses.' },
       { p: 'Kirim videonya beserta nomor resi lewat WhatsApp atau email di halaman Kontak. ' +
            'Kami balas pada hari kerja.' }
     ]
@@ -123,7 +128,7 @@ const halaman = [
     judul: 'Syarat & Ketentuan',
     ringkas: 'Aturan yang berlaku saat kamu memakai situs dan memesan dari Gemeos Coffee.',
     blok: [
-      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 25 Desember 2026. Dengan memakai situs ini ' +
+      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 30 Desember 2026. Dengan memakai situs ini ' +
            'dan memesan dari kami, kamu terikat pada ketentuan di bawah.' },
 
       { h: '1. Penggunaan situs' },
@@ -157,8 +162,9 @@ const halaman = [
            'kendali kami. Keterangan lengkapnya ada di halaman Pengiriman.' },
 
       { h: '6. Risiko kehilangan dan kerusakan' },
-      { p: 'Paket yang hilang atau rusak selama pengiriman kami ganti lebih dulu, lalu kami yang ' +
-           'mengurus klaim ke ekspedisi. Ketentuan dan batas waktunya ada di halaman Retur & ' +
+      { p: 'Kalau paket hilang atau rusak selama pengiriman, uangmu kami kembalikan 100% atau kami ' +
+           'kirim gantinya, sesuai pilihanmu, lalu kami yang mengurus klaim ke ekspedisi. ' +
+           'Ketentuan dan batas waktunya ada di halaman Retur & ' +
            'Penukaran.' },
 
       { h: '7. Retur dan penukaran' },
@@ -343,10 +349,10 @@ const kenapa = [
     tombol: { teks: 'Belanja Kopi', ke: '/shop/' }, tautan: { teks: 'Panduan Gilingan', ke: '/artikel/panduan-gilingan-kopi/' }
   },
   {
-    ikon: 'perisai', judul: 'Rusak di Jalan? Kami Ganti', sub: 'Termasuk paket yang hilang',
-    lencana: 'Kami ganti',
-    teks: 'Paket yang hilang atau rusak di tangan kurir kami ganti lebih dulu, dan klaim ke ekspedisi jadi urusan kami. Syaratnya satu: rekam video saat membuka paket.',
-    kartu: { judul: 'Diganti barang yang sama', teks: 'Lapor paling lambat 2 x 24 jam sejak paket diterima.' },
+    ikon: 'perisai', judul: 'Jaminan Uang Kembali 100%', sub: 'Barang bermasalah, hilang, atau diretur',
+    lencana: 'Uang kembali 100%',
+    teks: 'Kalau barangnya bermasalah, hilang di ekspedisi, atau harus diretur, uangmu kami kembalikan 100%. Lebih suka barangnya? Kami kirim gantinya. Rekam video saat membuka paket, ya.',
+    kartu: { judul: 'Uang kembali 100%', teks: 'Lapor paling lambat 2 x 24 jam sejak paket diterima.' },
     tombol: { teks: 'Belanja Sekarang', ke: '/shop/' }, tautan: { teks: 'Syarat Retur', ke: '/retur/' }
   },
   {

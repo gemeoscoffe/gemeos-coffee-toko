@@ -87,7 +87,7 @@ const SEKSI_BENTUK = {
 
   'home/alasan': {
     nama: 'Alasan tambahan',
-    catatan: 'Menyusul empat alasan bawaan di bagian <b>Kenapa Gemeos</b> (kirim, sangrai per pesanan, ganti rusak, ' +
+    catatan: 'Menyusul empat alasan bawaan di bagian <b>Kenapa Gemeos</b> (kirim, sangrai per pesanan, uang kembali, ' +
       'halal). Foto boleh kosong; tanpa foto yang tampil foto produk.',
     banyak: true,
     kolom: [

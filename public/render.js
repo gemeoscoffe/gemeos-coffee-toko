@@ -495,7 +495,7 @@
 
     return '<div class="wrap katalog">' +
       remah([['Beranda', '/']].concat(kategoriAktif ? [['Katalog', '/shop/'], [kategoriAktif.nama]] : [['Katalog']])) +
-      '<header class="kat-kepala"><span class="kecil-oranye">' + (kategoriAktif ? 'Kategori' : 'Katalog') + '</span>' +
+      '<header class="kat-kepala"><span class="kecil-aksen">' + (kategoriAktif ? 'Kategori' : 'Katalog') + '</span>' +
         '<h1>' + esc(kategoriAktif ? kategoriAktif.nama : 'Semua Produk') + '</h1></header>' +
       '<div class="kat-badan">' +
         saringan(data, kategoriAktif, daftar) +
@@ -606,13 +606,13 @@
   }
 
   const GAMBAR_SAPA = '<svg class="sapa-gambar" viewBox="0 0 84 84" aria-hidden="true">' +
-    '<circle cx="42" cy="42" r="42" fill="#F9DDCF"/>' +
+    '<circle cx="42" cy="42" r="42" fill="#EFDDC4"/>' +
     '<path d="M31 17c-3 4 3 7 0 12M42 14c-3 4.5 3 8 0 13.5M53 17c-3 4 3 7 0 12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="M20 37h41v13c0 9.4-7.6 16-17 16h-7c-9.4 0-17-6.6-17-16Z" fill="#E87D55"/>' +
-    '<path d="M61 41h4.5a7 7 0 0 1 0 14H60" fill="none" stroke="#E87D55" stroke-width="4.2"/>' +
+    '<path d="M20 37h41v13c0 9.4-7.6 16-17 16h-7c-9.4 0-17-6.6-17-16Z" fill="#A76B2D"/>' +
+    '<path d="M61 41h4.5a7 7 0 0 1 0 14H60" fill="none" stroke="#A76B2D" stroke-width="4.2"/>' +
     '<path d="M20 37h41v4.5H20Z" fill="#6A4014"/><path d="M16 70h50" stroke="#004742" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M44.5 46.5c-3.7-2-8 .3-9.7 4-1.6 3.7-.6 7.4 2.6 8.6 3.3 1.1 7.3-1.2 8.9-4.9 1.5-3.4 1.1-6.3-1.8-7.7Z" fill="#fff"/>' +
-    '<path d="M44 47c-.4 3-1.7 4.2-3.5 5.9-1.7 1.6-2.5 3.2-2.6 6" fill="none" stroke="#E87D55" stroke-width="1.7"/></svg>';
+    '<path d="M44 47c-.4 3-1.7 4.2-3.5 5.9-1.7 1.6-2.5 3.2-2.6 6" fill="none" stroke="#A76B2D" stroke-width="1.7"/></svg>';
 
   // Produk yang mewakili satu kategori, untuk gambarnya.
   function fotoKategori(data, k) { return produkKategori(data, k.id)[0]; }
@@ -732,7 +732,7 @@
     }).join('');
 
     return '<section class="kg"><div class="wrap">' +
-      '<header class="kg-atas"><div><span class="kecil-oranye">Kenapa Gemeos</span>' +
+      '<header class="kg-atas"><div><span class="kecil-aksen">Kenapa Gemeos</span>' +
         '<h2>Disangrai per pesanan,<br><em>langsung dari roastery.</em></h2></div>' +
         '<a class="tombol amber" href="/shop/">Belanja Sekarang</a></header>' +
       '<div class="kg-chip">' + butir.map(function (b, i) {
@@ -757,7 +757,7 @@
         }).join('') + '</nav>' +
       '<div class="grid' + (data.produk.length < 5 ? ' grid-empat' : '') + '" id="grid-beranda">' +
         produkSorot(data).slice(0, 20).map(function (p) { return kartu(data, p); }).join('') + '</div>' +
-      '<p class="tengah"><a class="tombol garis-oranye" href="/shop/">Lihat Semua</a></p>' +
+      '<p class="tengah"><a class="tombol garis-aksen" href="/shop/">Lihat Semua</a></p>' +
     '</div></section>';
   }
 
@@ -798,7 +798,7 @@
     const daftar = data.artikel || [];
     if (!daftar.length) return '';
     return '<section class="artikel"><div class="wrap">' +
-      '<span class="kecil-oranye">Artikel &amp; Panduan Kopi</span><h2>Bekal Singkat Sebelum Menyeduh</h2>' +
+      '<span class="kecil-aksen">Artikel &amp; Panduan Kopi</span><h2>Bekal Singkat Sebelum Menyeduh</h2>' +
       '<p class="kabut">Panduan pendek soal gilingan, penyimpanan, dan memilih kopi.</p>' +
       '<p><a class="tombol amber kotak" href="/artikel/">Semua</a></p>' +
       '<div class="art-rel">' + daftar.slice(0, 4).map(function (a) { return kartuArtikel(data, a); }).join('') + '</div>' +
@@ -808,7 +808,7 @@
 
   function artikelDaftar(data) {
     return '<div class="wrap artikel">' + remah([['Beranda', '/'], ['Artikel']]) +
-      '<header class="kat-kepala"><span class="kecil-oranye">Artikel &amp; Panduan Kopi</span><h1>Bekal Singkat Sebelum Menyeduh</h1></header>' +
+      '<header class="kat-kepala"><span class="kecil-aksen">Artikel &amp; Panduan Kopi</span><h1>Bekal Singkat Sebelum Menyeduh</h1></header>' +
       '<div class="art-rel">' + (data.artikel || []).map(function (a) { return kartuArtikel(data, a); }).join('') + '</div></div>';
   }
 
@@ -833,7 +833,7 @@
     const lain = (data.artikel || []).filter(function (x) { return x.slug !== a.slug; }).slice(0, 3);
     return '<div class="wrap">' + remah([['Beranda', '/'], ['Artikel', '/artikel/'], [a.judul]]) +
       '<article class="tulisan-halaman art-halaman">' +
-        '<span class="kecil-oranye">' + menitBaca(a) + ' mnt baca</span><h1>' + esc(a.judul) + '</h1>' +
+        '<span class="kecil-aksen">' + menitBaca(a) + ' mnt baca</span><h1>' + esc(a.judul) + '</h1>' +
         '<div class="art-utama">' + fotoArtikel(data, a, 800, '(max-width: 760px) 94vw, 720px', true) + '</div>' +
         blokTulisan(a.blok) +
       '</article>' +
@@ -867,7 +867,7 @@
     if (!rows.length) return '';
 
     return '<section class="artikel"><div class="wrap">' +
-      '<span class="kecil-oranye">Kata pembeli</span><h2>Yang mereka bilang setelah menyeduhnya</h2>' +
+      '<span class="kecil-aksen">Kata pembeli</span><h2>Yang mereka bilang setelah menyeduhnya</h2>' +
       '<div class="testimoni">' + rows.map(function (s) {
         return '<figure>' +
           '<blockquote>' + esc(s.teks) + '</blockquote>' +
@@ -887,7 +887,7 @@
     if (!rows.length) return '';
 
     return '<section class="artikel"><div class="wrap">' +
-      '<span class="kecil-oranye">Kunjungi</span><h2>Tempat kami</h2>' +
+      '<span class="kecil-aksen">Kunjungi</span><h2>Tempat kami</h2>' +
       '<div class="lokasi">' + rows.map(function (s) {
         return '<article>' +
           (s.judul ? '<h3>' + esc(s.judul) + '</h3>' : '') +
@@ -1423,7 +1423,7 @@
             lipat('Kirim ke seluruh Indonesia<small>Diserahkan ke kurir 1–3 hari kerja</small>',
               '<p>Kopi disangrai dan dikemas setelah pembayaran diterima. Ongkir dihitung dari kota tujuan dan berat ' +
               'paket, lalu kami sebutkan di WhatsApp sebelum kamu membayar. <a href="/pengiriman/">Info pengiriman</a></p>', false, 'truk') +
-            lipat('Rusak atau hilang di jalan, kami ganti',
+            lipat('Jaminan uang kembali 100%<small>Barang bermasalah, hilang, atau diretur</small>',
               '<p>Rekam video saat membuka paket, tanpa potongan, lalu hubungi kami paling lambat 2 x 24 jam sejak paket ' +
               'diterima. <a href="/retur/">Syarat lengkapnya</a></p>', false, 'perisai') +
             (varian.length
@@ -1446,7 +1446,7 @@
             (habis
               ? '<button class="tombol mati" type="button" disabled>Stok habis</button>'
               : '<div class="atur-tombol"><button class="tombol amber" type="button" id="tambah-keranjang" data-produk="' + p.id + '">+ Keranjang</button>' +
-                '<button class="tombol garis-oranye" type="button" id="beli-langsung">Beli Langsung</button></div>' +
+                '<button class="tombol garis-aksen" type="button" id="beli-langsung">Beli Langsung</button></div>' +
                 '<p class="tambah-kabar" id="tambah-kabar" role="status" hidden></p>') +
             '<a class="atur-chat" href="/kontak/">' + ikon('chat') + '<span>Chat penjual</span></a>' +
             // Marketplace tetap ditawarkan sebagai jalan kedua, tapi ikut hilang
