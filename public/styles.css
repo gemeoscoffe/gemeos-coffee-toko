@@ -2,8 +2,8 @@
    di HP dengan sinyal seadanya, dan satu berkas CSS kecil lebih murah daripada
    pustaka yang 90%-nya tidak dipakai.
 
-   Tokennya sengaja sama dengan dashboard gemeos-coffee-v2: halaman admin di
-   sini diangkut dari sana, dan orang yang sama memakai keduanya. */
+   Bentuknya diangkut dari dashboard gemeos-coffee-v2, tapi warnanya mengikuti
+   toko: cokelat dari berkas logo, sama dengan --aksen di etalase.css. */
 
 :root {
   --bg: #f4f6f8;
@@ -14,17 +14,16 @@
   --text: #101828;
   --text-muted: #4b5563;
   --text-faint: #6b7280;
-  --blue: #2563eb;
-  --blue-dark: #1d4ed8;
-  --blue-soft: #eff4ff;
+  --aksen: #694013;
+  --aksen-tua: #4E2F0D;
+  --aksen-muda: #F8F1E7;
   --green: #15803d;
   --red: #dc2626;
   --radius: 10px;
   --radius-sm: 8px;
-  --sidebar-bg: #0f172a;
-  --sidebar-text: #94a3b8;
+  --sidebar-bg: #2A1B0E;
+  --sidebar-text: #CDBDA9;
   --sidebar-hover: rgba(255, 255, 255, .07);
-  --brand-gold: #e8a33d;
   --shadow-lg: 0 18px 40px rgba(15, 23, 42, .28);
 }
 
@@ -44,8 +43,8 @@ body {
 .muted { color: var(--text-faint); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-a { color: var(--blue); }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+a { color: var(--aksen); }
+:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------------------
    Kerangka
@@ -74,7 +73,7 @@ a { color: var(--blue); }
   width: 244px;
   flex-shrink: 0;
   background: var(--sidebar-bg);
-  color: #e2e8f0;
+  color: #F4EADC;
   display: flex;
   flex-direction: column;
   border-right: 1px solid rgba(255, 255, 255, .06);
@@ -93,16 +92,18 @@ a { color: var(--blue); }
   color: #fff;
   border-bottom: 1px solid rgba(255, 255, 255, .07);
 }
-.sidebar-brand span { color: var(--brand-gold); }
 
-.brand-mark {
-  width: 32px; height: 32px; flex-shrink: 0;
-  border-radius: 9px;
-  background: linear-gradient(140deg, var(--brand-gold), #d98a1f);
-  color: #40200a;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 15px; font-weight: 800; letter-spacing: 0;
+/* Logo dan tulisannya berkas yang sama dengan yang dipakai toko. Tulisannya
+   topeng, jadi warnanya mengikuti latar: krem di sidebar, cokelat di halaman
+   masuk. */
+.sidebar-brand img, .gate-merek img { height: 36px; width: auto; flex-shrink: 0; }
+.merek-tulis {
+  width: 150px; aspect-ratio: 361 / 36;
+  background: var(--aksen);
+  -webkit-mask: url(/tulisan-logo.webp) center / contain no-repeat;
+  mask: url(/tulisan-logo.webp) center / contain no-repeat;
 }
+.sidebar-brand .merek-tulis { background: #F4EADC; }
 
 .sidebar-nav {
   flex: 1;
@@ -118,7 +119,7 @@ a { color: var(--blue); }
    memisahkannya lebih murah daripada menjelaskannya lagi di tiap kartu. */
 .nav-group-title {
   font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
-  color: #64748b; padding: 0 14px; margin: 14px 0 5px;
+  color: #A8957F; padding: 0 14px; margin: 14px 0 5px;
 }
 .nav-group-title:first-child { margin-top: 0; }
 
@@ -129,38 +130,38 @@ a { color: var(--blue); }
   font-size: 13.5px; font-weight: 500;
   transition: background .15s ease, color .15s ease;
 }
-.nav-link:hover { background: var(--sidebar-hover); color: #f1f5f9; }
+.nav-link:hover { background: var(--sidebar-hover); color: #FFFFFF; }
 .nav-link .nav-icon { width: 17px; height: 17px; flex-shrink: 0; opacity: .8; }
 .nav-link.active {
-  background: var(--blue); color: #fff; font-weight: 600;
-  box-shadow: 0 1px 2px rgba(37, 99, 235, .4);
+  background: #8A5722; color: #fff; font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
 }
 .nav-link.active .nav-icon { opacity: 1; }
 
 .sidebar-footer {
   margin-top: auto; flex-shrink: 0;
-  padding: 14px 16px 16px; font-size: 11px; color: #64748b;
+  padding: 14px 16px 16px; font-size: 11px; color: #A8957F;
   border-top: 1px solid rgba(255, 255, 255, .07);
 }
 .user-chip { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
 .user-avatar {
   width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, .1); color: #e2e8f0;
+  background: rgba(255, 255, 255, .1); color: #F4EADC;
   display: flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 700; text-transform: uppercase;
 }
 #user-email {
-  color: #cbd5e1; font-size: 12px; line-height: 1.35;
+  color: #E4D8C8; font-size: 12px; line-height: 1.35;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .sidebar-footer .btn-secondary {
   width: 100%;
-  background: rgba(255, 255, 255, .08); color: #e2e8f0; border-color: rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .08); color: #F4EADC; border-color: rgba(255, 255, 255, .12);
 }
 .sidebar-footer .btn-secondary:hover { background: rgba(255, 255, 255, .14); color: #fff; }
 .sidebar-meta { margin: 12px 0 0; line-height: 1.5; }
-.sidebar-meta a { color: #94a3b8; text-decoration: none; }
-.sidebar-meta a:hover { color: #e2e8f0; text-decoration: underline; }
+.sidebar-meta a { color: #CDBDA9; text-decoration: none; }
+.sidebar-meta a:hover { color: #F4EADC; text-decoration: underline; }
 
 /* ---------- Bagian utama ---------- */
 
@@ -265,7 +266,7 @@ a { color: var(--blue); }
 .card-note.berlipat, .note.berlipat { margin-bottom: 2px; }
 .catatan-tombol {
   display: inline-block; margin: 0 0 14px; padding: 0;
-  background: none; border: 0; color: var(--blue);
+  background: none; border: 0; color: var(--aksen);
   font-size: 12.5px; font-weight: 600;
 }
 .catatan-tombol:hover { text-decoration: underline; }
@@ -332,13 +333,13 @@ textarea { resize: vertical; }
 
 /* Tanpa ini kotak centang ikut lebar 100% di atas, dan kotak kategori di panel
    Kelola melebar memisahkan centangnya dari namanya. */
-input[type="checkbox"], input[type="radio"] { width: auto; padding: 0; margin: 0; accent-color: var(--blue); }
+input[type="checkbox"], input[type="radio"] { width: auto; padding: 0; margin: 0; accent-color: var(--aksen); }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
 select:focus, textarea:focus {
   outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+  border-color: var(--aksen);
+  box-shadow: 0 0 0 3px rgba(105, 64, 19, .16);
 }
 
 input[type="file"] { padding: 6px; font-size: 13px; color: var(--text-faint); border-style: dashed; cursor: pointer; }
@@ -359,8 +360,8 @@ button { font-family: inherit; cursor: pointer; }
   white-space: nowrap;
 }
 
-.btn-primary { background: var(--blue); color: #fff; border: 1px solid var(--blue); }
-.btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+.btn-primary { background: var(--aksen); color: #fff; border: 1px solid var(--aksen); }
+.btn-primary:hover { background: var(--aksen-tua); border-color: var(--aksen-tua); }
 .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .btn-secondary { background: #fff; color: var(--text-muted); border: 1px solid var(--border-strong); }
@@ -407,7 +408,7 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
     padding: 2px 14px; margin-bottom: 10px;
   }
   .tabel-kartu tbody tr:hover > td { background: none; }
-  .tabel-kartu tr.baris-aktif { border-color: #9db8f5; background: var(--blue-soft); }
+  .tabel-kartu tr.baris-aktif { border-color: #D9BF9B; background: var(--aksen-muda); }
   .tabel-kartu tr.baris-aktif > td { background: none; }
   .tabel-kartu td {
     display: flex; align-items: center; justify-content: space-between; gap: 14px;
@@ -481,7 +482,7 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
 
 /* Baris produk yang sedang dikelola, supaya jelas panel di bawah halaman ini
    milik yang mana -- daftarnya bisa lebih panjang dari satu layar. */
-.baris-aktif > td { background: var(--blue-soft); }
+.baris-aktif > td { background: var(--aksen-muda); }
 
 .toko-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
                font-size: 13px; color: var(--text-muted); white-space: nowrap; }
@@ -504,7 +505,7 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
 /* Panel Kelola: tiga kartu milik satu produk, ditandai garis biru supaya tidak
    tercampur dengan kartu Kategori di bawahnya. */
 #toko-kelola, #kartu-produk { scroll-margin-top: 14px; }
-#toko-kelola > .card { border-left: 3px solid var(--blue); }
+#toko-kelola > .card { border-left: 3px solid var(--aksen); }
 .kelola-kepala { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .kelola-kepala h3 { margin-top: 2px; }
 
@@ -533,7 +534,6 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
   font-weight: 700; font-size: 15px; letter-spacing: .6px;
   margin-bottom: 18px;
 }
-.gate-merek span { color: #b8791d; }
 
 .gate-kotak {
   width: 100%;

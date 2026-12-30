@@ -526,7 +526,7 @@ function renderTokoDetailForm(p) {
       isi('toko-e-slug', 'Alamat (slug)', p.slug) +
       isi('toko-e-urutan', 'Urutan', p.urutan || 0, '', ' type="number"') +
       isi('toko-e-ringkas', 'Ringkas', p.ringkas, 'isian-penuh', '',
-        'Satu kalimat yang tampil di kartu katalog.') +
+        'Satu kalimat yang tampil di hasil pencarian Google dan saat tautannya dibagikan di WhatsApp.') +
       renderTokoKategoriPilih(p) +
       isi('toko-e-giling', 'Pilihan gilingan', (p.opsi_giling || []).join(', '), 'isian-penuh',
         ' placeholder="Biji, Gilingan Kasar, Gilingan Sedang, Gilingan Halus"',

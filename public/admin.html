@@ -13,7 +13,7 @@
 <!-- ============================== Layar masuk ============================== -->
 <div class="gate hidden" id="login-gate">
   <div class="gate-kotak">
-    <div class="gate-merek"><span class="brand-mark" aria-hidden="true">G</span>GEMEOS<span>COFFEE</span></div>
+    <div class="gate-merek"><img src="/logo.webp" alt="Gemeos Coffee" width="108" height="128"><span class="merek-tulis" aria-hidden="true"></span></div>
     <h1>Kelola Toko</h1>
     <p>Masuk dengan email yang diizinkan mengelola katalog Gemeos Coffee.</p>
 
@@ -53,7 +53,7 @@
        bertumpuk di satu gulungan panjang, dan bagian "Halaman Website" baru
        ketemu setelah melewati seluruh tabel varian. -->
   <aside class="sidebar">
-    <div class="sidebar-brand"><span class="brand-mark" aria-hidden="true">G</span>GEMEOS<span>COFFEE</span></div>
+    <div class="sidebar-brand"><img src="/logo.webp" alt="Gemeos Coffee" width="108" height="128"><span class="merek-tulis" aria-hidden="true"></span></div>
     <nav class="sidebar-nav">
 
       <div class="nav-group-title">Katalog</div>
@@ -121,7 +121,7 @@
         </p>
         <div class="row">
           <div class="isian isian-lebar"><label for="toko-new-nama">Nama produk</label><input id="toko-new-nama" placeholder="mis. Kopi Arabika Puntang Original"></div>
-          <div class="isian isian-lebar"><label for="toko-new-ringkas">Ringkas (opsional)</label><input id="toko-new-ringkas" placeholder="Satu kalimat yang tampil di kartu katalog"></div>
+          <div class="isian isian-lebar"><label for="toko-new-ringkas">Ringkas (opsional)</label><input id="toko-new-ringkas" placeholder="Satu kalimat tentang kopinya"></div>
           <button class="btn-primary" id="toko-add-btn">Tambah</button>
         </div>
         <p id="toko-add-status" class="status-teks"></p>
@@ -147,9 +147,9 @@
       <div class="card">
         <h3>Kategori</h3>
         <p class="card-note">
-          Tiap kategori jadi satu tombol filter di halaman katalog dan satu alamat tersendiri
-          (<code>/kategori/&lt;alamat&gt;/</code>). <b>Urutan</b> menentukan letak tombolnya dari kiri &mdash;
-          yang paling kiri paling sering diklik. Kategori tanpa produk tidak digambar di toko.
+          Tiap kategori tampil di halaman depan, di menu <b>Kategori</b>, dan di saringan katalog, dan punya satu
+          alamat tersendiri (<code>/kategori/&lt;alamat&gt;/</code>). <b>Urutan</b> menentukan mana yang tampil
+          lebih dulu &mdash; angka terkecil paling depan. Kategori tanpa produk tidak digambar di toko.
           <b>Alamatnya tidak ikut berubah</b> saat namanya diganti: peringkat pencarian menempel ke alamat,
           dan memindahkannya berarti memulai dari nol.
         </p>
