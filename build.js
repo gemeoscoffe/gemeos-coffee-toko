@@ -116,67 +116,135 @@ function tulis(alamatRelatif, isi) {
   fs.writeFileSync(tujuan, isi, 'utf8');
 }
 
-function kaki() {
-  return '' +
-    '<footer>' +
-      '<div class="wrap">' +
-        '<div class="kaki-grid">' +
-          '<section>' +
-            '<strong class="merek">Gemeos Coffee</strong>' +
-            '<p>Roastery kecil yang menyangrai per pesanan. Biji dari lereng Gunung Puntang, Jawa Barat, dikirim ke seluruh Indonesia.</p>' +
-          '</section>' +
-          '<section>' +
-            '<span class="plat">Belanja</span>' +
-            '<a href="/shop/">Semua produk</a>' +
-            '<a href="/tentang/">Tentang kami</a>' +
-            '<a href="/reseller/">Jadi reseller</a>' +
-            RENDER.MARKETPLACES.map(function (m) {
-              return '<a href="' + RENDER.esc(m.url) + '" target="_blank" rel="noopener">' + RENDER.esc(m.nama) + '</a>';
-            }).join('') +
-          '</section>' +
-          '<section>' +
-            '<span class="plat">Bantuan</span>' +
-            '<a href="/faq/">FAQ</a>' +
-            '<a href="/pengiriman/">Pengiriman</a>' +
-            '<a href="/retur/">Retur &amp; penukaran</a>' +
-            '<a href="/syarat/">Syarat &amp; ketentuan</a>' +
-            '<a href="/privasi/">Kebijakan privasi</a>' +
-          '</section>' +
-          '<section>' +
-            '<span class="plat">Hubungi</span>' +
-            '<a href="' + WA_TOKO + '" target="_blank" rel="noopener">WhatsApp ' +
-              KONTEN.kontak.whatsappTampil + '</a>' +
-            '<a href="mailto:' + EMAIL_TOKO + '">' + EMAIL_TOKO + '</a>' +
-            '<a href="/kontak/">Semua cara menghubungi</a>' +
-          '</section>' +
-        '</div>' +
-        '<div class="kaki-bawah">' +
-          '<span class="plat">&copy; ' + new Date().getFullYear() + ' Gemeos Coffee</span>' +
-          '<span class="plat">Pembayaran diproses lewat toko resmi kami</span>' +
-        '</div>' +
-      '</div>' +
-    '</footer>';
+// Kategori untuk menu di kepala halaman. Diisi begitu katalog termuat.
+let KATEGORI_MENU = [];
+
+const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15' +
+  '-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475' +
+  '-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52' +
+  '.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207' +
+  '-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297' +
+  '-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487' +
+  '.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413' +
+  '.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 ' +
+  '01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 ' +
+  '4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 ' +
+  '5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 ' +
+  '11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005' +
+  'c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z';
+
+function glifWa() {
+  return '<svg class="glif-wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + WA_PATH + '"/></svg>';
 }
 
-// Dua tombol yang ikut ke mana pun halaman digulir: WhatsApp dan kembali ke
-// atas. WhatsApp melayang karena di toko sekecil ini chat adalah jalur
-// penjualan -- pertanyaan "masih ada stok?" yang tidak terjawab adalah
-// pesanan yang tidak jadi. Tombol naik disembunyikan sampai halaman benar-
-// benar tergulir; di halaman pendek ia cuma menutupi isi tanpa ada gunanya.
+// Bilah oranye paling atas. Tiga hal yang memang dijanjikan toko, masing-masing
+// menuju halaman yang menjelaskannya.
+function bilahJanji() {
+  return '<div class="siar"><div class="wrap">' +
+    [['perisai', 'Rusak Kami Ganti', '/retur/'], ['truk', 'Kirim Seluruh Indonesia', '/pengiriman/'],
+     ['lencana', 'Bersertifikat Halal', '/faq/']].map(function (x) {
+      return '<a href="' + x[2] + '">' + RENDER.ikon(x[0]) + x[1] + '</a>';
+    }).join('') + '</div></div>\n';
+}
+
+// Kepala halaman: logo, kategori, kotak cari, lalu tiga tombol. Kotak carinya
+// formulir biasa ke /shop/ -- jalan tanpa JavaScript -- dan di halaman yang
+// memuat katalog, etalase.js menyaring selagi diketik.
 //
-// Ditaruh sesudah footer supaya urutan Tab tidak terganggu: pengguna papan
-// ketik menemukannya di akhir halaman, bukan menabraknya sebelum menu.
+// Tombol bundar hijau menuju Kontak, bukan akun: toko ini tidak punya akun
+// pembeli, dan ikon orang yang berujung di halaman lain adalah janji palsu.
+function kepala(alamat) {
+  return '<header class="bar"><div class="wrap">' +
+    '<a class="merek" href="/" aria-label="Gemeos Coffee, ke halaman depan">' +
+      '<img src="/logo.webp" alt="" width="108" height="128"><span>Gemeos<small>Coffee</small></span></a>' +
+    '<details class="menu-kategori"><summary>' + RENDER.ikon('kisi') + '<span>Kategori</span></summary>' +
+      '<nav class="menu-isi" aria-label="Kategori"><a href="/shop/"><span class="bulat">' + RENDER.ikon('biji') + '</span>Semua Kopi</a>' +
+        KATEGORI_MENU.map(function (k) {
+          return '<a href="/kategori/' + RENDER.esc(k.slug) + '/"><span class="bulat">' + RENDER.ikon(RENDER.ikonKategori(k)) +
+            '</span>' + RENDER.esc(k.nama) + '</a>';
+        }).join('') +
+        '<hr><a class="polos" href="/artikel/">Artikel &amp; Panduan</a><a class="polos" href="/tentang/">Tentang Kami</a>' +
+        '<a class="polos" href="/reseller/">Jadi Reseller</a><a class="polos" href="/kontak/#marketplace">Toko Marketplace</a>' +
+      '</nav></details>' +
+    '<form class="cari" action="/shop/" method="get" role="search">' + RENDER.ikon('cari') +
+      '<input type="search" name="q" id="cari-produk" placeholder="Cari kopi, ukuran, atau proses..." aria-label="Cari produk" autocomplete="off">' +
+      '<button class="cari-suara" type="button" id="cari-suara" aria-label="Cari dengan suara" hidden>' + RENDER.ikon('mikrofon') + '</button>' +
+    '</form>' +
+    '<div class="bar-aksi">' + tombolTema() +
+      '<a class="tautan-keranjang" href="/keranjang/" aria-label="Keranjang"' + (alamat === '/keranjang/' ? ' aria-current="page"' : '') + '>' +
+        RENDER.ikon('troli') + '<span class="jumlah-keranjang" data-jumlah-keranjang id="jumlah-keranjang" hidden></span></a>' +
+      '<a class="bulat-hijau" href="/kontak/" aria-label="Hubungi kami">' + RENDER.ikon('chat') + '</a>' +
+    '</div>' +
+  '</div></header>\n';
+}
+
+// Pita berjalan di bawah kepala halaman depan. Isinya digandakan supaya
+// ulangannya tidak terputus; salinannya disembunyikan dari pembaca layar.
+function pita() {
+  const isi = [
+    ['seduh', 'Disangrai setelah kamu pesan'], ['truk', '<b>KIRIM</b> ke seluruh Indonesia'],
+    ['gunung', 'Biji dari lereng Gunung Puntang'], ['label', 'Harga khusus <a href="/reseller/">reseller</a>'],
+    ['lencana', 'Bubuk murni 100%']
+  ].map(function (x) { return '<span>' + RENDER.ikon(x[0]) + x[1] + '</span>'; }).join('<i></i>') + '<i></i>';
+  return '<div class="pita"><div class="pita-jalan"><div>' + isi + '</div><div aria-hidden="true" inert>' + isi + '</div>' +
+    '<div aria-hidden="true" inert>' + isi + '</div></div></div>\n';
+}
+
+function kaki() {
+  const kolom = function (judul, isi) {
+    return '<details class="kaki-kolom" open><summary>' + judul + '</summary>' + isi.map(function (x) {
+      return '<a href="' + RENDER.esc(x[1]) + '"' + (/^https?:/.test(x[1]) ? ' target="_blank" rel="noopener"' : '') + '>' +
+        RENDER.esc(x[0]) + '</a>';
+    }).join('') + '</details>';
+  };
+  return '<footer><div class="wrap">' +
+    '<div class="kaki-grid">' +
+      '<section class="kaki-kontak"><h2>Kontak Kami</h2>' +
+        '<a href="mailto:' + EMAIL_TOKO + '">' + RENDER.ikon('surat') + EMAIL_TOKO + '</a>' +
+        '<a href="' + WA_TOKO + '" target="_blank" rel="noopener">' + glifWa() + KONTEN.kontak.whatsappTampil + ' <small>(hari kerja)</small></a>' +
+        '<p>' + RENDER.ikon('gunung') + 'Biji dari Gunung Puntang, Jawa Barat</p>' +
+        '<h2>Ikuti Kami</h2><div class="kaki-sosial">' +
+          '<a href="' + KONTEN.kontak.instagram + '" target="_blank" rel="noopener" aria-label="Instagram Gemeos Coffee">' + RENDER.ikon('kamera') + '</a>' +
+          '<a href="/kontak/#marketplace" aria-label="Toko marketplace kami">' + RENDER.ikon('toko') + '</a></div>' +
+      '</section>' +
+      kolom('Belanja', [['Semua Produk', '/shop/']].concat(KATEGORI_MENU.map(function (k) { return [k.nama, '/kategori/' + k.slug + '/']; }))) +
+      kolom('Bantuan', [['Info Pengiriman', '/pengiriman/'], ['Retur & Penukaran', '/retur/'], ['FAQ', '/faq/'],
+        ['Syarat & Ketentuan', '/syarat/'], ['Kebijakan Privasi', '/privasi/'], ['Hubungi Kami', '/kontak/']]) +
+      kolom('Tentang Gemeos', [['Tentang Kami', '/tentang/'], ['Artikel', '/artikel/'], ['Jadi Reseller', '/reseller/']]) +
+      kolom('Marketplace', RENDER.MARKETPLACES.map(function (m) { return [m.nama, m.url]; })) +
+    '</div>' +
+    '<div class="kaki-bawah"><img src="/logo.webp" alt="" width="108" height="128" loading="lazy">' +
+      '<p>&copy; ' + new Date().getFullYear() + ' Gemeos Coffee. Roastery kecil yang menyangrai per pesanan, dari lereng Gunung Puntang, Jawa Barat.</p></div>' +
+  '</div></footer>';
+}
+
+// Menu yang menempel di dasar layar HP. Tidak ada "Akun" -- toko ini tidak
+// punya akun pembeli -- dan tempatnya dipakai Chat, jalur yang memang menutup
+// pesanan. Halaman produk memakai bilah tombol belinya sendiri.
+function menuBawah(alamat) {
+  if (alamat.indexOf('/produk/') === 0) return '';
+  const butir = function (ke, ikon, teks, aktif, luar) {
+    return '<a href="' + ke + '"' + (aktif ? ' aria-current="page"' : '') + (luar ? ' target="_blank" rel="noopener"' : '') + '>' +
+      ikon + '<span>' + teks + '</span></a>';
+  };
+  const katalog = alamat === '/shop/' || alamat.indexOf('/kategori/') === 0;
+  return '<nav class="menu-bawah" aria-label="Menu utama">' +
+    butir('/', RENDER.ikon('rumah'), 'Beranda', alamat === '/') +
+    butir('/shop/', RENDER.ikon('kisi'), 'Kategori', katalog) +
+    butir('/keranjang/', '<span class="mb-troli">' + RENDER.ikon('troli') + '<b data-jumlah-keranjang hidden></b></span>', 'Keranjang', alamat === '/keranjang/') +
+    butir(WA_TOKO, RENDER.ikon('chat'), 'Chat', false, true) +
+  '</nav>\n';
+}
+
 // Pilihan tema dipasang sebelum halaman digambar, bukan sesudah. Kalau ini
-// ditunda ke etalase.js yang defer, pengunjung bermode gelap melihat kilatan
-// putih seukuran layar penuh setiap kali pindah halaman -- dan di situs yang
-// halamannya dibangun satu per satu, itu terjadi di setiap klik.
+// ditunda ke etalase.js yang defer, pengunjung yang memilih mode gelap melihat
+// kilatan putih seukuran layar penuh setiap kali pindah halaman.
 //
-// Sengaja tanpa atribut defer atau async: yang dibutuhkan justru sifatnya yang
-// memblokir. Dibungkus try supaya peramban yang melarang localStorage (mode
-// penyamaran ketat) tidak menggagalkan seluruh halaman -- di sana temanya
-// kembali mengikuti setelan perangkat, yang memang jawaban yang benar.
-const TEMA_AWAL = '<script>try{var t=localStorage.getItem("tema");' +
-  'if(t==="gelap"||t==="terang")document.documentElement.dataset.tema=t;}catch(e){}</' + 'script>\n';
+// Bawaannya terang untuk semua orang sejak 30 Desember 2026. Dulu mengikuti
+// setelan perangkat; tampilan barunya dirancang terang, dan toko yang rupanya
+// berbeda di tiap HP sulit dibicarakan pemiliknya dengan pembeli.
+const TEMA_AWAL = '<script>try{if(localStorage.getItem("tema")==="gelap")' +
+  'document.documentElement.dataset.tema="gelap";}catch(e){}</' + 'script>\n';
 
 // Tombol tema. Ikonnya tidak ditentukan di sini: kedua-duanya ikut terkirim,
 // dan CSS yang memilih mana yang tampil -- karena tema yang berlaku baru
@@ -195,44 +263,15 @@ function tombolTema() {
     MATAHARI + BULAN + '</button>';
 }
 
+// WhatsApp melayang karena di toko sekecil ini chat adalah jalur penjualan --
+// pertanyaan "masih ada stok?" yang tidak terjawab adalah pesanan yang tidak
+// jadi. Di HP disembunyikan CSS: menu bawahnya sudah punya Chat.
+//
+// Ditaruh sesudah footer supaya urutan Tab tidak terganggu: pengguna papan
+// ketik menemukannya di akhir halaman, bukan menabraknya sebelum menu.
 function apung() {
-  const WA_GLIF = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-    '<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15' +
-    '-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475' +
-    '-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52' +
-    '.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207' +
-    '-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297' +
-    '-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487' +
-    '.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413' +
-    '.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 ' +
-    '01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 ' +
-    '4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 ' +
-    '5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 ' +
-    '11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005' +
-    'c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
-
-  const PANAH = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-    '<path d="M6 14.5 12 8.5l6 6" fill="none" stroke="currentColor" stroke-width="2.2" ' +
-    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-  return '' +
-    '<div class="apung">' +
-      '<a class="apung-wa" href="' + WA_TOKO + '" target="_blank" rel="noopener" ' +
-        'aria-label="Chat penjual lewat WhatsApp">' + WA_GLIF + '</a>' +
-      '<button class="apung-atas" type="button" aria-label="Kembali ke atas halaman">' +
-        PANAH + '</button>' +
-    '</div>';
-}
-
-// Halaman kategori tetap menandai "Shop": pengunjung yang sedang menyaring
-// kategori masih berada di katalog, dan menu yang tidak menyorot apa pun membuat
-// halaman itu terasa seperti tersesat dari situsnya.
-function tautanNav(alamat, label, sekarang) {
-  const aktif = alamat === '/'
-    ? sekarang === '/'
-    : sekarang.indexOf(alamat) === 0 ||
-      (alamat === '/shop/' && (sekarang.indexOf('/kategori/') === 0 || sekarang.indexOf('/produk/') === 0));
-  return '<a href="' + alamat + '"' + (aktif ? ' aria-current="page"' : '') + '>' + label + '</a>';
+  return '<a class="apung-wa" href="' + WA_TOKO + '" target="_blank" rel="noopener" ' +
+    'aria-label="Chat penjual lewat WhatsApp">' + glifWa() + '</a>';
 }
 
 // Gambar kartu berbagi untuk halaman yang tidak punya gambarnya sendiri --
@@ -265,44 +304,22 @@ function halaman(opsi) {
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="color-scheme" content="light dark">\n' +
     TEMA_AWAL +
-    // Inter, huruf yang sama dengan konten Instagram toko. display=swap: teks
-    // langsung tampil dengan huruf sistem lalu berganti begitu Inter termuat,
-    // bukan halaman kosong menunggu berkas huruf.
+    '<link rel="icon" href="/ikon-64.png" type="image/png">\n<link rel="apple-touch-icon" href="/ikon-180.png">\n' +
+    // Plus Jakarta Sans (lisensi terbuka OFL). display=swap: teks langsung
+    // tampil dengan huruf sistem lalu berganti begitu hurufnya termuat, bukan
+    // halaman kosong menunggu berkas huruf.
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">\n' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">\n' +
     '<link rel="stylesheet" href="/etalase.css">\n' +
     (opsi.jsonld ? '<script type="application/ld+json">' + JSON.stringify(opsi.jsonld) + '</script>\n' : '') +
-    '</head>\n<body>\n' +
-    '<div class="siar">Bubuk murni 100% &middot; Kirim seluruh Indonesia</div>\n' +
-    '<header class="bar"><div class="wrap">' +
-      '<a class="merek" href="/">Gemeos Coffee</a>' +
-      '<nav>' +
-        tautanNav('/', 'Home', opsi.alamat) +
-        tautanNav('/shop/', 'Shop', opsi.alamat) +
-        tautanNav('/tentang/', 'About Us', opsi.alamat) +
-        '<a href="/kontak/#marketplace">Marketplace</a>' +
-        // Jumlah barang diisi JavaScript dari keranjang di peramban ini. Dibangun
-        // kosong karena berkas HTML yang sama dikirim ke semua orang -- angka
-        // apa pun yang dicetak di sini akan salah bagi hampir semuanya.
-        // Keranjang dan tombol tema berdiri di luar daftar menu: di ponsel
-        // keduanya naik ke baris merek, sehingga baris menu cukup untuk empat
-        // kata tanpa ada yang patah jadi dua baris.
-      '</nav>' +
-      '<div class="bar-aksi">' +
-        '<a class="tautan-keranjang" href="/keranjang/"' +
-          (opsi.alamat === '/keranjang/' ? ' aria-current="page"' : '') + '>' +
-          '<svg class="ikon-keranjang" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            '<path d="M5 8h14l-1 11.2A2 2 0 0 1 16 21H8a2 2 0 0 1-2-1.8Z"/>' +
-            '<path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg>' +
-          '<span class="teks-keranjang">Keranjang</span>' +
-          '<span class="jumlah-keranjang" id="jumlah-keranjang" hidden></span></a>' +
-        tombolTema() +
-      '</div>' +
-    '</div></header>\n' +
+    '</head>\n<body' + (opsi.alamat.indexOf('/produk/') === 0 ? ' class="ada-bilah-beli"' : '') + '>\n' +
+    bilahJanji() +
+    kepala(opsi.alamat) +
+    (opsi.alamat === '/' ? pita() : '') +
     '<main>' + opsi.isi + '</main>\n' +
     kaki() + '\n' +
+    menuBawah(opsi.alamat) +
     apung() + '\n' +
     (opsi.render ? '<script src="/render.js" defer></script>\n' : '') +
     '<script src="/etalase.js" defer></script>\n' +
@@ -311,31 +328,9 @@ function halaman(opsi) {
     '</body>\n</html>\n';
 }
 
-// Halaman tulisan dirakit dari blok sederhana, bukan dari HTML mentah di
-// konten.js -- supaya yang menyunting kalimatnya tidak perlu tahu satu tag pun,
-// dan tidak mungkin merusak tata letak halaman dengan kurung yang lupa ditutup.
 function halamanTulisan(hal) {
-  const isi = hal.blok.map(function (b) {
-    // Judul bagian membawa id dari teksnya, supaya bisa dituju langsung --
-    // menu Marketplace mengarah ke /kontak/#marketplace.
-    if (b.h) return '<h2 id="' + b.h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '">' +
-      RENDER.esc(b.h) + '</h2>';
-    if (b.p) return '<p>' + RENDER.esc(b.p) + '</p>';
-    if (b.ul) return '<ul>' + b.ul.map(function (x) { return '<li>' + RENDER.esc(x) + '</li>'; }).join('') + '</ul>';
-    if (b.tombol) return '<p><a class="tombol amber" href="' + RENDER.esc(b.tombol.ke) +
-      '" target="_blank" rel="noopener">' + RENDER.esc(b.tombol.teks) + '</a></p>';
-    // Tanya-jawab FAQ: tertutup sampai diketuk, supaya halaman sepanjang
-    // sebelas pertanyaan tetap bisa dipindai dari judulnya saja.
-    if (b.tanya) return '<details class="tanya"><summary>' + RENDER.esc(b.tanya.q) + '</summary>' +
-      '<p>' + RENDER.esc(b.tanya.a) + '</p></details>';
-    return '';
-  }).join('');
-
-  return '<div class="wrap"><article class="tulisan-halaman">' +
-    '<span class="plat">Gemeos Coffee</span>' +
-    '<h1>' + RENDER.esc(hal.judul) + '</h1>' +
-    isi +
-    '</article></div>';
+  return '<div class="wrap">' + RENDER.remah([['Beranda', '/'], [hal.judul]]) +
+    '<article class="tulisan-halaman"><h1>' + RENDER.esc(hal.judul) + '</h1>' + RENDER.blokTulisan(hal.blok) + '</article></div>';
 }
 
 // ---------------------------------------------------------------------------
@@ -404,7 +399,8 @@ function jsonldToko(data) {
 // ---------------------------------------------------------------------------
 
 async function bangun() {
-  const data = await ambilKatalog();
+  const data = Object.assign(await ambilKatalog(), { kenapa: KONTEN.kenapa, artikel: KONTEN.artikel });
+  KATEGORI_MENU = RENDER.kategoriDaftar(data);
   console.log('Katalog: ' + data.produk.length + ' produk, ' + data.varian.length +
               ' varian, ' + data.foto.length + ' foto, ' + (data.seksi || []).length + ' seksi');
 
@@ -576,6 +572,27 @@ async function bangun() {
     jsonld: RENDER.faqJsonld(data)
   }));
   alamat.push({ url: '/faq/', prioritas: '0.5' });
+
+  // Artikel dan panduan kopi, isinya di konten.js.
+  tulis('/artikel/', halaman({
+    alamat: '/artikel/',
+    judul: 'Artikel & Panduan Kopi — Gemeos Coffee',
+    deskripsi: 'Panduan gilingan, beda Original dan Premium, cara menyimpan kopi, dan mengenal House Blend.',
+    isi: RENDER.artikelDaftar(data)
+  }));
+  alamat.push({ url: '/artikel/', prioritas: '0.6' });
+  for (const a of KONTEN.artikel) {
+    const foto = (RENDER.fotoArtikel(data, a, 800, '').match(/src="([^"]+)"/) || [])[1];
+    tulis('/artikel/' + a.slug + '/', halaman({
+      alamat: '/artikel/' + a.slug + '/',
+      judul: a.judul + ' — Gemeos Coffee',
+      deskripsi: a.ringkas,
+      tipe: 'article',
+      isi: RENDER.artikelHalaman(data, a),
+      gambar: foto || null
+    }));
+    alamat.push({ url: '/artikel/' + a.slug + '/', prioritas: '0.6' });
+  }
 
   // Halaman tulisan: pengiriman, retur, syarat, privasi, reseller, kontak.
   // Halaman yang memuat tanya-jawab ikut membawa FAQPage, supaya pertanyaannya

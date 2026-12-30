@@ -316,13 +316,151 @@ const halaman = [
   }
 ];
 
+// ---------------------------------------------------------------------------
+// Kenapa Gemeos (halaman depan)
+// ---------------------------------------------------------------------------
+//
+// Semuanya mengulang janji yang sudah tertulis di halaman Pengiriman, Retur,
+// dan FAQ -- tidak ada yang baru di sini. Kalau salah satu janji itu berubah,
+// kalimat di bawah ikut diubah. `foto` menunjuk foto di web_seksi; tanpa itu
+// yang tampil foto produk. `posisi` titik potong mendatarnya, dalam persen.
+const kenapa = [
+  {
+    ikon: 'truk', judul: 'Kirim ke Seluruh Indonesia', sub: 'Ke kurir 1–3 hari kerja',
+    lencana: 'Kirim seluruh Indonesia',
+    teks: 'Pesanan diserahkan ke kurir dalam 1 sampai 3 hari kerja sejak pembayaran masuk. Ongkirnya kami sebutkan di WhatsApp sebelum kamu membayar.',
+    kartu: {
+      judul: 'Ke kurir 1–3 hari kerja', kanan: 'Ke seluruh Indonesia',
+      langkah: [['dompet', 'Dibayar'], ['api', 'Disangrai'], ['kotak', 'Dikemas'], ['truk', 'Dikirim']]
+    },
+    tombol: { teks: 'Pesan Sekarang', ke: '/shop/' }, tautan: { teks: 'Info Pengiriman', ke: '/pengiriman/' }
+  },
+  {
+    ikon: 'seduh', judul: 'Sangrai per Pesanan', sub: 'Bukan stok lama di gudang',
+    foto: ['home', 'hero', 0], posisi: 60,
+    teks: 'Kopimu baru disangrai setelah kamu memesan, lalu diistirahatkan sebentar sebelum dikemas dalam aluminium foil berkatup satu arah.',
+    kartu: { judul: 'Disangrai setelah kamu pesan', teks: 'Lalu digiling sesuai alat seduhmu.', cap: 'Sangrai per pesanan' },
+    tombol: { teks: 'Belanja Kopi', ke: '/shop/' }, tautan: { teks: 'Panduan Gilingan', ke: '/artikel/panduan-gilingan-kopi/' }
+  },
+  {
+    ikon: 'perisai', judul: 'Rusak di Jalan? Kami Ganti', sub: 'Termasuk paket yang hilang',
+    lencana: 'Kami ganti',
+    teks: 'Paket yang hilang atau rusak di tangan kurir kami ganti lebih dulu, dan klaim ke ekspedisi jadi urusan kami. Syaratnya satu: rekam video saat membuka paket.',
+    kartu: { judul: 'Diganti barang yang sama', teks: 'Lapor paling lambat 2 x 24 jam sejak paket diterima.' },
+    tombol: { teks: 'Belanja Sekarang', ke: '/shop/' }, tautan: { teks: 'Syarat Retur', ke: '/retur/' }
+  },
+  {
+    ikon: 'lencana', judul: 'Halal & Murni', sub: 'Bubuk kopi 100%',
+    foto: ['home', 'spanduk', 1], posisi: 100,
+    lencana: 'Bersertifikat halal',
+    teks: 'Bersertifikat halal nomor ID32110053138700426. Isinya kopi saja, tanpa campuran jagung, beras, atau perisa.',
+    kartu: { judul: 'Bersertifikat halal', teks: 'ID32110053138700426', cap: '100% kopi' },
+    tombol: { teks: 'Lihat Kopinya', ke: '/shop/' }, tautan: { teks: 'Tanya Jawab', ke: '/faq/' }
+  }
+];
+
+// ---------------------------------------------------------------------------
+// Artikel
+// ---------------------------------------------------------------------------
+//
+// Faktanya diambil dari FAQ dan gambar panduan gilingan milik toko. `foto`
+// menunjuk foto yang sudah terpasang: ['halaman', 'blok', ke] di web_seksi,
+// atau slug produk dan nomor fotonya. `pintasan` membuatnya ikut di deretan
+// ikon halaman depan.
+const artikel = [
+  {
+    slug: 'panduan-gilingan-kopi', pintasan: 'Panduan Giling',
+    judul: 'Gilingan Mana untuk Alat Seduhmu?',
+    ringkas: 'Halus, sedang, atau kasar: pilihannya ditentukan alatnya, bukan selera.',
+    foto: { produk: 'arabika-puntang-original-premium', ke: 1 },
+    blok: [
+      { p: 'Kopi yang sama bisa terasa pahit di satu alat dan hambar di alat lain. Sering kali penyebabnya bukan kopinya, melainkan ukuran gilingannya.' },
+      { p: 'Aturannya sederhana. Makin lama kopi bertemu air, makin kasar gilingannya. Gilingan halus melepas rasa dengan cepat, jadi cocok untuk seduhan singkat. Gilingan kasar melepas rasa pelan-pelan, jadi aman direndam lama.' },
+      { h: 'Gilingan halus' },
+      { ul: ['AeroPress', 'Espresso', 'Kopi tubruk'] },
+      { h: 'Gilingan sedang' },
+      { ul: ['V60', 'Vietnam drip', 'Kalita Wave'] },
+      { h: 'Gilingan kasar' },
+      { ul: ['French press', 'Chemex', 'Cold drip'] },
+      { h: 'Kalau rasanya belum pas' },
+      { p: 'Terlalu pahit dan kering di lidah biasanya berarti gilingannya terlalu halus atau seduhannya terlalu lama. Terlalu asam dan encer berarti sebaliknya. Ubah satu hal saja setiap kali mencoba, supaya kamu tahu mana yang berpengaruh.' },
+      { p: 'Punya penggiling sendiri? Pilih biji. Aromanya bertahan lebih lama, dan kamu bebas mengganti ukuran gilingannya kapan saja.' },
+      { tombol: { teks: 'Pilih kopinya', ke: '/shop/' } }
+    ]
+  },
+  {
+    slug: 'beda-original-dan-premium',
+    judul: 'Original atau Premium, Apa Bedanya?',
+    ringkas: 'Biji pecah hasil sortir dan biji utuh: sama kebunnya, beda karakternya.',
+    foto: { seksi: ['home', 'spanduk-geser', 0], posisi: 92 },
+    blok: [
+      { p: 'Sebelum disangrai, biji kopi disortir. Yang utuh dipisahkan dari yang pecah. Dari situlah dua pilihan kami berasal: Premium memakai biji utuh, Original memakai biji pecah hasil sortir.' },
+      { h: 'Arabika Puntang' },
+      { p: 'Premium adalah Grade 1 dengan proses natural anaerobic dan keasaman yang tinggi. Original adalah Grade 3 proses natural, keasamannya lebih seimbang.' },
+      { h: 'Robusta Puntang' },
+      { p: 'Keduanya Grade 3. Premium dari biji utuh dengan rasa yang kuat dan tebal, Original dari biji pecah dengan body sedang.' },
+      { h: 'Jadi pilih yang mana?' },
+      { ul: [
+        'Suka rasa buah dan keasaman yang jelas: Arabika Premium',
+        'Untuk kopi harian yang seimbang: Original',
+        'Diminum dengan susu atau gula: Robusta'
+      ] },
+      { h: 'Kenapa Original dalam bentuk biji harganya ikut Premium?' },
+      { p: 'Karena biji utuh memang Premium. Original berupa biji pecah, jadi pesanan Original dalam bentuk biji sebenarnya meminta biji utuh. Kalau digiling, harganya tetap harga Original.' },
+      { tombol: { teks: 'Lihat semua kopi', ke: '/shop/' } }
+    ]
+  },
+  {
+    slug: 'menyimpan-kopi-supaya-tetap-wangi',
+    judul: 'Menyimpan Kopi Supaya Tetap Wangi',
+    ringkas: 'Udara, panas, lembap, dan cahaya. Jauhkan keempatnya dan aromanya bertahan.',
+    foto: { seksi: ['home', 'hero', 0] },
+    blok: [
+      { p: 'Kopi tidak basi seperti susu. Yang hilang lebih dulu adalah aromanya, dan begitu hilang tidak bisa dikembalikan.' },
+      { h: 'Berapa lama?' },
+      { ul: ['Bentuk biji: paling lama 3 bulan', 'Bentuk bubuk: sebaiknya habis dalam 1 bulan'] },
+      { p: 'Bubuk lebih cepat berubah karena permukaannya jauh lebih luas. Begitu digiling, aromanya mulai lepas ke udara.' },
+      { h: 'Cara menyimpannya' },
+      { ul: [
+        'Biarkan di kemasan aslinya. Katup di depannya membuang gas sisa sangrai tanpa memasukkan udara luar',
+        'Tutup rapat setiap kali selesai mengambil',
+        'Simpan di lemari yang sejuk dan kering, jauh dari kompor dan sinar matahari',
+        'Hindari kulkas. Setiap dibuka, udara lembap ikut masuk dan bau makanan lain menempel di kopi'
+      ] },
+      { h: 'Beli secukupnya' },
+      { p: 'Satu cangkir memakai sekitar 10 sampai 15 gram kopi. Kemasan 200 gram cukup untuk dua sampai tiga minggu kalau kamu minum satu cangkir sehari. Kemasan kiloan lebih hemat, asal memang habis tepat waktu.' },
+      { tombol: { teks: 'Pilih ukuran kemasannya', ke: '/shop/' } }
+    ]
+  },
+  {
+    slug: 'house-blend-dan-commodity-blend',
+    judul: 'Mengenal House Blend dan Commodity Blend',
+    ringkas: 'Yang satu racikan dua jenis kopi, yang satu Arabika murni. Namanya mirip, isinya beda.',
+    foto: { seksi: ['home', 'spanduk', 2], posisi: 84 },
+    blok: [
+      { p: 'Dua nama ini sering tertukar. Padahal isinya berbeda, begitu juga kegunaannya.' },
+      { h: 'House Blend' },
+      { p: 'Campuran 50% Robusta dan 50% Arabika proses semiwash. Robusta memberi rasa tebal, Arabika memberi aroma. Hasilnya cocok untuk espresso dan kopi susu, karena rasanya tidak tenggelam oleh susu.' },
+      { p: 'House Blend Premium memakai keduanya dari Grade 1. House Blend Original dari Grade 3.' },
+      { h: 'Commodity Blend' },
+      { p: 'Arabika 100% proses semiwash, Grade 2. Tidak ada Robusta di dalamnya. Body-nya tebal dengan keasaman yang seimbang, dan ada rasa gula merah serta cokelat di ujungnya. Enak untuk kopi harian dan untuk disajikan ke tamu. Tersedia dari kemasan 100 gram sampai 1 kilogram.' },
+      { h: 'Baru mulai?' },
+      { p: 'Ambil kemasan paling kecil dari keduanya dan seduh dengan cara yang sama. Membandingkan dua cangkir berdampingan jauh lebih jelas daripada membaca deskripsi rasa.' },
+      { tombol: { teks: 'Lihat House Blend', ke: '/kategori/house-blend/' } }
+    ]
+  }
+];
+
 module.exports = {
   halaman: halaman,
+  kenapa: kenapa,
+  artikel: artikel,
   kontak: {
     email: EMAIL,
     whatsapp: WHATSAPP,
     whatsappTampil: WHATSAPP_TAMPIL,
     whatsappE164: WHATSAPP_E164,
-    marketplace: MARKETPLACE
+    marketplace: MARKETPLACE,
+    instagram: 'https://www.instagram.com/gemeoscoffee_/'
   }
 };

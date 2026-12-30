@@ -155,7 +155,7 @@ test('halaman kategori hanya memuat produk kategori itu', function () {
   const html = RENDER.shop(d, d.kategori[0]);
   assert.match(html, /Kopi Satu/);
   assert.doesNotMatch(html, /Kopi Dua/);
-  assert.match(html, /1 produk/);
+  assert.match(html, /<b>1<\/b> produk/);
 });
 
 // Produk yang belum dimasukkan ke kategori mana pun tetap harus punya halaman
@@ -173,19 +173,6 @@ test('katalog tanpa produk mengarahkan ke marketplace, bukan halaman kosong', fu
   assert.match(html, /tk\.tokopedia\.com/);
 });
 
-// Ukuran hanya disebut di halaman produk, tempat orang benar-benar memilihnya.
-// Di kartu, delapan potong berat membuat tinggi kartu berbeda-beda dan menutupi
-// yang justru membedakan produknya: asalnya.
-test('kartu beranda dan shop tidak menampilkan daftar ukuran', function () {
-  const d = data();
-  const depan = RENDER.beranda(d);
-  const shop = RENDER.shop(d, null);
-  assert.doesNotMatch(depan, /class="ukuran"/);
-  assert.doesNotMatch(shop, /class="ukuran"/);
-  assert.match(depan, /Gunung Puntang, Jawa Barat/);
-  assert.match(shop, /Gunung Puntang, Jawa Barat/);
-  assert.match(RENDER.produk(d, d.produk[0]), /200 g/);
-});
 
 // -- Halaman depan dan Tentang Kami ----------------------------------------
 //
@@ -193,32 +180,7 @@ test('kartu beranda dan shop tidak menampilkan daftar ukuran', function () {
 // terlihat seperti halaman yang rusak; halaman yang lebih pendek hanya terlihat
 // ringkas, dan itu keadaan yang jujur selama isinya memang belum ditulis.
 
-test('bagian halaman depan yang kosong tidak digambar sama sekali', function () {
-  const html = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 1, blok: 'cerita' }),
-      seksi({ id: 2, blok: 'testimoni', urutan: 1 }),
-      seksi({ id: 3, blok: 'lokasi', urutan: 1 })
-    ]
-  }));
-  assert.doesNotMatch(html, /class="cerita"/);
-  assert.doesNotMatch(html, /class="testimoni"/);
-  assert.doesNotMatch(html, /class="lokasi"/);
-});
 
-test('bagian yang sudah diisi muncul beserta tombolnya', function () {
-  const html = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 1, blok: 'cerita', judul: 'Mulai dari satu drum',
-              teks: 'Paragraf satu.\n\nParagraf dua.',
-              tombol_label: 'Selengkapnya', tombol_url: '/tentang/' })
-    ]
-  }));
-  assert.match(html, /class="cerita"/);
-  assert.match(html, /Mulai dari satu drum/);
-  assert.match(html, /<p>Paragraf satu\.<\/p><p>Paragraf dua\.<\/p>/);
-  assert.match(html, /href="\/tentang\/"[^>]*>Selengkapnya/);
-});
 
 // Tautan keluar harus membuka tab baru; tautan ke halaman sendiri tidak boleh.
 // Yang kedua membuat pembeli menumpuk tab tanpa pernah memintanya.
@@ -234,56 +196,10 @@ test('hanya tautan keluar yang membuka tab baru', function () {
   assert.match(html, /href="https:\/\/wa\.me\/620000" target="_blank" rel="noopener"/);
 });
 
-// Latar hero berupa video, dan tiap atributnya perlu. Tanpa `muted` dan
-// `playsinline`, browser HP menolak memutarnya sendiri -- yang tampil bukan
-// video melainkan kotak hitam dengan tombol putar di tengahnya, tepat di bagian
-// halaman yang pertama dilihat orang.
-test('video hero membawa atribut yang membuatnya boleh berjalan sendiri', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ judul: 'Judulnya', video_path: 'seksi/1/video-9.mp4',
-                    foto_path: 'seksi/1/p', foto_lebar: [400, 1600] })]
-  }));
-  assert.match(html, /<video class="hero-media" autoplay muted loop playsinline preload="metadata"/);
-  assert.match(html, /<source src="[^"]*seksi\/1\/video-9\.mp4" type="video\/mp4">/);
-  assert.match(html, /class="hero hero-bervideo"/);
-});
 
-// Gambar diamnya elemen sendiri, bukan cuma atribut `poster`: atribut itu hilang
-// begitu videonya jalan, sementara elemen ini yang tetap tampil untuk orang yang
-// perangkatnya minta gerakan dikurangi -- CSS bisa menyembunyikan video, tapi
-// tidak bisa menghentikannya.
-test('gambar pengganti digambar sebagai elemen sendiri, bukan cuma atribut poster', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ video_path: 'seksi/1/v.mp4', foto_path: 'seksi/1/p', foto_lebar: [400, 1600] })]
-  }));
-  assert.match(html, /<img class="hero-media hero-diam" src="[^"]*seksi\/1\/p-1600\.webp"/);
-  assert.match(html, /poster="[^"]*seksi\/1\/p-1600\.webp"/);
-});
 
-test('tanpa video, gambar pengganti saja sudah cukup jadi latar', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ foto_path: 'seksi/1/p', foto_lebar: [400, 800] })]
-  }));
-  assert.match(html, /<img class="hero-media hero-diam"/);
-  assert.doesNotMatch(html, /<video/);
-});
 
-// Tanpa keduanya hero kembali polos. Yang tidak boleh terjadi adalah elemen
-// media kosong: `<video>` tanpa sumber menggambar kotak hitam.
-test('hero tanpa video dan tanpa gambar tidak menyisakan elemen media kosong', function () {
-  const hero = RENDER.beranda(data()).split('class="wrap"')[0];
-  assert.doesNotMatch(hero, /<video/);
-  assert.doesNotMatch(hero, /<img/);
-  assert.doesNotMatch(hero, /hero-latar/);
-  assert.doesNotMatch(hero, /hero-bervideo/);
-});
 
-test('tipe video mengikuti ekstensi berkasnya', function () {
-  assert.strictEqual(RENDER.tipeVideo('a/b/hero.mp4'), 'video/mp4');
-  assert.strictEqual(RENDER.tipeVideo('a/b/hero.webm'), 'video/webm');
-  assert.strictEqual(RENDER.tipeVideo('a/b/hero.MP4'), 'video/mp4');
-  assert.strictEqual(RENDER.tipeVideo(''), 'video/mp4');
-});
 
 test('hero memakai tulisan pemilik kalau ada, dan tetap berdiri kalau belum', function () {
   const sendiri = RENDER.beranda(data({
@@ -293,30 +209,10 @@ test('hero memakai tulisan pemilik kalau ada, dan tetap berdiri kalau belum', fu
   assert.match(sendiri, /Label kecil/);
 
   const bawaan = RENDER.beranda(data());
-  assert.match(bawaan, /class="hero"/);
+  assert.match(bawaan, /class="slide slide-hero"/);
   assert.match(bawaan, /href="\/shop\/"/);
 });
 
-test('kartu alasan tanpa foto tampil sebagai pita, bukan kartu setengah kosong', function () {
-  const polos = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 1, blok: 'alasan', urutan: 1, judul: 'Murni 100%', teks: 'Tanpa campuran.' }),
-      seksi({ id: 2, blok: 'alasan', urutan: 2, judul: 'Pilih gilingan', teks: 'Biji sampai halus.' })
-    ]
-  }));
-  assert.match(polos, /class="pita"/);
-  assert.doesNotMatch(polos, /class="alasan"/);
-
-  const berfoto = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 1, blok: 'alasan', urutan: 1, judul: 'Murni 100%', teks: 'Tanpa campuran.',
-              foto_path: 'seksi/1/abc', foto_lebar: [400, 800] }),
-      seksi({ id: 2, blok: 'alasan', urutan: 2, judul: 'Pilih gilingan', teks: 'Biji sampai halus.' })
-    ]
-  }));
-  assert.match(berfoto, /class="alasan"/);
-  assert.match(berfoto, /seksi\/1\/abc-400\.webp/);
-});
 
 test('halaman tentang yang belum ditulis mengatakannya, bukan tampil kosong', function () {
   const html = RENDER.tentang(data());
@@ -429,45 +325,8 @@ test('produk tanpa keterangan tetap bisa dicari lewat namanya', function () {
   assert.strictEqual(RENDER.kataCari(d, d.produk[0]), 'kopi polos');
 });
 
-// Barisan produk di halaman depan. Yang penting bukan penyorotannya, tapi
-// perilaku waktu belum ada yang disorot: bagian yang mendadak kosong setelah
-// migrasi berjalan terlihat seperti kerusakan, padahal cuma belum diisi.
-test('halaman depan menampilkan delapan produk pertama selama belum ada yang disorot', function () {
-  const banyak = [];
-  for (let i = 1; i <= 12; i++) {
-    banyak.push({ id: i, slug: 'k' + i, nama: 'Kopi ' + i, origin: null, proses: null, roast: null,
-                  altitude: null, varietas: null, catatan_rasa: null, ringkas: null, deskripsi: null,
-                  opsi_giling: [], sorot: false });
-  }
-  const d = data({ produk: banyak, varian: [], produkKategori: [] });
-  assert.strictEqual(RENDER.produkSorot(d).length, 8);
-  assert.strictEqual(RENDER.produkSorot(d)[0].nama, 'Kopi 1');
-});
 
-test('kalau ada yang disorot, hanya yang disorot yang tampil', function () {
-  const d = data({
-    produk: [
-      { id: 1, slug: 'a', nama: 'Kopi A', origin: null, proses: null, roast: null, altitude: null,
-        varietas: null, catatan_rasa: null, ringkas: null, deskripsi: null, opsi_giling: [], sorot: false },
-      { id: 2, slug: 'b', nama: 'Kopi B', origin: null, proses: null, roast: null, altitude: null,
-        varietas: null, catatan_rasa: null, ringkas: null, deskripsi: null, opsi_giling: [], sorot: true }
-    ],
-    varian: [], produkKategori: []
-  });
-  assert.deepStrictEqual(Array.from(RENDER.produkSorot(d)).map(function (p) { return p.nama; }), ['Kopi B']);
-  const html = RENDER.beranda(d);
-  assert.match(html, /Kopi B/);
-  assert.doesNotMatch(html, /Kopi A/);
-});
 
-test('barisan halaman depan digambar sebagai rel geser, bukan grid', function () {
-  const html = RENDER.beranda(data());
-  assert.match(html, /class="geser-rel"/);
-  assert.match(html, /id="sorot-rel"/);
-  // Panahnya harus terkirim dalam keadaan hidden: kalau tidak, halaman tanpa
-  // JavaScript memasang dua tombol yang tidak menggeser apa pun.
-  assert.match(html, /class="geser-panah kiri" type="button" aria-label="[^"]*" hidden/);
-});
 
 // -- Keranjang ---------------------------------------------------------------
 //
@@ -544,129 +403,18 @@ test('halaman keranjang dibangun kosong dan membawa alamat WhatsApp', function (
 
 // -- Spanduk halaman depan ---------------------------------------------------
 
-test('spanduk tanpa foto tidak digambar sama sekali', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk', judul: 'Juara 1 Tokopedia' })]
-  }));
-  assert.doesNotMatch(html, /class="spanduk"/);
-});
 
-test('spanduk berfoto digambar dengan keterangannya sebagai alt', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk', judul: 'Juara 1 Tokopedia Paling Nyam 2024',
-                    foto_path: 'seksi/9/spanduk.webp', foto_lebar: [400, 800, 1600] })]
-  }));
-  assert.match(html, /class="spanduk"/);
-  assert.match(html, /alt="Juara 1 Tokopedia Paling Nyam 2024"/);
-  assert.match(html, /seksi\/9\/spanduk/);
-});
 
-// Tulisan di dalam gambar tidak terbaca mesin mana pun. Kalau alt ikut kosong,
-// klaim yang paling ingin dibaca orang justru satu-satunya yang tidak ada.
-test('spanduk tanpa keterangan tetap tampil, altnya kosong bukan sampah', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk', judul: null,
-                    foto_path: 'seksi/9/spanduk.webp', foto_lebar: [800] })]
-  }));
-  assert.match(html, /class="spanduk"/);
-  assert.match(html, /alt=""/);
-});
 
-test('spanduk bertautan dibungkus tautan, yang tidak tetap gambar biasa', function () {
-  const berTautan = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk', judul: 'Promo', tombol_url: '/shop/',
-                    foto_path: 'seksi/9/a.webp', foto_lebar: [800] })]
-  }));
-  assert.match(berTautan, /<a class="spanduk-bingkai" href="\/shop\/">/);
 
-  const polos = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk', judul: 'Promo',
-                    foto_path: 'seksi/9/a.webp', foto_lebar: [800] })]
-  }));
-  assert.match(polos, /<div class="spanduk-bingkai">/);
-});
 
-test('spanduk muncul di antara hero dan produk, bukan di bawah katalog', function () {
-  const html = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 1, blok: 'hero', judul: 'GEMEOS' }),
-      seksi({ id: 9, blok: 'spanduk', judul: 'Promo', foto_path: 'seksi/9/a.webp', foto_lebar: [800] })
-    ]
-  }));
-  assert.ok(html.indexOf('class="spanduk"') < html.indexOf('id="sorot-rel"'));
-});
-
-test('spanduk melebar sampai tepi hanya kalau diminta', function () {
-  const contained = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk', judul: 'Promo', foto_path: 'a.webp', foto_lebar: [800] })]
-  }));
-  assert.doesNotMatch(contained, /class="spanduk penuh"/);
-  assert.match(contained, /class="wrap"><section class="spanduk"/);
-
-  const penuh = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk', judul: 'Promo', subjudul: 'penuh',
-                    foto_path: 'a.webp', foto_lebar: [800] })]
-  }));
-  assert.match(penuh, /<section class="spanduk penuh">/);
-});
 
 // -- Bagian Eksklusif dan spanduk bergulir -----------------------------------
 
-test('judul Eksklusif tanpa daftar alasan tidak digambar', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'eksklusif', judul: 'Eksklusif di toko kami' })]
-  }));
-  assert.doesNotMatch(html, /class="eksklusif"/);
-});
 
-// Judul kosong tidak boleh menghilangkan alasan yang sudah terisi -- itu isi
-// yang sudah tayang sebelum bagian ini ada.
-test('tanpa judul Eksklusif, daftar alasan tetap tampil dengan bentuk lamanya', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ id: 2, blok: 'alasan', urutan: 1, judul: 'Murni 100%', teks: 'Tanpa campuran.' })]
-  }));
-  assert.doesNotMatch(html, /class="eksklusif"/);
-  assert.match(html, /class="pita"/);
-  assert.match(html, /Murni 100%/);
-});
 
-test('judul dan alasan bersama digambar sebagai dua kolom', function () {
-  const html = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 9, blok: 'eksklusif', subjudul: 'Hanya di sini', judul: 'Eksklusif di toko kami' }),
-      seksi({ id: 2, blok: 'alasan', urutan: 1, judul: 'Murni 100%', teks: 'Tanpa campuran.' })
-    ]
-  }));
-  assert.match(html, /class="eksklusif"/);
-  assert.match(html, /Eksklusif di toko kami/);
-  assert.match(html, /Murni 100%/);
-  assert.doesNotMatch(html, /class="pita"/);
-});
 
-test('spanduk bergulir hanya digambar kalau ada yang berfoto', function () {
-  const kosong = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk-geser', judul: 'Promo' })]
-  }));
-  assert.doesNotMatch(kosong, /class="spanduk-geser"/);
 
-  const isi = RENDER.beranda(data({
-    seksi: [seksi({ id: 9, blok: 'spanduk-geser', judul: 'Promo', foto_path: 'a.webp', foto_lebar: [800] })]
-  }));
-  assert.match(isi, /class="spanduk-geser"/);
-  assert.match(isi, /class="geser-rel spanduk-rel"/);
-  assert.match(isi, /aria-label="Spanduk berikutnya" hidden/);
-});
-
-test('spanduk bergulir muncul di bawah bagian Eksklusif', function () {
-  const html = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 9, blok: 'eksklusif', judul: 'Eksklusif di toko kami' }),
-      seksi({ id: 2, blok: 'alasan', urutan: 1, judul: 'Murni 100%', teks: 'x' }),
-      seksi({ id: 10, blok: 'spanduk-geser', judul: 'Promo', foto_path: 'a.webp', foto_lebar: [800] })
-    ]
-  }));
-  assert.ok(html.indexOf('class="eksklusif"') < html.indexOf('class="spanduk-geser"'));
-});
 
 // Tiap halaman butuh tepat satu h1. Pembaca layar memakainya untuk melompat ke
 // isi utama, dan mesin pencari memakainya untuk tahu halaman itu tentang apa.
@@ -680,14 +428,14 @@ function hitungTag(html, tag) {
 test('halaman katalog punya tepat satu h1', function () {
   const html = RENDER.shop(data(), null);
   assert.strictEqual(hitungTag(html, 'h1'), 1);
-  assert.match(html, /<h1>Semua kopi yang kami sangrai<\/h1>/);
+  assert.match(html, /<h1>Semua Produk<\/h1>/);
 });
 
 test('halaman kategori punya tepat satu h1 berisi nama kategorinya', function () {
   const d = data();
   const html = RENDER.shop(d, d.kategori[0]);
   assert.strictEqual(hitungTag(html, 'h1'), 1);
-  assert.match(html, /<h1>Kopi Arabika<\/h1>/);
+  assert.match(html, /<h1>Arabika<\/h1>/);
 });
 
 test('halaman produk tetap punya tepat satu h1', function () {
@@ -695,29 +443,17 @@ test('halaman produk tetap punya tepat satu h1', function () {
   assert.strictEqual(hitungTag(RENDER.produk(d, d.produk[0]), 'h1'), 1);
 });
 
-test('halaman depan punya tepat satu h1, dan itu milik hero', function () {
-  const html = RENDER.beranda(data({
-    seksi: [seksi({ id: 1, blok: 'hero', judul: 'GEMEOS COFFEE' })]
-  }));
-  assert.strictEqual(hitungTag(html, 'h1'), 1);
-});
 
 // Pemilik memilih tidak memajang alamat (2026-12-17): blok lokasi tetap ada,
 // tapi isinya cuma nama toko dan tombol WhatsApp. Judul "Kunjungi / Tempat
 // kami" di atas blok tanpa alamat mengajak orang datang ke tempat yang tidak
 // disebutkan -- judulnya harus ikut berubah jadi ajakan menghubungi.
-test('blok lokasi tanpa alamat berjudul ajakan menghubungi, bukan "Tempat kami"', function () {
+test('blok lokasi tanpa alamat tidak digambar: kontaknya sudah ada di kaki halaman', function () {
   const html = RENDER.beranda(data({
-    seksi: [
-      seksi({ id: 1, blok: 'lokasi', urutan: 1, judul: 'Gemeos Coffee',
-              tombol2_label: 'WhatsApp', tombol2_url: 'https://wa.me/620000' })
-    ]
+    seksi: [seksi({ id: 1, blok: 'lokasi', urutan: 1, judul: 'Gemeos Coffee',
+      tombol2_label: 'WhatsApp', tombol2_url: 'https://wa.me/62' })]
   }));
-  assert.match(html, /class="lokasi"/);
-  assert.doesNotMatch(html, /Tempat kami/);
-  assert.doesNotMatch(html, />Kunjungi</);
-  assert.match(html, /<h2>Hubungi kami<\/h2>/);
-  assert.match(html, /href="https:\/\/wa\.me\/620000"/);
+  assert.doesNotMatch(html, /Tempat kami|Hubungi kami|Kunjungi/);
 });
 
 test('blok lokasi yang memuat alamat tetap berjudul "Tempat kami"', function () {
@@ -863,11 +599,6 @@ test('produk habis tidak menawarkan marketplace mana pun', function () {
   });
 });
 
-test('hero mengarah ke daftar marketplace, bukan satu toko saja', function () {
-  const html = RENDER.beranda(data());
-  assert.match(html, /href="\/kontak\/#marketplace"/);
-  assert.doesNotMatch(html, /Toko TikTok Shop/);
-});
 
 // -- Yang disembunyikan pemilik tidak boleh tayang -------------------------
 //

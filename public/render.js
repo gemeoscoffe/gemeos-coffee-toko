@@ -50,6 +50,66 @@
     return 'Rp' + String(bulat).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
+  // -------------------------------------------------------------------------
+  // Ikon
+  // -------------------------------------------------------------------------
+  //
+  // Digambar sendiri di sini, bukan diambil dari pustaka ikon: yang dipakai cuma
+  // belasan, dan bentuk biji, dripper, dan kantong kopinya tidak ada di pustaka
+  // mana pun. `isi` berarti bentuk penuh; `celah` di dalamnya adalah bagian yang
+  // berlubang dan mengikuti warna alasnya. Selebihnya garis.
+  const IKON = {
+    biji:     { isi: 1, d: '<path d="M17.7 3.8c-3.5-2-8.2.2-10.9 4.1-2.7 4-3 8.9.3 11.4 3.4 2.3 8.4.4 11.1-3.7 2.6-3.9 2.6-9.6-.5-11.8Z"/><path class="celah" d="M16.8 4.4c-.6 3.4-2.1 4.8-4.6 6.7s-3.9 3.9-4.5 7.7"/>' },
+    duabiji:  { isi: 1, d: '<path d="M10.4 4.2C7.9 3 4.9 4.7 3.6 7.5c-1.3 2.9-.9 6 1.4 7.3 2.4 1.2 5.6-.4 6.9-3.4 1.3-2.8.9-6-1.5-7.2Z"/><path class="celah" d="M9.8 4.7c-.2 2.3-1.1 3.3-2.6 4.7-1.4 1.3-2 2.7-2 5"/><path d="M19.6 10.6c-2.2-1.5-5.3-.3-7 2.3-1.8 2.6-1.9 5.8.2 7.3 2.2 1.5 5.6.4 7.3-2.3 1.7-2.5 1.7-5.8-.5-7.3Z"/><path class="celah" d="M19 11c-.5 2.2-1.5 3.1-3.2 4.2-1.6 1.1-2.4 2.4-2.7 4.7"/>' },
+    dripper:  { isi: 1, d: '<path d="M4 4h13.6c2 0 3.4 1.2 3.4 3s-1.4 3.2-3.3 3.2h-.6L14.9 14H9.1L5.6 6.2H4Z"/><path class="celah" d="M17.6 8.4c.9 0 1.5-.5 1.5-1.3 0-.7-.5-1.1-1.3-1.1"/><path d="M6.6 15.4h10.8v2.1H6.6ZM8.4 18.8h7.2v1.7H8.4Z"/>' },
+    ceri:     { isi: 1, d: '<circle cx="8" cy="16" r="4.4"/><circle cx="16.4" cy="16.8" r="4"/><path class="garis" d="M8.3 11.8c.6-3.6 2.6-6.2 6-7.7M16.2 12.8c.1-3.3-.5-6.1-1.9-8.7"/><path d="M14.4 4.1c2-1.6 4.4-1.6 6.1.1-1.6 1.9-4.1 2.1-6.1-.1Z"/>' },
+    kantong:  { isi: 1, d: '<path d="M7 2.8h10l1.2 3.3L17 7.6V20a1.2 1.2 0 0 1-1.2 1.2H8.2A1.2 1.2 0 0 1 7 20V7.6L5.8 6.1Z"/><path class="lubang" d="M12 10.3c1.9 0 3 1.7 3 3.6s-1.1 3.6-3 3.6-3-1.7-3-3.6 1.1-3.6 3-3.6Z"/>' },
+    cangkir:  { isi: 1, d: '<path d="M4 9h13v5.4A4.6 4.6 0 0 1 12.4 19H8.6A4.6 4.6 0 0 1 4 14.4Z"/><path class="garis" d="M17 10.6h1.3a2.3 2.3 0 0 1 0 4.6H17M8.2 3.6c-.8 1 .8 1.8 0 2.9M12.2 3.6c-.8 1 .8 1.8 0 2.9M5.5 21.2h10"/>' },
+    toko:     { isi: 1, d: '<path d="M4.4 3.8h15.2l1.6 4.8a2.7 2.7 0 0 1-4.7 1.8 2.9 2.9 0 0 1-4.5 0 2.9 2.9 0 0 1-4.5 0 2.7 2.7 0 0 1-4.7-1.8Z"/><path d="M4.8 12.9V19a1.4 1.4 0 0 0 1.4 1.4h3.3v-4.6h5v4.6h3.3a1.4 1.4 0 0 0 1.4-1.4v-6.1a4.6 4.6 0 0 1-3-.6 4.9 4.9 0 0 1-4.2.9 4.9 4.9 0 0 1-4.2-.9 4.6 4.6 0 0 1-3 .6Z"/>' },
+    label:    { isi: 1, d: '<path d="M3.4 4.6v6L13 20.2a1.6 1.6 0 0 0 2.2 0l5-5a1.6 1.6 0 0 0 0-2.2L10.6 3.4h-6a1.2 1.2 0 0 0-1.2 1.2Z"/><circle class="lubang" cx="8" cy="8" r="1.7"/>' },
+    giling:   { isi: 1, d: '<path d="M6 8.4h12l-1.5 3.8h-9Z"/><path d="M6.4 13.4h11.2v5.8a1.3 1.3 0 0 1-1.3 1.3H7.7a1.3 1.3 0 0 1-1.3-1.3Z"/><path class="garis" d="M12 8.2V4.6h5.6"/><circle cx="18.8" cy="4.6" r="1.7"/><path class="celah" d="M10.4 17h3.2"/>' },
+    bintang:  { isi: 1, d: '<path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8Z"/>' },
+
+    truk:     { d: '<path d="M2.8 6h11v10.4H8.9M5.1 16.4H2.8V6M13.8 9.4h4l3.4 3.6v3.4h-1.4M16 16.4h-2.2"/><circle cx="7" cy="17.2" r="1.9"/><circle cx="17.9" cy="17.2" r="1.9"/>' },
+    perisai:  { d: '<path d="M12 3 5 5.6v5.6c0 4.4 2.9 7.8 7 9.6 4.1-1.8 7-5.2 7-9.6V5.6Z"/><path d="m9 11.8 2.2 2.2L15.2 10"/>' },
+    lencana:  { d: '<path d="m12 2.9 2.3 1.7 2.8-.1.9 2.7 2.3 1.7-.9 2.7.9 2.7-2.3 1.7-.9 2.7-2.8-.1L12 20.3l-2.3-1.7-2.8.1-.9-2.7-2.3-1.7.9-2.7-.9-2.7L6 7.2l.9-2.7 2.8.1Z"/><path d="m9 11.7 2.1 2.1 3.9-4"/>' },
+    seduh:    { d: '<path d="M4.5 10h12v4.6a4.4 4.4 0 0 1-4.4 4.4H8.9a4.4 4.4 0 0 1-4.4-4.4ZM16.5 11.3h1.3a2.2 2.2 0 0 1 0 4.4h-1.3M8.5 4c-.8 1 .8 1.9 0 3M12.5 4c-.8 1 .8 1.9 0 3"/>' },
+    cari:     { d: '<circle cx="11" cy="11" r="6.6"/><path d="m16 16 4.6 4.6"/>' },
+    mikrofon: { d: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/>' },
+    troli:    { d: '<path d="M2.8 4h2.4l2.5 11.2h10l2.3-8H6.2"/><circle cx="9" cy="19.2" r="1.5"/><circle cx="16.7" cy="19.2" r="1.5"/>' },
+    chat:     { d: '<path d="M4 5.5h16v11h-8.5L7 20.5v-4H4Z"/><path d="M8.2 9.6h7.6M8.2 12.6h4.8"/>' },
+    rumah:    { d: '<path d="m3.5 11 8.5-7.2 8.5 7.2M6 9.4v10.1h12V9.4M10 19.5v-5.3h4v5.3"/>' },
+    kisi:     { d: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/>' },
+    kanan:    { d: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>' },
+    bawah:    { d: '<path d="m6 9 6 6 6-6"/>' },
+    surat:    { d: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6 8.2-6"/>' },
+    gunung:   { d: '<path d="m2.8 19 6.4-11 4 6.6 2.2-3.2L21.2 19Z"/><circle cx="17" cy="6.4" r="1.9"/>' },
+    kamera:   { d: '<rect x="4" y="4" width="16" height="16" rx="4.6"/><circle cx="12" cy="12" r="3.7"/><path d="M16.6 7.4h.01"/>' },
+    kotak:    { d: '<path d="m12 3.2 8 4.3v9l-8 4.3-8-4.3v-9ZM4 7.5l8 4.3 8-4.3M12 11.8v9"/>' },
+    dompet:   { d: '<rect x="3.5" y="6" width="17" height="13" rx="2.2"/><path d="M3.5 10h17M15.5 14.6h2"/>' },
+    api:      { d: '<path d="M12 3c.6 3.4 5.5 5.6 5.5 10.6A5.5 5.5 0 0 1 12 19.5a5.5 5.5 0 0 1-5.5-5.9c0-2.3 1.3-3.7 2.3-5 .3 1.3.9 2 1.8 2.4C10.2 8.2 10.5 5.2 12 3Z"/>' },
+    silang:   { d: '<path d="m6 6 12 12M18 6 6 18"/>' }
+  };
+
+  function ikon(nama, kelas) {
+    const x = IKON[nama] || IKON.biji;
+    return '<svg class="ikon' + (x.isi ? ' ikon-isi' : '') + (kelas ? ' ' + kelas : '') +
+      '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + x.d + '</svg>';
+  }
+
+  // Ikon kategori dipilih dari slugnya. Slug tidak ikut berubah waktu nama
+  // kategorinya diganti, jadi ikonnya juga tidak. Kategori baru yang belum
+  // dikenal mendapat biji polos -- tidak ada yang perlu diatur di /admin.
+  function ikonKategori(k) {
+    const s = String(k.slug || '') + ' ' + String(k.nama || '').toLowerCase();
+    if (/house|blend.*house/.test(s)) return 'duabiji';
+    if (/commodity/.test(s)) return 'kantong';
+    if (/special/.test(s)) return 'dripper';
+    if (/robusta/.test(s)) return 'cangkir';
+    if (/arabi/.test(s)) return 'ceri';
+    return 'biji';
+  }
+
   function slugKategori(nama) {
     return String(nama || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
@@ -159,28 +219,34 @@
     return bagian.filter(Boolean).join(' ').toLowerCase();
   }
 
-  // Kartu tidak menyebut ukuran. Daftar berat cuma berguna waktu orang sudah
-  // memilih kopinya, dan itu terjadi di halaman produk; di grid ia memanjang
-  // sampai delapan potong sehingga kartunya jadi tidak sama tinggi.
+  // Kartu putih: foto persegi, nama dua baris, harga. Ukuran tidak disebut --
+  // daftar berat cuma berguna waktu orang sudah memilih kopinya, dan itu
+  // terjadi di halaman produk.
+  //
+  // data-kategori dan data-harga dibaca saringan di etalase.js. Harganya semua
+  // ukuran, bukan cuma yang termurah: orang yang menyaring "di atas Rp100.000"
+  // sedang mencari kemasan besar, dan itu ada di produk yang sama.
   function kartu(data, p) {
     const varian = varianDari(data, p.id);
     const diskon = varian.some(function (v) { return coretSah(v) !== null; });
     const habis = produkHabis(data, p);
-    const asal = [p.origin, p.proses, p.roast].filter(Boolean).join(' · ');
+    const harga = varian.map(function (v) { return Math.round(Number(v.harga)); });
 
     return '' +
-      '<a class="kartu" href="/produk/' + esc(p.slug) + '/" data-cari="' +
-        esc(kataCari(data, p)) + '">' +
+      '<a class="kartu" href="/produk/' + esc(p.slug) + '/" data-cari="' + esc(kataCari(data, p)) +
+        '" data-kategori="' + esc(kategoriProduk(data, p.id).map(function (k) { return k.slug; }).join(' ')) +
+        '" data-harga="' + harga.join(' ') + '" data-id="' + p.id + '">' +
         '<div class="foto">' +
           (habis ? '<span class="tanda habis">Habis</span>'
                  : diskon ? '<span class="tanda sale">Diskon</span>' : '') +
-          gambarProduk(data, p, 400, '(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 280px') +
+          gambarProduk(data, p, 400, '(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 300px') +
         '</div>' +
         '<div class="isi">' +
           '<h3>' + esc(p.nama) + '</h3>' +
-          (asal ? '<p class="asal">' + esc(asal) + '</p>' : '') +
-          '<div class="harga"><b>' + rp(hargaTerendah(data, p)) + '</b><span class="plat">mulai dari</span></div>' +
-          '<span class="lanjut">Lihat produk &rarr;</span>' +
+          (harga.length
+            ? '<p class="harga">' + (Math.min.apply(null, harga) !== Math.max.apply(null, harga) ? '<small>mulai</small> ' : '') +
+              '<b>' + rp(hargaTerendah(data, p)) + '</b></p>'
+            : '') +
         '</div>' +
       '</a>';
   }
@@ -216,15 +282,44 @@
     return (data.kategori || []).filter(function (k) { return punya.indexOf(k.id) !== -1; });
   }
 
-  // Saringan kategori berupa tautan ke halaman tersendiri, bukan tombol yang
-  // menyaring di browser: tiap kategori jadi alamat yang bisa dibagikan,
-  // diindeks, dan dibuka tanpa JavaScript.
-  function saringan(data, aktif) {
-    const semua = '<a href="/shop/"' + (aktif ? '' : ' aria-current="page"') + '>Semua</a>';
-    return '<nav class="saring">' + semua + kategoriDaftar(data).map(function (k) {
-      return '<a href="/kategori/' + esc(k.slug) + '/"' +
-        (aktif && aktif.id === k.id ? ' aria-current="page"' : '') + '>' + esc(k.nama) + '</a>';
-    }).join('') + '</nav>';
+  // Rentang harga di panel saringan. Batasnya mengikuti harga yang memang ada:
+  // kemasan kecil di bawah lima puluh ribu, kemasan sedang, dan kiloan.
+  const RENTANG_HARGA = [
+    { teks: 'Di bawah Rp50.000', min: 0, maks: 49999 },
+    { teks: 'Rp50.000–Rp100.000', min: 50000, maks: 100000 },
+    { teks: 'Di atas Rp100.000', min: 100001, maks: null }
+  ];
+
+  function dalamRentang(data, p, r) {
+    return varianDari(data, p.id).some(function (v) {
+      const h = Number(v.harga);
+      return h >= r.min && (r.maks === null || h <= r.maks);
+    });
+  }
+
+  // Panel saringan di kiri katalog. Kategorinya tautan ke halaman tersendiri,
+  // bukan kotak centang sungguhan: tiap kategori jadi alamat yang bisa
+  // dibagikan, diindeks, dan dibuka tanpa JavaScript. Rentang harga sebaliknya
+  // disaring di peramban -- "di bawah lima puluh ribu" bukan halaman yang
+  // pernah dicari orang lewat Google.
+  function saringan(data, aktif, daftar) {
+    return '<aside class="sar">' +
+      '<details class="sar-grup" open><summary>Rentang Harga' + ikon('bawah') + '</summary><div class="sar-harga">' +
+        RENTANG_HARGA.map(function (r) {
+          const n = daftar.filter(function (p) { return dalamRentang(data, p, r); }).length;
+          return '<label class="sar-pilih"><input type="radio" name="harga" data-min="' + r.min + '" data-maks="' +
+            (r.maks === null ? '' : r.maks) + '"' + (n ? '' : ' disabled') + '><span>' + r.teks + '</span><small>(' + n + ')</small></label>';
+        }).join('') +
+      '</div></details>' +
+      '<details class="sar-grup" open><summary>Kategori' + ikon('bawah') + '</summary><nav class="sar-kategori" aria-label="Kategori">' +
+        kategoriDaftar(data).map(function (k) {
+          const n = produkKategori(data, k.id).length;
+          return '<a href="/kategori/' + esc(k.slug) + '/"' + (aktif && aktif.id === k.id ? ' aria-current="page"' : '') + '>' +
+            '<span class="sar-kotak"></span><span>' + esc(k.nama) + '</span><small>(' + n + ')</small></a>';
+        }).join('') +
+      '</nav></details>' +
+      '<a class="sar-ulang" href="/shop/">Atur Ulang</a>' +
+    '</aside>';
   }
 
   // -------------------------------------------------------------------------
@@ -290,8 +385,7 @@
         '<p>' + esc(s.teks) + '</p></details>';
     }).join('');
 
-    return '<div class="wrap"><article class="tulisan-halaman">' +
-      '<span class="plat">Gemeos Coffee</span>' +
+    return '<div class="wrap">' + remah([['Beranda', '/'], ['FAQ']]) + '<article class="tulisan-halaman">' +
       '<h1>Pertanyaan yang Sering Ditanyakan</h1>' +
       (isi || '<p>Daftar pertanyaan sedang kami susun. Sementara itu, tanyakan langsung lewat WhatsApp.</p>') +
       '<h2 id="masih-ada-pertanyaan">Masih ada pertanyaan?</h2>' +
@@ -325,27 +419,14 @@
     return s && s.foto_path ? { path: s.foto_path, lebar_tersedia: s.foto_lebar || [] } : null;
   }
 
-  // Video latar disimpan apa adanya, lengkap dengan ekstensinya -- tidak ada
-  // varian ukuran seperti foto, karena browser tidak bisa mengecilkan video
-  // sebelum mengunggahnya dan mengecilkannya di server berarti memasang
-  // pekerjaan yang seluruh situs ini justru dibuat untuk tidak punya.
-  function urlVideo(basisFoto, s) {
-    return s && s.video_path ? basisFoto + '/' + s.video_path : '';
-  }
-
-  function tipeVideo(jalur) {
-    const ekor = String(jalur || '').toLowerCase().split('.').pop();
-    return ekor === 'webm' ? 'video/webm' : ekor === 'ogv' ? 'video/ogg' : 'video/mp4';
-  }
-
-  function gambarSeksi(data, s, lebar, sizes, alt) {
+  function gambarSeksi(data, s, lebar, sizes, alt, segera) {
     const f = fotoSeksi(s);
     if (!f) return '';
     const set = srcsetFoto(data.basisFoto, f);
     return '<img src="' + esc(urlFoto(data.basisFoto, f, lebar)) + '"' +
       (set ? ' srcset="' + esc(set) + '"' : '') +
       (set && sizes ? ' sizes="' + esc(sizes) + '"' : '') +
-      ' alt="' + esc(alt || '') + '" loading="lazy" decoding="async">';
+      ' alt="' + esc(alt || '') + '"' + (segera ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">';
   }
 
   // Sebuah blok dianggap kosong kalau tidak ada satu pun kolom yang akan
@@ -393,256 +474,117 @@
       '</div></div>';
   }
 
-  // Katalog lengkap. Dulu ini isi halaman depan; sekarang halaman depan punya
-  // tugas lain -- memperkenalkan -- dan katalognya pindah ke /shop/ supaya
-  // keduanya tidak saling memendekkan.
+  function remah(jalur) {
+    return '<nav class="remah" aria-label="Letak halaman">' + jalur.map(function (x) {
+      return x[1] ? '<a href="' + esc(x[1]) + '">' + esc(x[0]) + '</a>' : '<span aria-current="page">' + esc(x[0]) + '</span>';
+    }).join('<i aria-hidden="true">›</i>') + '</nav>';
+  }
+
+  // Katalog lengkap, juga dipakai tiap halaman kategori.
+  //
+  // Urutan dan rentang harga dikerjakan etalase.js atas kartu yang sudah ada di
+  // halaman. Barisan tombolnya dikirim hidden dan dinyalakan JavaScript: tombol
+  // urut yang tidak mengurutkan lebih buruk daripada tidak ada tombol.
   function shop(data, kategoriAktif) {
     if (data.produk.length === 0) return kosongTotal();
 
     const daftar = kategoriAktif ? produkKategori(data, kategoriAktif.id) : data.produk;
-    const judul = kategoriAktif ? 'Kopi ' + kategoriAktif.nama : 'Semua kopi yang kami sangrai';
 
-    return '<div class="wrap">' +
-      '<section id="katalog">' +
-        // h1, bukan h2, walau bentuknya sama dengan kepala bagian di halaman
-        // depan. Di sana h1 milik hero; di sini tidak ada hero, dan halaman
-        // tanpa h1 tidak memberi tahu pembaca layar maupun mesin pencari
-        // tentang apa isinya. Ukurannya disamakan lewat CSS.
-        '<div class="kepala-bagian"><div><span class="plat">Katalog</span><h1>' + esc(judul) + '</h1></div></div>' +
-        saringan(data, kategoriAktif) +
-        // hidden sampai JavaScript menyalakannya: kotak cari yang tidak bisa
-        // mencari lebih buruk daripada kotak yang tidak ada.
-        '<div class="cari" hidden>' +
-          '<input type="search" id="cari-produk" placeholder="Cari kopi, ukuran, atau catatan rasa" ' +
-            'aria-label="Cari produk" autocomplete="off">' +
-        '</div>' +
-        '<p class="hitung plat" id="cari-hitung">' + daftar.length + ' produk</p>' +
-        '<p class="plat cari-kosong" id="cari-kosong" hidden>Tidak ada kopi yang cocok.</p>' +
-        '<div class="grid" id="grid-katalog">' +
-          (daftar.length ? daftar.map(function (p) { return kartu(data, p); }).join('')
-                         : '<p class="plat">Belum ada produk di kategori ini.</p>') +
-        '</div>' +
-      '</section>' +
+    return '<div class="wrap katalog">' +
+      remah([['Beranda', '/']].concat(kategoriAktif ? [['Katalog', '/shop/'], [kategoriAktif.nama]] : [['Katalog']])) +
+      '<header class="kat-kepala"><span class="kecil-oranye">' + (kategoriAktif ? 'Kategori' : 'Katalog') + '</span>' +
+        '<h1>' + esc(kategoriAktif ? kategoriAktif.nama : 'Semua Produk') + '</h1></header>' +
+      '<div class="kat-badan">' +
+        saringan(data, kategoriAktif, daftar) +
+        '<section class="kat-hasil" id="katalog">' +
+          '<div class="kat-atas"><p id="cari-hitung"><b>' + daftar.length + '</b> produk ditemukan</p>' +
+            '<div class="urut" id="urut" hidden><span>Urutkan</span>' +
+              '<button type="button" data-urut="terkait" aria-pressed="true">Terkait</button>' +
+              '<button type="button" data-urut="baru" aria-pressed="false">Terbaru</button>' +
+              '<button type="button" data-urut="harga" aria-pressed="false">Harga <span class="urut-arah" aria-hidden="true">↕</span></button>' +
+            '</div></div>' +
+          (kategoriAktif
+            ? '<p class="sar-aktif"><a class="sar-chip" href="/shop/" aria-label="Hapus saringan ' + esc(kategoriAktif.nama) + '">' +
+                esc(kategoriAktif.nama) + ikon('silang') + '</a><a class="sar-hapus" href="/shop/">Hapus semua</a></p>'
+            : '') +
+          '<p class="cari-kosong" id="cari-kosong" hidden>Tidak ada kopi yang cocok. Coba kata lain atau hapus saringannya.</p>' +
+          '<div class="grid" id="grid-katalog">' +
+            (daftar.length ? daftar.map(function (p) { return kartu(data, p); }).join('')
+                           : '<p class="kabut">Belum ada produk di kategori ini.</p>') +
+          '</div>' +
+        '</section>' +
+      '</div>' +
     '</div>';
   }
 
-  // Hero berlatar video.
+  // -------------------------------------------------------------------------
+  // Halaman depan
+  // -------------------------------------------------------------------------
   //
-  // Videonya dipasang di belakang tulisan, bukan sebagai hiasan di sebelahnya:
-  // itu satu-satunya susunan yang tidak berubah bentuk waktu layarnya berubah
-  // dari monitor jadi HP tegak. `object-fit: cover` yang mengurus sisanya.
+  // Susunannya ala marketplace sejak 30 Desember 2026 (pemilik, menunjuk situs
+  // Sakha Coffee sebagai acuan tata letak): spanduk, kategori, alasan, seluruh
+  // produk, artikel, cerita. Yang ditiru susunannya; tulisan, foto, dan
+  // angkanya milik Gemeos dan datang dari data -- angka yang tidak ada di data
+  // tidak ditulis.
+
+  function panah(arah, label) {
+    return '<button class="geser-panah ' + arah + '" type="button" aria-label="' + esc(label) + '" hidden>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+      (arah === 'kiri' ? 'M14.5 6 8.5 12l6 6' : 'M9.5 6l6 6-6 6') + '" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  }
+
+  // Barisan yang digeser mendatar. Panahnya tambahan, bukan satu-satunya jalan:
+  // barisannya digulir dengan jari di ponsel, dengan roda atau papan ketik di
+  // layar besar, dan tetap bisa digulir kalau JavaScript gagal dimuat. Panah
+  // dikirim hidden dan baru dinyalakan kalau barisannya memang lebih lebar.
+  function geser(kelas, label, isi) {
+    return '<div class="geser ' + kelas + '">' + panah('kiri', label + ', sebelumnya') +
+      '<div class="geser-rel" tabindex="0" role="group" aria-label="' + esc(label) + '">' + isi + '</div>' +
+      panah('kanan', label + ', berikutnya') + '</div>';
+  }
+
+  // Barisan spanduk paling atas. Slide pertamanya hero: foto dan tulisan yang
+  // disunting pemilik di /admin, sekaligus h1 halaman ini -- spanduk lainnya
+  // cuma gambar, dan halaman tanpa h1 tidak memberi tahu mesin pencari apa pun.
   //
-  // Semua atributnya perlu, tidak satu pun hiasan:
-  //   muted + playsinline  browser HP menolak memutar sendiri tanpa keduanya,
-  //                        dan iOS akan membuka videonya jadi layar penuh
-  //   preload="metadata"   yang diunduh lebih dulu cuma keterangannya; berkasnya
-  //                        menyusul, dan sampai itu poster yang tampil
-  //   poster               frame pertama sebagai gambar diam -- yang dilihat
-  //                        pengunjung selama videonya belum termuat, dan yang
-  //                        tetap tampil kalau videonya gagal atau ditolak
+  // Dulu hero berupa video 8,7 MB yang diunduh tiap kali halaman depan dibuka.
+  // Berkasnya masih ada di penyimpanan, hanya tidak lagi dipasang.
   //
-  // Tanpa video, hero kembali jadi cokelat dengan garis kontur seperti semula.
-  // Tidak ada animasi di sana: sebuah gerakan yang cuma "supaya bergerak" adalah
-  // hal yang pertama membuat orang ingin menutup tab.
-  function heroBeranda(data) {
+  // Dua blok spanduk dari /admin ("Spanduk utama" dan "Spanduk tambahan")
+  // digabung ke barisan ini. Yang tanpa foto dilewati: spanduk adalah
+  // gambarnya. Judulnya bukan tulisan yang tampak melainkan keterangan gambar.
+  function spandukUtama(data) {
     const s = seksiSatu(data, 'home', 'hero');
-    const judul = (s && s.judul) || 'Kopi yang baru disangrai, bukan yang lama menunggu';
-    const plat = (s && s.subjudul) || 'Roastery \u00b7 Gunung Puntang, Jawa Barat';
-    const teks = s && s.teks;
+    const baris = seksiDari(data, 'home', 'spanduk').concat(seksiDari(data, 'home', 'spanduk-geser'))
+      .filter(function (x) { return x.foto_path; });
+    const UKUR = '(max-width: 760px) 94vw, 620px';
+    const foto = gambarSeksi(data, s, 800, UKUR, '', true);
 
-    const video = urlVideo(data.basisFoto, s);
-    const poster = s && s.foto_path
-      ? urlFoto(data.basisFoto, { path: s.foto_path, lebar_tersedia: s.foto_lebar || [] }, 1600)
-      : '';
+    const hero = '<div class="slide slide-hero">' + foto +
+      '<div class="slide-teks">' +
+        '<span>' + esc((s && s.subjudul) || 'Roastery') + '</span>' +
+        '<h1>' + esc((s && s.judul) || 'Kopi dari lereng Gunung Puntang') + '</h1>' +
+        (s && s.teks ? '<p>' + esc(s.teks) + '</p>' : '') +
+        (tombolSeksi(s, 'amber') || '<a class="tombol amber" href="/shop/">Lihat katalog</a>') +
+      '</div></div>';
 
-    // Gambar diamnya digambar sebagai elemen sendiri, bukan cuma atribut
-    // `poster`. Atribut itu hilang begitu videonya jalan, sementara elemen ini
-    // tetap ada -- dan itulah yang tampil untuk orang yang perangkatnya minta
-    // gerakan dikurangi, karena CSS bisa menyembunyikan videonya tapi tidak bisa
-    // menghentikannya. Alamatnya sama persis dengan `poster`, jadi browser
-    // mengunduhnya sekali.
-    let latar = '';
-    if (poster) latar += '<img class="hero-media hero-diam" src="' + esc(poster) + '" alt="" decoding="async">';
-    if (video) {
-      latar += '<video class="hero-media" autoplay muted loop playsinline preload="metadata"' +
-        (poster ? ' poster="' + esc(poster) + '"' : '') + '>' +
-        '<source src="' + esc(video) + '" type="' + tipeVideo(s.video_path) + '">' +
-        '</video>';
-    }
-
-    return '<div class="hero' + (latar ? ' hero-bervideo' : '') + '">' +
-        (latar ? '<div class="hero-latar" aria-hidden="true">' + latar + '</div>' : '') +
-        '<div class="wrap">' +
-          '<div class="hero-teks">' +
-            '<span class="plat">' + esc(plat) + '</span>' +
-            '<h1>' + esc(judul) + '</h1>' +
-            (teks ? '<p>' + esc(teks) + '</p>' : '') +
-            '<div class="aksi">' +
-              (tombolSeksi(s, 'amber') || '<a class="tombol amber" href="/shop/">Lihat katalog</a>') +
-              '<a class="tombol garis" href="/kontak/#marketplace">Toko marketplace kami</a>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
+    return '<section class="spanduk-utama"><div class="wrap">' +
+      geser('spanduk-geser', 'Spanduk', hero + baris.map(function (x, i) {
+        const gambar = gambarSeksi(data, x, 800, UKUR, x.judul, i === 0);
+        return x.tombol_url
+          ? '<a class="slide" href="' + esc(x.tombol_url) + '"' +
+              (/^https?:/.test(x.tombol_url) ? ' target="_blank" rel="noopener"' : '') + '>' + gambar + '</a>'
+          : '<div class="slide">' + gambar + '</div>';
+      }).join('')) +
+    '</div></section>';
   }
 
-  // Judul besar di kiri, daftar alasan di kanan. Judulnya blok tersendiri
-  // (`home/eksklusif`) supaya bisa disunting, sementara daftarnya tetap
-  // `home/alasan` yang sudah terisi -- menyalinnya ke blok baru berarti dua
-  // tempat menyimpan tiga kalimat yang sama.
-  //
-  // Judul tanpa alasan tidak digambar, dan sebaliknya juga tidak: yang pertama
-  // cuma tulisan menggantung, yang kedua daftar tanpa keterangan kenapa.
-  function eksklusifBeranda(data) {
-    const kepala = seksiSatu(data, 'home', 'eksklusif');
-    const rows = seksiDari(data, 'home', 'alasan').filter(seksiTerisi);
-    if (!seksiTerisi(kepala) || !rows.length) return alasanBeranda(data);
-
-    return '<div class="wrap"><section class="eksklusif">' +
-      '<div class="eksklusif-kepala">' +
-        (kepala.subjudul ? '<span class="plat">' + esc(kepala.subjudul) + '</span>' : '') +
-        '<h2>' + esc(kepala.judul || '') + '</h2>' +
-        (kepala.teks ? '<p>' + esc(kepala.teks) + '</p>' : '') +
-      '</div>' +
-      '<div class="eksklusif-daftar">' +
-        rows.map(function (s) {
-          return '<article>' +
-            '<div>' +
-              '<h3>' + esc(s.judul || '') + '</h3>' +
-              (s.teks ? '<p>' + esc(s.teks) + '</p>' : '') +
-            '</div>' +
-            tombolSeksi(s, 'amber') +
-          '</article>';
-        }).join('') +
-      '</div>' +
-    '</section></div>';
-  }
-
-  function alasanBeranda(data) {
-    const rows = seksiDari(data, 'home', 'alasan').filter(seksiTerisi);
-    if (!rows.length) return '';
-
-    // Yang berfoto dan yang tidak sengaja dibedakan bentuknya. Satu kartu
-    // berfoto di antara dua kartu polos terlihat seperti gambar yang gagal
-    // dimuat; seluruh barisnya mengikuti apakah fotonya sudah ada atau belum.
-    const berfoto = rows.some(function (s) { return s.foto_path; });
-    if (!berfoto) {
-      return '<div class="pita"><div class="wrap">' + rows.map(function (s) {
-        return '<article><h3>' + esc(s.judul || '') + '</h3>' +
-          (s.teks ? '<p>' + esc(s.teks) + '</p>' : '') + '</article>';
-      }).join('') + '</div></div>';
-    }
-
-    return '<div class="wrap"><section class="alasan">' +
-      rows.map(function (s) {
-        return '<article>' +
-          '<div class="alasan-foto">' +
-            (gambarSeksi(data, s, 400, '(max-width: 700px) 92vw, 280px', s.judul || '') ||
-             '<div class="biji" style="--tone:' + warnaBiji(s.judul || 'gemeos') + '"></div>') +
-          '</div>' +
-          '<h3>' + esc(s.judul || '') + '</h3>' +
-          (s.teks ? '<p>' + esc(s.teks) + '</p>' : '') +
-          tombolSeksi(s, 'garis') +
-        '</article>';
-      }).join('') +
-    '</section></div>';
-  }
-
-  function ceritaBeranda(data) {
-    const s = seksiSatu(data, 'home', 'cerita');
-    if (!seksiTerisi(s)) return '';
-
-    const gambar = gambarSeksi(data, s, 800, '(max-width: 900px) 92vw, 45vw', s.judul || '');
-    return '<div class="wrap"><section class="cerita">' +
-        (gambar ? '<div class="cerita-foto">' + gambar + '</div>' : '') +
-        '<div class="cerita-teks">' +
-          (s.subjudul ? '<span class="plat">' + esc(s.subjudul) + '</span>' : '') +
-          (s.judul ? '<h2>' + esc(s.judul) + '</h2>' : '') +
-          '<div class="tulisan">' + paragraf(s.teks) + '</div>' +
-          tombolSeksi(s, 'garis') +
-        '</div>' +
-      '</section></div>';
-  }
-
-  function testimoniBeranda(data) {
-    const rows = seksiDari(data, 'home', 'testimoni').filter(function (s) { return s.teks; });
-    if (!rows.length) return '';
-
-    return '<div class="wrap"><section>' +
-      '<div class="kepala-bagian"><div><span class="plat">Kata pembeli</span>' +
-        '<h2>Yang mereka bilang setelah menyeduhnya</h2></div></div>' +
-      '<div class="testimoni">' + rows.map(function (s) {
-        return '<figure>' +
-          '<blockquote>' + esc(s.teks) + '</blockquote>' +
-          (s.judul ? '<figcaption>' + esc(s.judul) +
-            (s.subjudul ? ' <span class="plat">' + esc(s.subjudul) + '</span>' : '') +
-            '</figcaption>' : '') +
-        '</figure>';
-      }).join('') + '</div>' +
-    '</section></div>';
-  }
-
-  function lokasiBeranda(data) {
-    const rows = seksiDari(data, 'home', 'lokasi').filter(seksiTerisi);
-    if (!rows.length) return '';
-
-    // Kolom teks di blok ini adalah alamat. Tanpa alamat, "Kunjungi / Tempat
-    // kami" mengajak orang datang ke tempat yang tidak disebutkan -- pemilik
-    // memilih tidak memajangnya dan mengarahkan pembeli ke WhatsApp saja.
-    const adaAlamat = rows.some(function (s) { return !!s.teks; });
-
-    return '<div class="wrap"><section>' +
-      '<div class="kepala-bagian"><div><span class="plat">' + (adaAlamat ? 'Kunjungi' : 'Kontak') + '</span>' +
-        '<h2>' + (adaAlamat ? 'Tempat kami' : 'Hubungi kami') + '</h2></div></div>' +
-      '<div class="lokasi">' + rows.map(function (s) {
-        return '<article>' +
-          (s.judul ? '<h3>' + esc(s.judul) + '</h3>' : '') +
-          (s.teks ? '<p>' + esc(s.teks) + '</p>' : '') +
-          '<div class="aksi">' + tombolSeksi(s, 'garis') + tombolSeksi2(s, 'garis') + '</div>' +
-        '</article>';
-      }).join('') + '</div>' +
-    '</section></div>';
-  }
-
-  // Spanduk gambar lebar di halaman depan: penghargaan, promo, pengumuman.
-  //
-  // Yang tanpa foto tidak digambar sama sekali. Spanduk adalah gambarnya --
-  // tanpa itu tidak ada yang tersisa untuk ditampilkan, dan judulnya di sini
-  // bukan tulisan yang tampak melainkan keterangan gambar.
-  //
-  // Keterangan itu wajib diisi dan bukan formalitas: seluruh isi spanduk
-  // semacam ini berupa tulisan di dalam gambar, yang tidak bisa dibaca Google,
-  // tidak bisa dibaca pembaca layar, dan tidak muncul sama sekali kalau
-  // gambarnya gagal termuat. Tanpa keterangan, klaim yang paling ingin
-  // diketahui orang justru satu-satunya yang tidak terbaca mesin.
-  function spandukBeranda(data) {
-    const baris = seksiDari(data, 'home', 'spanduk').filter(function (s) { return s.foto_path; });
-    if (baris.length === 0) return '';
-
-    // "penuh" di kolom subjudul membuat spanduk melebar sampai tepi layar.
-    // Bukan bawaannya: gambar yang tulisannya rapat ke tepi -- dan spanduk
-    // promosi hampir selalu begitu -- terlihat terlempar ke sudut layar lebar,
-    // sementara sisa halaman ini berhenti di 1200 piksel. Yang mau memakainya
-    // sebaiknya mengekspor ulang gambarnya dengan tulisan di tengah.
-    return baris.map(function (s) {
-      const penuh = String(s.subjudul || '').toLowerCase().indexOf('penuh') !== -1;
-      const gambar = gambarSeksi(data, s, 1600,
-        penuh ? '100vw' : '(max-width: 1240px) 92vw, 1200px', s.judul);
-      const isi = s.tombol_url
-        ? '<a class="spanduk-bingkai" href="' + esc(s.tombol_url) + '">' + gambar + '</a>'
-        : '<div class="spanduk-bingkai">' + gambar + '</div>';
-      return penuh
-        ? '<section class="spanduk penuh">' + isi + '</section>'
-        : '<div class="wrap"><section class="spanduk">' + isi + '</section></div>';
-    }).join('');
-  }
-
-  // Spanduk bergulir berganti sendiri (diminta pemilik 24 Desember 2026):
-  // posisi gulir berikutnya tiap kali jamnya berdetak. Dari spanduk terakhir
-  // kembali ke awal -- barisan yang macet di ujung terlihat seperti rusak.
-  // Posisinya dibulatkan ke spanduk utuh, supaya barisan yang baru dilepas
-  // jari di tengah jalan tidak berhenti di antara dua gambar. null berarti
-  // tidak ada yang bisa digeser: satu spanduk, atau barisannya belum terukur.
+  // Posisi gulir spanduk berikutnya tiap kali jamnya berdetak (diminta pemilik
+  // 24 Desember 2026). Dari yang terakhir kembali ke awal -- barisan yang macet
+  // di ujung terlihat seperti rusak. Dibulatkan ke spanduk utuh, supaya barisan
+  // yang baru dilepas jari tidak berhenti di antara dua gambar. null berarti
+  // tidak ada yang bisa digeser.
   function posisiSpandukBerikut(kiri, lebarIsi, lebarTampak, langkah) {
     const ujung = Math.max(0, lebarIsi - lebarTampak);
     if (ujung <= 1 || !(langkah > 0)) return null;
@@ -650,76 +592,297 @@
     return Math.min((Math.round(kiri / langkah) + 1) * langkah, ujung);
   }
 
-  // Spanduk bergulir: beberapa gambar dalam satu barisan yang bisa digeser,
-  // dengan panah kiri-kanan. Bagiannya terpisah dari spanduk tunggal di atas
-  // karena keduanya menjawab hal berbeda -- yang satu satu pengumuman besar,
-  // yang ini beberapa promo yang sama pentingnya.
-  function spandukGeser(data) {
-    const baris = seksiDari(data, 'home', 'spanduk-geser').filter(function (s) { return s.foto_path; });
-    if (baris.length === 0) return '';
+  const GAMBAR_SAPA = '<svg class="sapa-gambar" viewBox="0 0 84 84" aria-hidden="true">' +
+    '<circle cx="42" cy="42" r="42" fill="#F9DDCF"/>' +
+    '<path d="M31 17c-3 4 3 7 0 12M42 14c-3 4.5 3 8 0 13.5M53 17c-3 4 3 7 0 12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<path d="M20 37h41v13c0 9.4-7.6 16-17 16h-7c-9.4 0-17-6.6-17-16Z" fill="#E87D55"/>' +
+    '<path d="M61 41h4.5a7 7 0 0 1 0 14H60" fill="none" stroke="#E87D55" stroke-width="4.2"/>' +
+    '<path d="M20 37h41v4.5H20Z" fill="#6A4014"/><path d="M16 70h50" stroke="#004742" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M44.5 46.5c-3.7-2-8 .3-9.7 4-1.6 3.7-.6 7.4 2.6 8.6 3.3 1.1 7.3-1.2 8.9-4.9 1.5-3.4 1.1-6.3-1.8-7.7Z" fill="#fff"/>' +
+    '<path d="M44 47c-.4 3-1.7 4.2-3.5 5.9-1.7 1.6-2.5 3.2-2.6 6" fill="none" stroke="#E87D55" stroke-width="1.7"/></svg>';
 
-    const isi = baris.map(function (s) {
-      const gambar = gambarSeksi(data, s, 1600, '(max-width: 1240px) 92vw, 1200px', s.judul);
-      return s.tombol_url
-        ? '<a class="spanduk-bingkai" href="' + esc(s.tombol_url) + '">' + gambar + '</a>'
-        : '<div class="spanduk-bingkai">' + gambar + '</div>';
+  // Produk yang mewakili satu kategori, untuk gambarnya.
+  function fotoKategori(data, k) { return produkKategori(data, k.id)[0]; }
+
+  function kategoriBeranda(data) {
+    const daftar = kategoriDaftar(data);
+    if (!daftar.length) return '';
+
+    const tautan = [['/shop/', 'biji', 'Semua Kopi']]
+      .concat(daftar.map(function (k) { return ['/kategori/' + k.slug + '/', ikonKategori(k), k.nama]; }))
+      .concat((data.artikel || []).filter(function (a) { return a.pintasan; }).map(function (a) {
+        return ['/artikel/' + a.slug + '/', 'giling', a.pintasan];
+      }))
+      .concat([['/reseller/', 'label', 'Reseller'], ['/kontak/#marketplace', 'toko', 'Marketplace']]);
+
+    return '<section class="ktg"><div class="wrap"><div class="ktg-kotak">' +
+      '<div class="ktg-atas">' +
+        '<div class="ktg-sapa">' + GAMBAR_SAPA + '<p><span>Hai,</span><b>Mau seduh apa hari ini?</b></p></div>' +
+        geser('ktg-ikon', 'Pintasan', tautan.map(function (t) {
+          return '<a href="' + esc(t[0]) + '"><span class="bulat">' + ikon(t[1]) + '</span>' + esc(t[2]) + '</a>';
+        }).join('')) +
+      '</div>' +
+      '<div class="ktg-bawah"><h2>Kategori Pilihan</h2><div class="ktg-chip">' +
+        daftar.map(function (k) {
+          return '<a href="/kategori/' + esc(k.slug) + '/">' + gambarProduk(data, fotoKategori(data, k), 400, '64px') +
+            '<span>' + esc(k.nama) + '</span></a>';
+        }).join('') +
+      '</div></div>' +
+    '</div></div></section>';
+  }
+
+  // Empat kartu kategori. Satu produk boleh berada di beberapa kategori, jadi
+  // empat kategori pertama bisa berakhir dengan dua foto yang sama
+  // bersebelahan. Yang fotonya belum terpakai didahulukan; sisanya mengisi
+  // tempat yang masih kosong menurut urutan pemilik.
+  function kartuKategori(data) {
+    const semua = kategoriDaftar(data).map(function (k) {
+      return { kategori: k, isi: produkKategori(data, k.id), jumlah: produkKategori(data, k.id).length };
+    });
+    const pakai = [];
+    const beda = [];
+    const sama = [];
+    semua.forEach(function (x) {
+      const p = x.isi.find(function (q) { return pakai.indexOf(q.id) === -1; });
+      if (p) { pakai.push(p.id); x.produk = p; beda.push(x); } else { x.produk = x.isi[0]; sama.push(x); }
+    });
+    return beda.concat(sama).slice(0, 4);
+  }
+
+  function pilihanBeranda(data) {
+    const pilih = kartuKategori(data);
+    if (!pilih.length) return '';
+    return '<section class="kb"><div class="wrap">' +
+      '<h2>Temukan Kopi yang Pas</h2><p class="kabut">Pilih menurut jenisnya.</p>' +
+      '<div class="kb-rel">' + pilih.map(function (x) {
+        return '<a class="kb-kartu" href="/kategori/' + esc(x.kategori.slug) + '/"><div>' +
+          '<small>' + x.jumlah + ' produk</small><h3>' + esc(x.kategori.nama) + '</h3>' +
+          '<span class="lanjut">Lihat Produk' + ikon('kanan') + '</span></div>' +
+          gambarProduk(data, x.produk, 400, '130px') + '</a>';
+      }).join('') + '</div></div></section>';
+  }
+
+  function produkSorot(data) {
+    return data.produk.filter(function (p) { return p.sorot; })
+      .concat(data.produk.filter(function (p) { return !p.sorot; }));
+  }
+
+  // Titik potong mendatar foto, dalam persen. Spanduk menaruh tulisannya di kiri
+  // dan kopinya di kanan; dipotong di tengah, yang tersisa separuh dari keduanya.
+  function posisi(n) { return n === undefined ? '' : ' style="--posisi:' + Number(n) + '%"'; }
+
+  // Kenapa Gemeos. Butir bawaannya di konten.js -- semuanya mengulang janji yang
+  // sudah tertulis di halaman Pengiriman, Retur, dan FAQ. Sesudahnya menyusul
+  // alasan yang ditulis pemilik di /admin.
+  //
+  // Yang terbuka hanya satu. Tanpa JavaScript yang pertama tetap terbaca utuh.
+  function kenapaBeranda(data) {
+    const urut = produkSorot(data);
+    const butir = (data.kenapa || []).concat(seksiDari(data, 'home', 'alasan').filter(seksiTerisi).map(function (s, i) {
+      return { ikon: 'label', judul: s.judul || '', teks: s.teks || '', seksi: s, produk: urut[urut.length - 1 - (i % urut.length)],
+        tombol: s.tombol_url && s.tombol_label ? { teks: s.tombol_label, ke: s.tombol_url } : null };
+    }));
+    if (!butir.length || !urut.length) return '';
+
+    const panel = butir.map(function (b, i) {
+      const p = b.produk || urut[i % urut.length];
+      const k = b.kartu;
+      // Foto produknya poster bertulisan; didekatkan ke kemasannya (kg-dekat)
+      // supaya tulisannya tidak bertabrakan dengan label di sudut. Foto yang
+      // dipasang pemilik untuk butir ini tampil apa adanya.
+      const s = b.seksi || (b.foto && seksiDari(data, b.foto[0], b.foto[1])[b.foto[2]]);
+      const sendiri = gambarSeksi(data, s, 1600, '(max-width: 900px) 190vw, 1200px', '');
+      return '<div class="kg-panel' + (i ? '' : ' aktif') + (sendiri ? '' : ' kg-dekat') + '"' + posisi(b.posisi) + '>' +
+        (sendiri || gambarProduk(data, p, 1600, '(max-width: 900px) 140vw, 960px')) +
+        '<span class="kg-lencana">' + ikon(b.ikon) + esc(b.lencana || b.judul) + '</span>' +
+        '<div class="kg-kartu">' +
+          (k ? '<div class="kg-kepala"><b>' + esc(k.judul) + '</b>' +
+              (k.cap ? '<span class="kg-cap">' + esc(k.cap) + '</span>' : k.kanan ? '<small>' + esc(k.kanan) + '</small>' : '') + '</div>' +
+              (k.teks ? '<p>' + esc(k.teks) + '</p>' : '') +
+              (k.langkah ? '<ol class="kg-langkah">' + k.langkah.map(function (l) {
+                return '<li><span>' + ikon(l[0]) + '</span>' + esc(l[1]) + '</li>';
+              }).join('') + '</ol>' : '') + '<hr>' : '') +
+          '<a class="kg-produk" href="/produk/' + esc(p.slug) + '/">' + gambarProduk(data, p, 400, '56px') +
+            '<span><small>' + esc((kategoriProduk(data, p.id)[0] || {}).nama || 'Gemeos Coffee') + '</small><b>' + esc(p.nama) + '</b></span>' +
+            '<strong>' + rp(hargaTerendah(data, p)) + '</strong><i class="kg-beli">' + ikon('troli') + '<em>Pilih</em></i></a>' +
+        '</div></div>';
     }).join('');
 
-    return '<div class="wrap"><section class="spanduk-geser">' +
-      '<div class="geser">' +
-        '<button class="geser-panah kiri" type="button" aria-label="Spanduk sebelumnya" hidden>' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" ' +
-          'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '</button>' +
-        '<div class="geser-rel spanduk-rel" tabindex="0" role="group" ' +
-          'aria-label="Spanduk promosi, geser mendatar">' + isi + '</div>' +
-        '<button class="geser-panah kanan" type="button" aria-label="Spanduk berikutnya" hidden>' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" ' +
-          'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '</button>' +
-      '</div>' +
-    '</section></div>';
+    const daftar = butir.map(function (b, i) {
+      return '<div class="kg-butir' + (i ? '' : ' aktif') + '">' +
+        '<button type="button" aria-expanded="' + (i === 0) + '" data-ke="' + i + '">' + ikon(b.ikon) +
+          '<span><b>' + esc(b.judul) + '</b>' + (b.sub ? '<small>' + esc(b.sub) + '</small>' : '') + '</span></button>' +
+        '<div class="kg-teks"><p>' + esc(b.teks) + '</p>' +
+          (b.tombol ? '<div class="aksi">' + tautanSeksi(b.tombol.ke, b.tombol.teks, 'amber') +
+            (b.tautan ? '<a class="lanjut hijau" href="' + esc(b.tautan.ke) + '">' + esc(b.tautan.teks) + ikon('kanan') + '</a>' : '') + '</div>' : '') +
+        '</div></div>';
+    }).join('');
+
+    return '<section class="kg"><div class="wrap">' +
+      '<header class="kg-atas"><div><span class="kecil-oranye">Kenapa Gemeos</span>' +
+        '<h2>Disangrai per pesanan,<br><em>langsung dari roastery.</em></h2></div>' +
+        '<a class="tombol amber" href="/shop/">Belanja Sekarang</a></header>' +
+      '<div class="kg-chip">' + butir.map(function (b, i) {
+        return '<button type="button" aria-pressed="' + (i === 0) + '" data-ke="' + i + '">' + ikon(b.ikon) + esc(b.judul) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="kg-badan"><div class="kg-panggung">' + panel + '</div><div class="kg-daftar">' + daftar + '</div></div>' +
+    '</div></section>';
   }
 
-  // Produk yang ditandai `sorot` di /admin. Selama belum ada satu pun yang
-  // ditandai, delapan produk pertama yang tampil -- perilaku halaman depan
-  // sebelum kolom itu ada. Bagian yang tiba-tiba kosong setelah pembaruan
-  // terlihat seperti kerusakan, padahal cuma belum diisi.
-  function produkSorot(data) {
-    const pilihan = data.produk.filter(function (p) { return p.sorot; });
-    return pilihan.length ? pilihan : data.produk.slice(0, 8);
+  // Seluruh produk. Yang disorot pemilik di /admin tampil lebih dulu. Chip
+  // kategorinya tautan biasa yang dicegat etalase.js untuk menyaring di tempat.
+  function semuaProduk(data) {
+    if (!data.produk.length) return '';
+    return '<section class="semua"><div class="wrap">' +
+      '<header class="semua-kepala"><div><h2>Semua <em>Produk</em></h2><p class="kabut">Disangrai setelah kamu pesan.</p></div>' +
+        '<a class="semua-lihat" href="/shop/">Lihat Semua</a></header>' +
+      '<nav class="chip-kategori" id="chip-kategori" aria-label="Saring menurut kategori">' +
+        '<a href="/shop/" data-slug="" aria-current="true"><span class="bulat">' + ikon('biji') + '</span>Semua kopi</a>' +
+        kategoriDaftar(data).map(function (k) {
+          return '<a href="/kategori/' + esc(k.slug) + '/" data-slug="' + esc(k.slug) + '"><span class="bulat">' +
+            ikon(ikonKategori(k)) + '</span>' + esc(k.nama) + '</a>';
+        }).join('') + '</nav>' +
+      '<div class="grid' + (data.produk.length < 5 ? ' grid-empat' : '') + '" id="grid-beranda">' +
+        produkSorot(data).slice(0, 20).map(function (p) { return kartu(data, p); }).join('') + '</div>' +
+      '<p class="tengah"><a class="tombol garis-oranye" href="/shop/">Lihat Semua</a></p>' +
+    '</div></section>';
   }
 
-  // Barisan yang digeser mendatar, bukan grid. Panahnya tambahan, bukan
-  // satu-satunya jalan: barisannya digulir dengan jari di ponsel, dengan roda
-  // atau papan ketik di layar besar, dan tetap bisa digulir kalau JavaScript
-  // gagal dimuat -- yang hilang cuma tombolnya.
-  //
-  // Panahnya dikirim dalam keadaan hidden dan baru dinyalakan JavaScript, dan
-  // hanya kalau barisannya memang lebih lebar dari layarnya. Panah yang tidak
-  // menggeser apa pun membuat orang mengira halamannya rusak.
-  function sorotBeranda(data) {
-    const daftar = produkSorot(data);
+  // -- Artikel ----------------------------------------------------------------
 
-    return '<div class="wrap"><section id="katalog">' +
-      '<div class="kepala-bagian"><div>' +
-        '<h2>Produk terlaris</h2></div>' +
-        '<a class="lanjut-bagian" href="/shop/">Semua produk &rarr;</a></div>' +
-      '<div class="geser">' +
-        '<button class="geser-panah kiri" type="button" aria-label="Geser ke kiri" hidden>' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" fill="none" ' +
-          'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '</button>' +
-        '<div class="geser-rel" id="sorot-rel" tabindex="0" role="group" ' +
-          'aria-label="Pilihan kopi, geser mendatar">' +
-          daftar.map(function (p) { return kartu(data, p); }).join('') +
-        '</div>' +
-        '<button class="geser-panah kanan" type="button" aria-label="Geser ke kanan" hidden>' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" ' +
-          'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '</button>' +
-      '</div>' +
-    '</section></div>';
+  // Lama baca dihitung dari jumlah katanya, dua ratus kata semenit.
+  function menitBaca(a) {
+    const kata = a.blok.map(function (b) { return b.p || b.h || (b.ul || []).join(' '); }).join(' ').split(/\s+/).length;
+    return Math.max(1, Math.round(kata / 200));
+  }
+
+  // Foto artikel menunjuk foto yang sudah ada di toko, bukan salinannya: kalau
+  // pemilik mengganti fotonya di /admin, artikelnya ikut. Yang ditunjuk sudah
+  // dihapus -- kotaknya jadi biji gambaran, bukan gambar rusak.
+  function fotoArtikel(data, a, lebar, sizes, segera) {
+    const f = a.foto || {};
+    let gambar = '';
+    if (f.seksi) {
+      const s = seksiDari(data, f.seksi[0], f.seksi[1])[f.seksi[2] || 0];
+      gambar = gambarSeksi(data, s, lebar, sizes, '', segera);
+    } else if (f.produk) {
+      const p = data.produk.find(function (x) { return x.slug === f.produk; });
+      const x = p && (fotoDari(data, p.id)[f.ke || 0] || fotoDari(data, p.id)[0]);
+      if (x) gambar = gambarSeksi(data, { foto_path: x.path, foto_lebar: x.lebar_tersedia }, lebar, sizes, '', segera);
+    }
+    return gambar || '<div class="biji" style="--tone:' + warnaBiji(a.judul) + '"></div>';
+  }
+
+  function kartuArtikel(data, a) {
+    return '<a class="art-kartu" href="/artikel/' + esc(a.slug) + '/">' +
+      '<div class="art-foto"' + posisi((a.foto || {}).posisi) + '>' + fotoArtikel(data, a, 400, '(max-width: 760px) 60vw, 300px') +
+        '<span>' + menitBaca(a) + ' mnt baca</span></div>' +
+      '<div class="art-isi"><h3>' + esc(a.judul) + '</h3><p>' + esc(a.ringkas) + '</p>' +
+        '<span class="lanjut">Baca Artikel' + ikon('kanan') + '</span></div></a>';
+  }
+
+  function artikelBeranda(data) {
+    const daftar = data.artikel || [];
+    if (!daftar.length) return '';
+    return '<section class="artikel"><div class="wrap">' +
+      '<span class="kecil-oranye">Artikel &amp; Panduan Kopi</span><h2>Bekal Singkat Sebelum Menyeduh</h2>' +
+      '<p class="kabut">Panduan pendek soal gilingan, penyimpanan, dan memilih kopi.</p>' +
+      '<p><a class="tombol amber kotak" href="/artikel/">Semua</a></p>' +
+      '<div class="art-rel">' + daftar.slice(0, 4).map(function (a) { return kartuArtikel(data, a); }).join('') + '</div>' +
+      '<p class="tengah"><a class="tombol amber" href="/artikel/">Lihat Artikel Lainnya' + ikon('kanan') + '</a></p>' +
+    '</div></section>';
+  }
+
+  function artikelDaftar(data) {
+    return '<div class="wrap artikel">' + remah([['Beranda', '/'], ['Artikel']]) +
+      '<header class="kat-kepala"><span class="kecil-oranye">Artikel &amp; Panduan Kopi</span><h1>Bekal Singkat Sebelum Menyeduh</h1></header>' +
+      '<div class="art-rel">' + (data.artikel || []).map(function (a) { return kartuArtikel(data, a); }).join('') + '</div></div>';
+  }
+
+  // Blok tulisan sederhana, bukan HTML mentah di konten.js -- supaya yang
+  // menyunting kalimatnya tidak perlu tahu satu tag pun, dan tidak mungkin
+  // merusak tata letak halaman dengan kurung yang lupa ditutup.
+  function blokTulisan(blok) {
+    return blok.map(function (b) {
+      // Judul bagian membawa id dari teksnya supaya bisa dituju langsung --
+      // tautan Marketplace mengarah ke /kontak/#marketplace.
+      if (b.h) return '<h2 id="' + idJudul(b.h) + '">' + esc(b.h) + '</h2>';
+      if (b.p) return '<p>' + esc(b.p) + '</p>';
+      if (b.ul) return '<ul>' + b.ul.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if (b.tombol) return '<p><a class="tombol amber" href="' + esc(b.tombol.ke) + '"' +
+        (/^https?:/.test(b.tombol.ke) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(b.tombol.teks) + '</a></p>';
+      if (b.tanya) return '<details class="tanya"><summary>' + esc(b.tanya.q) + '</summary><p>' + esc(b.tanya.a) + '</p></details>';
+      return '';
+    }).join('');
+  }
+
+  function artikelHalaman(data, a) {
+    const lain = (data.artikel || []).filter(function (x) { return x.slug !== a.slug; }).slice(0, 3);
+    return '<div class="wrap">' + remah([['Beranda', '/'], ['Artikel', '/artikel/'], [a.judul]]) +
+      '<article class="tulisan-halaman art-halaman">' +
+        '<span class="kecil-oranye">' + menitBaca(a) + ' mnt baca</span><h1>' + esc(a.judul) + '</h1>' +
+        '<div class="art-utama">' + fotoArtikel(data, a, 800, '(max-width: 760px) 94vw, 720px', true) + '</div>' +
+        blokTulisan(a.blok) +
+      '</article>' +
+      (lain.length ? '<section class="lagi"><h2>Artikel lain</h2><div class="art-rel">' +
+        lain.map(function (x) { return kartuArtikel(data, x); }).join('') + '</div></section>' : '') +
+    '</div>';
+  }
+
+  // Cerita, berlatar gelap. Tiga angkanya dihitung dari katalog: angka yang
+  // ditulis tangan di sini akan salah begitu ada produk yang ditambah.
+  function ceritaBeranda(data) {
+    const s = seksiSatu(data, 'home', 'cerita');
+    if (!seksiTerisi(s)) return '';
+    const gambar = gambarSeksi(data, s, 800, '(max-width: 760px) 94vw, 340px', '');
+    const angka = [[data.produk.length, 'Jenis kopi'], [data.varian.length, 'Pilihan ukuran'], [MARKETPLACES.length, 'Toko marketplace']];
+
+    return '<section class="cerita-gelap"><div class="wrap">' +
+      (gambar ? '<div class="cg-foto">' + gambar + '</div>' : '') +
+      '<div class="cg-teks"><span class="cg-plat">Cerita Kami · 2024</span>' +
+        (s.judul ? '<h2>' + esc(s.judul) + '</h2>' : '') + paragraf(s.teks) +
+        '<dl class="cg-angka">' + angka.map(function (x) {
+          return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>';
+        }).join('') + '</dl>' +
+        '<p class="cg-lencana"><span>Bersertifikat halal</span><span>Bubuk murni 100%</span><span>Sangrai per pesanan</span></p>' +
+        (s.tombol_url ? '<a class="cg-lanjut" href="' + esc(s.tombol_url) + '">Baca Cerita Lengkap' + ikon('kanan') + '</a>' : '') +
+      '</div></div></section>';
+  }
+
+  function testimoniBeranda(data) {
+    const rows = seksiDari(data, 'home', 'testimoni').filter(function (s) { return s.teks; });
+    if (!rows.length) return '';
+
+    return '<section class="artikel"><div class="wrap">' +
+      '<span class="kecil-oranye">Kata pembeli</span><h2>Yang mereka bilang setelah menyeduhnya</h2>' +
+      '<div class="testimoni">' + rows.map(function (s) {
+        return '<figure>' +
+          '<blockquote>' + esc(s.teks) + '</blockquote>' +
+          (s.judul ? '<figcaption><b>' + esc(s.judul) + '</b>' +
+            (s.subjudul ? ' <span>' + esc(s.subjudul) + '</span>' : '') +
+            '</figcaption>' : '') +
+        '</figure>';
+      }).join('') + '</div>' +
+    '</div></section>';
+  }
+
+  // Kolom teks di blok ini adalah alamat, dan bagiannya hanya digambar kalau
+  // alamatnya diisi. Pemilik memilih tidak memajangnya; tanpa alamat, isinya
+  // tinggal tombol WhatsApp yang sudah ada di kaki halaman dan di sudut layar.
+  function lokasiBeranda(data) {
+    const rows = seksiDari(data, 'home', 'lokasi').filter(function (s) { return s.teks; });
+    if (!rows.length) return '';
+
+    return '<section class="artikel"><div class="wrap">' +
+      '<span class="kecil-oranye">Kunjungi</span><h2>Tempat kami</h2>' +
+      '<div class="lokasi">' + rows.map(function (s) {
+        return '<article>' +
+          (s.judul ? '<h3>' + esc(s.judul) + '</h3>' : '') +
+          (s.teks ? '<p>' + esc(s.teks) + '</p>' : '') +
+          '<div class="aksi">' + tombolSeksi(s, 'garis') + tombolSeksi2(s, 'garis') + '</div>' +
+        '</article>';
+      }).join('') + '</div>' +
+    '</div></section>';
   }
 
   // -------------------------------------------------------------------------
@@ -768,11 +931,20 @@
   // yang dibayar harga Premium pasangannya -- dulu halaman tetap menyebut
   // harga Original sampai "Biji" diklik lagi, dan keranjang menagih lebih.
   // Markupnya sama persis dengan yang ditulis etalase.js saat pilihan diklik.
+  function premiumAwal(daftarVarian, pertama, giling) {
+    return pertama && gilingBiji((giling || [])[0]) ? pasanganPremium(daftarVarian, pertama) : null;
+  }
+
+  function hargaPilihan(daftarVarian, pertama, giling) {
+    const v = premiumAwal(daftarVarian, pertama, giling) || pertama;
+    return v ? v.harga : 0;
+  }
+
   function hargaAwal(daftarVarian, pertama, giling) {
-    const premium = pertama && gilingBiji((giling || [])[0]) ? pasanganPremium(daftarVarian, pertama) : null;
+    const premium = premiumAwal(daftarVarian, pertama, giling);
     const coret = premium ? null : coretSah(pertama);
     return '<p class="harga-besar" id="harga-tampil">' +
-      '<b>' + rp(premium ? premium.harga : (pertama ? pertama.harga : 0)) + '</b>' +
+      '<b>' + rp(hargaPilihan(daftarVarian, pertama, giling)) + '</b>' +
       (coret ? '<s>' + rp(coret) + '</s>' : '') +
       (premium ? '<span class="plat">Biji utuh &middot; harga Premium</span>' : '') +
     '</p>';
@@ -1048,7 +1220,7 @@
     const tujuan = waDasar
       ? waDasar + '?text=' + encodeURIComponent(pesanWhatsapp(ringkas))
       : '/kontak/';
-    return '<div class="k-kaki">' +
+    return '<div class="k-kaki"><h2>Ringkasan belanja</h2>' +
       '<p class="k-total"><span>Total</span><b>' + rp(ringkas.total) + '</b></p>' +
       '<p class="plat">Belum termasuk ongkos kirim. Ongkirnya kami hitung di WhatsApp ' +
         'setelah kamu kirim alamat.</p>' +
@@ -1091,9 +1263,8 @@
   // Halaman keranjang dibangun kosong dan diisi di peramban: isinya milik satu
   // pengunjung, tidak boleh ikut ke berkas HTML yang sama untuk semua orang.
   function keranjang(waDasar) {
-    return '<div class="wrap"><section class="keranjang">' +
-      '<span class="plat">Keranjang</span>' +
-      '<h1>Pesanan kamu</h1>' +
+    return '<div class="wrap">' + remah([['Beranda', '/'], ['Keranjang']]) + '<section class="keranjang">' +
+      '<h1>Keranjang</h1>' +
       // Nomor WhatsApp-nya dititipkan lewat atribut, bukan ditulis di
       // etalase.js: satu-satunya tempat nomor itu didefinisikan adalah
       // konten.js, dan menyalinnya ke berkas kedua adalah cara nomor lama
@@ -1105,19 +1276,17 @@
     '</section></div>';
   }
 
-  // Halaman depan: memperkenalkan, lalu menunjukkan barangnya, lalu bercerita.
-  // Urutannya bukan selera -- pengunjung dari tautan TikTok belum tentu tahu ini
-  // siapa, dan yang mereka cari lebih dulu adalah kopinya, bukan riwayatnya.
   function beranda(data) {
     if (data.produk.length === 0 && !seksiTerisi(seksiSatu(data, 'home', 'hero'))) return kosongTotal();
 
-    return heroBeranda(data) +
-      spandukBeranda(data) +
-      (data.produk.length ? sorotBeranda(data) : '') +
-      eksklusifBeranda(data) +
-      spandukGeser(data) +
-      ceritaBeranda(data) +
+    return spandukUtama(data) +
+      kategoriBeranda(data) +
+      pilihanBeranda(data) +
+      kenapaBeranda(data) +
+      semuaProduk(data) +
+      artikelBeranda(data) +
       testimoniBeranda(data) +
+      ceritaBeranda(data) +
       lokasiBeranda(data);
   }
 
@@ -1163,6 +1332,11 @@
     '</div>';
   }
 
+  function lipat(judul, isi, terbuka, nama) {
+    return '<details class="lipat"' + (terbuka ? ' open' : '') + '><summary>' + (nama ? ikon(nama) : '') +
+      '<span>' + judul + '</span>' + ikon('bawah', 'lipat-tanda') + '</summary><div class="lipat-isi">' + isi + '</div></details>';
+  }
+
   function keterangan(data, p) {
     const varian = varianDari(data, p.id);
     const baris = [
@@ -1172,25 +1346,19 @@
       ['Pilihan gilingan', (p.opsi_giling || []).join(', ')]
     ].filter(function (b) { return b[1]; });
 
-    let keluar = '';
-    if (p.deskripsi) {
-      keluar += '<section><h2>Tentang kopi ini</h2><div class="tulisan">' +
-        p.deskripsi.split(/\n{2,}/).map(function (par) {
-          return '<p>' + esc(par.trim()) + '</p>';
-        }).join('') + '</div></section>';
-    }
-    if (baris.length) {
-      keluar += '<section><h2>Informasi produk</h2><table><tbody>' +
-        baris.map(function (b) {
+    return (baris.length
+      ? lipat('Informasi Produk', '<table><tbody>' + baris.map(function (b) {
           return '<tr><th>' + esc(b[0]) + '</th><td>' + esc(b[1]) + '</td></tr>';
-        }).join('') + '</tbody></table></section>';
-    }
-    return keluar;
+        }).join('') + '</tbody></table>', true)
+      : '') +
+      (p.deskripsi || p.ringkas ? lipat('Deskripsi', paragraf(p.deskripsi || p.ringkas), true) : '');
   }
 
+  // Tiga lajur: foto, keterangan dan pilihan, lalu kartu pembelian yang ikut
+  // bergulir. Di HP kartunya jadi bilah tombol yang menempel di dasar layar.
   function produk(data, p) {
-    // Satu produk bisa berada di beberapa kategori; remah dan label hanya muat
-    // satu, jadi yang dipakai yang pertama menurut urutan pilihan pemilik.
+    // Satu produk bisa berada di beberapa kategori; remah hanya muat satu, jadi
+    // yang dipakai yang pertama menurut urutan pilihan pemilik.
     const utama = kategoriProduk(data, p.id)[0] || null;
     const varian = varianDari(data, p.id);
     const foto = fotoDari(data, p.id);
@@ -1207,9 +1375,10 @@
       : '';
 
     const opsiUkuran = varian.map(function (v) {
+      const premium = pasanganPremium(varian, v);
       return '<button type="button" data-varian="' + v.id + '" data-harga="' + v.harga +
         '" data-coret="' + (coretSah(v) || '') + '" data-habis="' + varianHabis(v) +
-        (pasanganPremium(varian, v) ? '" data-harga-biji="' + pasanganPremium(varian, v).harga : '') +
+        (premium ? '" data-harga-biji="' + premium.harga : '') +
         '" aria-pressed="' + (v === pertama) + '"' + (varianHabis(v) ? ' disabled' : '') + '>' +
         esc(v.label_ukuran) + '</button>';
     }).join('');
@@ -1219,65 +1388,71 @@
       return '<button type="button" aria-pressed="' + (i === 0) + '">' + esc(g) + '</button>';
     }).join('');
 
-    const lain = data.produk.filter(function (x) { return x.id !== p.id; }).slice(0, 4);
+    const lain = data.produk.filter(function (x) { return x.id !== p.id; }).slice(0, 5);
+    const dipilih = [pertama && pertama.label_ukuran, giling[0]].filter(Boolean).join(', ');
 
     return '' +
-      '<div class="wrap">' +
-        '<nav class="remah plat"><a href="/">Beranda</a> / ' +
-          (utama ? '<a href="/kategori/' + esc(utama.slug) + '/">' + esc(utama.nama) + '</a> / ' : '') +
-          esc(p.nama) + '</nav>' +
+      '<div class="wrap hal-produk">' +
+        remah([['Beranda', '/'], ['Katalog', '/shop/']]
+          .concat(utama ? [[utama.nama, '/kategori/' + utama.slug + '/']] : []).concat([[p.nama]])) +
         '<div class="produk-atas">' +
           '<div class="galeri">' +
             '<div class="galeri-utama" id="galeri-utama">' +
               (habis ? '<span class="tanda habis">Habis</span>' : '') +
-              gambarProduk(data, p, 800, '(max-width: 900px) 92vw, 45vw', true) +
+              gambarProduk(data, p, 800, '(max-width: 900px) 100vw, 420px', true) +
             '</div>' +
             kecil +
           '</div>' +
-          '<div class="beli">' +
-            '<div>' +
-              (utama ? '<span class="plat">' + esc(utama.nama) + '</span>' : '') +
-              '<h1>' + esc(p.nama) + '</h1>' +
-            '</div>' +
+          '<div class="info">' +
+            '<h1>' + esc(p.nama) + '</h1>' +
             hargaAwal(varian, pertama, giling) +
-            (p.ringkas ? '<p class="catatan-beli">' + esc(p.ringkas) + '</p>' : '') +
+            '<ul class="janji"><li>Bubuk murni 100%</li><li>Bersertifikat halal</li><li>Sangrai per pesanan</li></ul>' +
+            lipat('Kirim ke seluruh Indonesia<small>Diserahkan ke kurir 1–3 hari kerja</small>',
+              '<p>Kopi disangrai dan dikemas setelah pembayaran diterima. Ongkir dihitung dari kota tujuan dan berat ' +
+              'paket, lalu kami sebutkan di WhatsApp sebelum kamu membayar. <a href="/pengiriman/">Info pengiriman</a></p>', false, 'truk') +
+            lipat('Rusak atau hilang di jalan, kami ganti',
+              '<p>Rekam video saat membuka paket, tanpa potongan, lalu hubungi kami paling lambat 2 x 24 jam sejak paket ' +
+              'diterima. <a href="/retur/">Syarat lengkapnya</a></p>', false, 'perisai') +
             (varian.length
-              ? '<div class="pilihan"><span class="plat">Ukuran</span><div class="opsi" id="opsi-ukuran">' + opsiUkuran + '</div></div>'
+              ? '<div class="varian"><h2>Pilih varian</h2>' +
+                '<div class="pilihan"><span>Ukuran</span><div class="opsi" id="opsi-ukuran">' + opsiUkuran + '</div></div>' +
+                (giling.length
+                  ? '<div class="pilihan"><span>Gilingan</span><div class="opsi" id="opsi-giling">' + opsiGiling + '</div>' +
+                    '<a class="lanjut" href="/artikel/panduan-gilingan-kopi/">Bingung memilih gilingan?' + ikon('kanan') + '</a></div>'
+                  : '') + '</div>'
               : '') +
-            (giling.length
-              ? '<div class="pilihan"><span class="plat">Pilihan gilingan</span><div class="opsi" id="opsi-giling">' + opsiGiling + '</div></div>'
-              : '') +
+            keterangan(data, p) +
+          '</div>' +
+          '<aside class="atur" id="atur-pembelian"><h2>Atur pembelian</h2>' +
+            '<dl><div><dt>Varian</dt><dd id="atur-varian">' + esc(dipilih) + '</dd></div>' +
+              (habis ? '' : '<div><dt>Jumlah</dt><dd><span class="langkah"><button type="button" id="atur-kurang" aria-label="Kurangi jumlah" disabled>&minus;</button>' +
+                '<output id="atur-jumlah">1</output><button type="button" id="atur-tambah" aria-label="Tambah jumlah">+</button></span></dd></div>') +
+              '<div><dt>Stok</dt><dd id="stok-tampil">' +
+                (habis ? '<span class="habis-teks">Habis</span>' : '<span class="siap-teks">Siap dikirim</span>') + '</dd></div>' +
+              '<div class="atur-total"><dt>Subtotal</dt><dd id="atur-subtotal">' + rp(hargaPilihan(varian, pertama, giling)) + '</dd></div></dl>' +
             (habis
               ? '<button class="tombol mati" type="button" disabled>Stok habis</button>'
-              : '<button class="tombol amber" type="button" id="tambah-keranjang" ' +
-                  'data-produk="' + p.id + '">Tambah ke keranjang</button>' +
-                '<p class="tambah-kabar" id="tambah-kabar" role="status" hidden></p>' +
-                // Marketplace tetap ditawarkan sebagai jalan kedua, tapi ikut
-                // hilang waktu stoknya habis. Menawarkan tombol beli di halaman
-                // yang baru saja mengatakan habis membatalkan keterangan itu.
-                '<div class="marketplace-beli"><span class="plat">Juga tersedia di</span>' +
-                  '<div class="marketplace-tombol">' + tombolMarketplace('tombol garis kecil') + '</div></div>') +
-            '<p class="catatan-beli">Belanja di sini dikonfirmasi lewat WhatsApp. Pembayaran langsung di ' +
-              'website sedang disiapkan.</p>' +
-            '<dl class="meta">' +
-              '<div><dt>Ketersediaan</dt><dd id="stok-tampil">' +
-                (habis ? '<span class="habis-teks">Habis</span>' : '<span class="siap-teks">Siap dikirim</span>') +
-              '</dd></div>' +
-              (p.origin ? '<div><dt>Origin</dt><dd>' + esc(p.origin) + '</dd></div>' : '') +
-            '</dl>' +
-          '</div>' +
+              : '<div class="atur-tombol"><button class="tombol amber" type="button" id="tambah-keranjang" data-produk="' + p.id + '">+ Keranjang</button>' +
+                '<button class="tombol garis-oranye" type="button" id="beli-langsung">Beli Langsung</button></div>' +
+                '<p class="tambah-kabar" id="tambah-kabar" role="status" hidden></p>') +
+            '<a class="atur-chat" href="/kontak/">' + ikon('chat') + '<span>Chat penjual</span></a>' +
+            // Marketplace tetap ditawarkan sebagai jalan kedua, tapi ikut hilang
+            // waktu stoknya habis. Menawarkan tombol beli di halaman yang baru
+            // saja mengatakan habis membatalkan keterangan itu.
+            (habis ? '' : '<div class="marketplace-beli"><span>Juga tersedia di</span><div class="marketplace-tombol">' +
+              tombolMarketplace('tombol garis mungil') + '</div></div>') +
+          '</aside>' +
         '</div>' +
-        keterangan(data, p) +
         (lain.length
-          ? '<section><div class="kepala-bagian"><div><span class="plat">Mungkin cocok juga</span><h2>Produk lain</h2></div></div>' +
-            '<div class="grid">' + lain.map(function (x) { return kartu(data, x); }).join('') + '</div></section>'
+          ? '<section class="lagi"><h2>Produk lain</h2><div class="grid">' +
+              lain.map(function (x) { return kartu(data, x); }).join('') + '</div></section>'
           : '') +
       '</div>';
   }
 
   const API = {
     esc: esc, rp: rp, slugKategori: slugKategori, ringkasan: ringkasan,
-    urlFoto: urlFoto, srcsetFoto: srcsetFoto, urlVideo: urlVideo, tipeVideo: tipeVideo,
+    urlFoto: urlFoto, srcsetFoto: srcsetFoto, ikon: ikon, ikonKategori: ikonKategori, remah: remah,
     varianDari: varianDari, fotoDari: fotoDari,
     produkHabis: produkHabis, hargaTerendah: hargaTerendah,
     kategoriDaftar: kategoriDaftar, produkKategori: produkKategori,
@@ -1290,8 +1465,10 @@
     kategoriProduk: kategoriProduk,
     seksiDari: seksiDari, seksiSatu: seksiSatu, seksiTerisi: seksiTerisi,
     beranda: beranda, shop: shop, tentang: tentang, produk: produk,
-    spandukBeranda: spandukBeranda, spandukGeser: spandukGeser,
-    eksklusifBeranda: eksklusifBeranda,
+    spandukUtama: spandukUtama, kategoriBeranda: kategoriBeranda, kartuKategori: kartuKategori,
+    kenapaBeranda: kenapaBeranda, semuaProduk: semuaProduk, ceritaBeranda: ceritaBeranda,
+    artikelDaftar: artikelDaftar, artikelHalaman: artikelHalaman, menitBaca: menitBaca,
+    fotoArtikel: fotoArtikel, blokTulisan: blokTulisan,
     MARKETPLACE: MARKETPLACE,
     saringAktif: saringAktif,
     posisiSpandukBerikut: posisiSpandukBerikut,

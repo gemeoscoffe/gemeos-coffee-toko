@@ -1,0 +1,219 @@
+/**
+ * Tampilan toko sejak 30 Desember 2026: susunan ala marketplace.
+ *
+ * Yang dijaga di sini bukan warnanya -- itu dilihat di peramban -- melainkan
+ * hal yang salahnya tidak berbunyi: bagian yang hilang dari halaman depan,
+ * jumlah produk yang tidak cocok dengan isi kategorinya, baris yang sudah
+ * disembunyikan pemilik tapi tetap tayang, dan angka yang tidak berasal dari
+ * data.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert');
+const RENDER = require('../public/render.js');
+const KONTEN = require('../konten.js');
+
+function produk(id, slug, nama, isi) {
+  return Object.assign({ id: id, slug: slug, nama: nama, origin: 'Gunung Puntang', proses: null, roast: null,
+    altitude: null, varietas: null, catatan_rasa: null, ringkas: null, deskripsi: null,
+    opsi_giling: ['Biji', 'Gilingan Halus'], sorot: false }, isi || {});
+}
+
+function data(ubah) {
+  return Object.assign({
+    basisFoto: 'https://contoh/produk',
+    seksi: [],
+    produk: [produk(1, 'arabika', 'Kopi Arabika'), produk(2, 'semiwash', 'Kopi Semiwash'), produk(3, 'robusta', 'Kopi Robusta')],
+    varian: [
+      { id: 10, produk_id: 1, label_ukuran: '200 g', harga: 58000, harga_coret: null, stok: null },
+      { id: 11, produk_id: 1, label_ukuran: '1 kg', harga: 180000, harga_coret: null, stok: null },
+      { id: 12, produk_id: 2, label_ukuran: '100 g', harga: 39000, harga_coret: null, stok: null },
+      { id: 13, produk_id: 3, label_ukuran: '200 g', harga: 47000, harga_coret: null, stok: null }
+    ],
+    foto: [
+      { id: 1, produk_id: 1, path: '1/a', urutan: 0, lebar_tersedia: [400, 800] },
+      { id: 2, produk_id: 2, path: '2/a', urutan: 0, lebar_tersedia: [400, 800] },
+      { id: 3, produk_id: 3, path: '3/a', urutan: 0, lebar_tersedia: [400, 800] }
+    ],
+    kategori: [
+      { id: 1, nama: 'Specialty', slug: 'specialty', urutan: 1, aktif: true },
+      { id: 2, nama: 'Arabika', slug: 'arabika', urutan: 2, aktif: true },
+      { id: 3, nama: 'Robusta', slug: 'robusta-puntang', urutan: 3, aktif: true },
+      { id: 4, nama: 'Kosong', slug: 'kosong', urutan: 4, aktif: true }
+    ],
+    produkKategori: [
+      { produk_id: 1, kategori_id: 1 }, { produk_id: 1, kategori_id: 2 }, { produk_id: 2, kategori_id: 2 },
+      { produk_id: 3, kategori_id: 3 }
+    ],
+    kenapa: KONTEN.kenapa,
+    artikel: KONTEN.artikel
+  }, ubah || {});
+}
+
+function seksi(isi) {
+  return Object.assign({ id: 1, halaman: 'home', blok: 'spanduk', urutan: 1, aktif: true, judul: null, subjudul: null,
+    teks: null, tombol_label: null, tombol_url: null, foto_path: null, foto_lebar: null }, isi);
+}
+
+const hitung = function (html, re) { return (html.match(re) || []).length; };
+
+// --- Halaman depan ---------------------------------------------------------
+
+test('halaman depan memuat semua bagian menurut urutannya', function () {
+  const html = RENDER.beranda(data({ seksi: [
+    seksi({ blok: 'hero', judul: 'GEMEOS COFFEE' }),
+    seksi({ blok: 'cerita', judul: 'Cerita kami', teks: 'Lahir 2024.' })
+  ] }));
+  const letak = ['class="spanduk-utama', 'class="ktg"', 'class="kb"', 'class="kg"', 'class="semua"', 'class="artikel"', 'class="cerita-gelap"']
+    .map(function (x) { return html.indexOf(x); });
+  letak.forEach(function (x, i) { assert.ok(x !== -1, 'bagian ke-' + (i + 1) + ' hilang'); });
+  assert.deepStrictEqual(letak.slice().sort(function (a, b) { return a - b; }), letak);
+  assert.strictEqual(hitung(html, /<h1[ >]/g), 1, 'satu h1, milik slide pertama');
+});
+
+test('slide pertama memakai tulisan dan foto hero pemilik, lalu kedua jenis spanduk menyusul', function () {
+  const html = RENDER.beranda(data({ seksi: [
+    seksi({ blok: 'spanduk-geser', urutan: 1, judul: 'Geser', foto_path: 's/3', foto_lebar: [400, 800], tombol_url: '/shop/' }),
+    seksi({ blok: 'spanduk', urutan: 1, judul: 'Utama', foto_path: 's/2', foto_lebar: [400, 800] }),
+    seksi({ blok: 'spanduk', urutan: 2, judul: 'Tanpa foto' }),
+    seksi({ blok: 'hero', judul: 'GEMEOS COFFEE', teks: 'Make Your Story', foto_path: 's/1', foto_lebar: [400, 800],
+      video_path: 's/1/v.mp4' })
+  ] }));
+  assert.match(html, /<h1>GEMEOS COFFEE<\/h1>/);
+  assert.match(html, /Make Your Story/);
+  const i = ['s/1-', 's/2-', 's/3-'].map(function (x) { return html.indexOf(x); });
+  assert.ok(i[0] !== -1 && i[0] < i[1] && i[1] < i[2], 'hero, spanduk, spanduk bergulir');
+  assert.match(html, /<a class="slide" href="\/shop\/"><img[^>]*alt="Geser"/);
+  assert.doesNotMatch(html, /Tanpa foto/);
+  assert.doesNotMatch(html, /<video/, 'video 8 MB tidak lagi diunduh tiap halaman depan dibuka');
+});
+
+test('foto slide pertama dimuat segera, sisanya menunggu', function () {
+  const html = RENDER.spandukUtama(data({ seksi: [
+    seksi({ blok: 'hero', judul: 'A', foto_path: 's/1', foto_lebar: [400, 800] }),
+    seksi({ blok: 'spanduk', foto_path: 's/2', foto_lebar: [400, 800] }),
+    seksi({ blok: 'spanduk', urutan: 2, foto_path: 's/3', foto_lebar: [400, 800] })
+  ] }));
+  const img = html.match(/<img[^>]*>/g);
+  assert.match(img[0], /fetchpriority="high"/);
+  assert.doesNotMatch(img[0], /loading="lazy"/);
+  assert.match(img[2], /loading="lazy"/);
+});
+
+test('deretan kategori hanya memuat kategori yang ada isinya, ke alamatnya sendiri', function () {
+  const html = RENDER.kategoriBeranda(data());
+  assert.match(html, /href="\/kategori\/robusta-puntang\/"/);
+  assert.match(html, /href="\/shop\/"/);
+  assert.doesNotMatch(html, /\/kategori\/kosong\//);
+});
+
+test('kartu kategori mendahulukan foto yang berbeda dan menyebut jumlah yang benar', function () {
+  const d = data();
+  const pilih = RENDER.kartuKategori(d);
+  assert.deepStrictEqual(pilih.map(function (x) { return x.kategori.slug + ':' + x.jumlah; }),
+    ['specialty:1', 'arabika:2', 'robusta-puntang:1']);
+  assert.strictEqual(new Set(pilih.map(function (x) { return x.produk.id; })).size, 3, 'tiga kartu, tiga foto');
+  assert.match(RENDER.beranda(d), /2 produk/);
+});
+
+test('alasan bawaan tampil bersama alasan yang ditulis pemilik; yang disembunyikan tidak ikut', function () {
+  const d = RENDER.saringAktif(data({ seksi: [
+    seksi({ blok: 'alasan', judul: 'Tidak ada biaya marketplace.', teks: 'Lebih terjangkau.' }),
+    seksi({ blok: 'alasan', urutan: 2, judul: 'Sudah dicabut', aktif: false })
+  ] }));
+  const html = RENDER.kenapaBeranda(d);
+  KONTEN.kenapa.forEach(function (k) { assert.ok(html.indexOf(RENDER.esc(k.judul)) !== -1, k.judul); });
+  assert.match(html, /Tidak ada biaya marketplace\./);
+  assert.match(html, /Lebih terjangkau\./);
+  assert.doesNotMatch(html, /Sudah dicabut/);
+  // Satu panggung untuk tiap butir; yang tampak lebih dulu hanya yang pertama.
+  const n = KONTEN.kenapa.length + 1;
+  assert.strictEqual(hitung(html, /class="kg-panel/g), n);
+  assert.strictEqual(hitung(html, /class="kg-panel aktif/g), 1);
+  assert.strictEqual(hitung(html, /aria-expanded="true"/g), 1);
+});
+
+test('produk yang disorot tampil lebih dulu di Semua Produk, tanpa membuang yang lain', function () {
+  const d = data();
+  d.produk[2].sorot = true;
+  const html = RENDER.semuaProduk(d);
+  const urut = (html.match(/href="\/produk\/([^/]+)\//g) || []).map(function (x) { return x.split('/')[2]; });
+  assert.deepStrictEqual(urut, ['robusta', 'arabika', 'semiwash']);
+  assert.match(html, /class="kartu"[^>]*data-kategori="specialty arabika"[^>]*data-harga="58000 180000"/);
+});
+
+test('angka di bagian cerita dihitung dari katalog, bukan ditulis tangan', function () {
+  const html = RENDER.ceritaBeranda(data({ seksi: [seksi({ blok: 'cerita', judul: 'Cerita', teks: 'Isi.' })] }));
+  assert.match(html, /<b>3<\/b>\s*<span>Jenis kopi/);
+  assert.match(html, /<b>4<\/b>\s*<span>Pilihan ukuran/);
+  assert.match(html, new RegExp('<b>' + RENDER.MARKETPLACES.length + '</b>\\s*<span>Toko marketplace'));
+  assert.strictEqual(RENDER.ceritaBeranda(data()), '', 'belum ditulis berarti tidak digambar');
+});
+
+// --- Artikel ----------------------------------------------------------------
+
+test('tiap artikel punya alamat unik, isi, dan lama baca yang dihitung', function () {
+  const slug = KONTEN.artikel.map(function (a) { return a.slug; });
+  assert.strictEqual(new Set(slug).size, slug.length);
+  KONTEN.artikel.forEach(function (a) {
+    assert.match(a.slug, /^[a-z0-9-]+$/);
+    assert.ok(a.judul && a.ringkas && a.blok.length >= 3, a.slug + ' belum lengkap');
+    assert.ok(RENDER.menitBaca(a) >= 1);
+    const html = RENDER.artikelHalaman(data(), a);
+    assert.strictEqual(hitung(html, /<h1[ >]/g), 1);
+    assert.match(html, /mnt baca/);
+  });
+  assert.match(RENDER.artikelDaftar(data()), new RegExp('href="/artikel/' + slug[0] + '/"'));
+});
+
+test('artikel tidak menyebut hal yang belum ada: voucher, rating, gratis ongkir, P-IRT, BPOM', function () {
+  const teks = JSON.stringify(KONTEN.artikel) + JSON.stringify(KONTEN.kenapa);
+  assert.doesNotMatch(teks, /voucher|ulasan|rating|gratis ongkir|P-?IRT|BPOM|terlaris/i);
+});
+
+// --- Katalog ----------------------------------------------------------------
+
+test('panel saringan menghitung harga per rentang dari semua ukuran', function () {
+  const html = RENDER.shop(data(), null);
+  assert.match(html, /data-min="0" data-maks="49999"[\s\S]*?\(2\)/);
+  assert.match(html, /data-min="50000" data-maks="100000"[\s\S]*?\(1\)/);
+  assert.match(html, /data-min="100001"[\s\S]*?\(1\)/);
+  assert.match(html, /href="\/kategori\/arabika\/"[\s\S]*?\(2\)/);
+});
+
+test('halaman kategori menandai kategorinya dan memberi jalan menghapus saringannya', function () {
+  const d = data();
+  const html = RENDER.shop(d, d.kategori[1]);
+  assert.match(html, /href="\/kategori\/arabika\/" aria-current="page"/);
+  assert.match(html, /class="sar-aktif"[\s\S]*href="\/shop\/"/);
+  assert.strictEqual(hitung(html, /<h1[ >]/g), 1);
+  assert.match(html, /<h1>Arabika<\/h1>/);
+});
+
+// --- Produk -----------------------------------------------------------------
+
+test('kartu Atur pembelian: subtotal awal sama dengan harga pilihan awal', function () {
+  const d = data();
+  const html = RENDER.produk(d, d.produk[0]);
+  assert.match(html, /id="atur-pembelian"/);
+  assert.match(html, /id="atur-subtotal">Rp58\.000</);
+  assert.match(html, /id="atur-varian">200 g, Biji</);
+  assert.match(html, /id="tambah-keranjang"/);
+  assert.match(html, /id="beli-langsung"/);
+});
+
+test('subtotal awal ikut aturan biji utuh = harga Premium', function () {
+  const d = data({ varian: [
+    { id: 5, produk_id: 1, label_ukuran: '200 g Original', harga: 58000, harga_coret: null, stok: null },
+    { id: 32, produk_id: 1, label_ukuran: '200 g Premium', harga: 81000, harga_coret: null, stok: null }
+  ] });
+  assert.match(RENDER.produk(d, d.produk[0]), /id="atur-subtotal">Rp81\.000</);
+});
+
+test('produk habis tidak menawarkan tombol beli apa pun', function () {
+  const d = data();
+  d.varian.forEach(function (v) { v.stok = 0; });
+  const html = RENDER.produk(d, d.produk[0]);
+  assert.doesNotMatch(html, /id="tambah-keranjang"|id="beli-langsung"/);
+  assert.match(html, /Stok habis/);
+});

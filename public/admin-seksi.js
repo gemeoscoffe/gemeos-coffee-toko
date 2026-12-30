@@ -27,8 +27,9 @@ const SEKSI_BUCKET = 'produk';
 // menampilkan judul tanpa isi hanya karena barisnya sudah dibuat.
 const SEKSI_BENTUK = {
   'home/hero': {
-    nama: 'Hero halaman depan',
-    catatan: 'Yang pertama dilihat orang yang membuka gemeoscoffee.com. Videonya jadi latar di belakang tulisan &mdash; tanpa suara, berulang sendiri. <b>Gambar pengganti</b> yang tampil selama videonya belum termuat, jadi pilih satu frame dari video yang sama supaya perpindahannya tidak terasa.',
+    nama: 'Spanduk pertama (judul toko)',
+    catatan: 'Spanduk pertama di barisan paling atas halaman depan: fotonya jadi latar, tulisannya di atasnya. ' +
+      'Pakai foto mendatar yang bagian kirinya tenang, karena di sanalah tulisannya berdiri.',
     banyak: false,
     kolom: [
       { k: 'subjudul', label: 'Baris kecil di atas judul', ph: 'Roastery · Gunung Puntang, Jawa Barat' },
@@ -37,13 +38,13 @@ const SEKSI_BENTUK = {
       { k: 'tombol_label', label: 'Teks tombol', ph: 'Lihat katalog', kecil: true },
       { k: 'tombol_url', label: 'Tujuan tombol', ph: '/shop/', kecil: true }
     ],
-    video: 'Video latar',
-    foto: 'Gambar pengganti video'
+    foto: 'Foto latar'
   },
 
   'home/cerita': {
     nama: 'Cerita singkat',
-    catatan: 'Perkenalan pendek di halaman depan, dengan tombol ke halaman Tentang Kami. Tulis yang benar-benar terjadi &mdash; ini bagian yang dibaca orang sebelum memutuskan percaya atau tidak.',
+    catatan: 'Bagian berlatar gelap di bawah halaman depan, dengan tombol ke halaman Tentang Kami. Angka jenis kopi dan ' +
+      'pilihan ukurannya dihitung sendiri dari katalog.',
     banyak: false,
     kolom: [
       { k: 'subjudul', label: 'Label kecil', ph: 'Tentang kami', kecil: true },
@@ -56,17 +57,14 @@ const SEKSI_BENTUK = {
   },
 
   'home/spanduk': {
-    nama: 'Spanduk gambar',
-    catatan: 'Gambar lebar di bawah hero &mdash; penghargaan, promo, atau pengumuman. Satu biasanya cukup; ' +
-      'dua spanduk bertumpuk mendorong katalog turun jauh dari layar pertama. ' +
-      '<b>Keterangan gambar wajib diisi.</b> Semua tulisan di dalam spanduk tidak terbaca Google, tidak ' +
-      'terbaca pembaca layar, dan hilang sama sekali kalau gambarnya gagal termuat &mdash; jadi tulis di ' +
-      'situ apa yang tertulis di gambarnya. Ukuran yang bagus sekitar 1600 piksel lebar.',
+    nama: 'Spanduk utama',
+    catatan: 'Menyusul spanduk pertama di barisan yang sama, yang bergeser sendiri tiap 6 detik. Ukuran yang pas ' +
+      '<b>2 banding 1</b>, misalnya 1600 x 800 piksel; bentuk lain tetap tampil utuh, hanya diberi tepi gelap. ' +
+      '<b>Keterangan gambar wajib diisi.</b> Tulisan di dalam gambar tidak terbaca Google maupun pembaca layar, ' +
+      'jadi tulis di situ apa yang tertulis di gambarnya.',
     banyak: true,
     kolom: [
       { k: 'judul', label: 'Keterangan gambar', ph: 'Juara 1 Tokopedia Paling Nyam 2024' },
-      { k: 'subjudul', label: 'Lebar', ph: 'kosong = selebar halaman', kecil: true,
-        bantuan: 'Ketik &ldquo;penuh&rdquo; supaya melebar sampai tepi layar.' },
       { k: 'tombol_url', label: 'Tautan (opsional)', ph: '/shop/', kecil: true,
         bantuan: 'Halaman yang dibuka kalau spanduknya diklik.' }
     ],
@@ -74,12 +72,9 @@ const SEKSI_BENTUK = {
   },
 
   'home/spanduk-geser': {
-    nama: 'Spanduk bergulir',
-    catatan: 'Beberapa spanduk dalam satu barisan yang bergeser sendiri tiap 6 detik &mdash; dari yang ' +
-      'pertama sampai yang terakhir, lalu kembali ke awal. Letaknya di bawah bagian Eksklusif. Selama ' +
-      'kursor ada di atasnya barisan itu diam, dan tiap kali disentuh atau digeser tangan hitungannya mulai ' +
-      'lagi dari nol. Panah kiri-kanan tetap ada. Satu spanduk saja tidak bergeser dan tidak berpanah. ' +
-      '<b>Keterangan gambar wajib diisi</b>, alasannya sama dengan spanduk di atas.',
+    nama: 'Spanduk tambahan',
+    catatan: 'Sambungan barisan spanduk yang sama, sesudah semua Spanduk utama. Bergeser sendiri tiap 6 detik, dan ' +
+      'berhenti selama kursor ada di atasnya. <b>Keterangan gambar wajib diisi</b>, alasannya sama.',
     banyak: true,
     kolom: [
       { k: 'judul', label: 'Keterangan gambar', ph: 'Promo gratis ongkir Agustus' },
@@ -89,25 +84,10 @@ const SEKSI_BENTUK = {
     foto: 'Gambar spanduk'
   },
 
-  'home/eksklusif': {
-    nama: 'Judul bagian Eksklusif',
-    catatan: 'Judul besar di sebelah kiri daftar alasan, tepat di bawah Produk terlaris. Isinya di sini ' +
-      'hanya judulnya; daftar alasannya diatur di <b>Kenapa beli langsung di sini</b> di bawah. ' +
-      'Selama judul ini kosong, daftar alasannya tetap tampil dengan bentuk lamanya.',
-    banyak: false,
-    kolom: [
-      { k: 'subjudul', label: 'Label kecil', ph: 'Hanya di sini', kecil: true },
-      { k: 'judul', label: 'Judul besar', ph: 'Eksklusif di toko kami' },
-      { k: 'teks', label: 'Satu-dua kalimat (opsional)', panjang: true, ph: '' }
-    ]
-  },
-
   'home/alasan': {
-    nama: 'Kenapa beli langsung di sini',
-    catatan: 'Daftar alasan di bawah <b>Produk terlaris</b>. Kalau <b>Judul bagian Eksklusif</b> di atas ' +
-      'sudah diisi, daftar ini tampil di sebelah kanannya sebagai baris bertumpuk. Kalau belum, daftar ini ' +
-      'tampil sendirian dengan bentuk lamanya: pita teks kalau tidak ada yang berfoto, kartu bergambar kalau ' +
-      'ada. Foto tidak dipakai di bentuk bersebelahan.',
+    nama: 'Alasan tambahan',
+    catatan: 'Menyusul empat alasan bawaan di bagian <b>Kenapa Gemeos</b> (kirim, sangrai per pesanan, ganti rusak, ' +
+      'halal). Foto boleh kosong; tanpa foto yang tampil foto produk.',
     banyak: true,
     kolom: [
       { k: 'judul', label: 'Judul kartu', ph: 'Harga tanpa potongan marketplace' },
@@ -131,7 +111,8 @@ const SEKSI_BENTUK = {
 
   'home/lokasi': {
     nama: 'Lokasi dan kontak',
-    catatan: 'Alamat yang boleh dilihat umum. Tautan WhatsApp bentuknya <code>https://wa.me/62812xxxxxxx</code> &mdash; nomornya diawali 62, tanpa tanda plus dan tanpa nol di depan.',
+    catatan: 'Hanya tampil kalau alamatnya diisi. Kontak WhatsApp dan email sudah ada di kaki setiap halaman. Tautan ' +
+      'WhatsApp bentuknya <code>https://wa.me/62812xxxxxxx</code>.',
     banyak: true,
     kolom: [
       { k: 'judul', label: 'Nama tempat', ph: 'Roastery Gemeos Coffee' },
@@ -186,8 +167,8 @@ const SEKSI_BENTUK = {
 // bukan abjad: yang sedang disunting jadi mudah dicocokkan dengan yang dilihat
 // di tab sebelah.
 const SEKSI_LAYAR = {
-  'toko-seksi-depan':   ['home/hero', 'home/spanduk', 'home/eksklusif', 'home/alasan',
-                         'home/spanduk-geser', 'home/cerita', 'home/testimoni', 'home/lokasi'],
+  'toko-seksi-depan':   ['home/hero', 'home/spanduk', 'home/spanduk-geser', 'home/alasan',
+                         'home/cerita', 'home/testimoni', 'home/lokasi'],
   'toko-seksi-tentang': ['tentang/hero', 'tentang/isi'],
   'toko-seksi-faq':     ['faq/tanya']
 };

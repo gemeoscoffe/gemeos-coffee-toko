@@ -86,3 +86,67 @@ test('keranjang yang berubah di tab lain digambar ulang, bukan galat', async fun
   assert.match(h.kotak.innerHTML, /x3%20%3D%20Rp198\.000/, 'tautan WhatsApp ikut jumlah baru');
   assert.strictEqual(h.ikon.textContent, 3);
 });
+
+// ---------------------------------------------------------------------------
+// Halaman produk: kartu "Atur pembelian" (2026-12-30)
+// ---------------------------------------------------------------------------
+
+function halamanProduk(isiAwal) {
+  const simpanan = { keranjang: JSON.stringify(isiAwal || []) };
+  const tombol = function (dataset, teks) {
+    return { dataset: dataset || {}, textContent: teks || '', disabled: false, hidden: false, innerHTML: '', _klik: [],
+      addEventListener(n, fn) { if (n === 'click') this._klik.push(fn); },
+      klik() { this._klik.forEach(function (fn) { fn.call(this, {}); }, this); },
+      querySelector() { return null; }, querySelectorAll() { return []; } };
+  };
+  const ukuran = tombol({ varian: '6', harga: '66000', coret: '', habis: 'false', hargaBiji: '97000' }, '250 g Original');
+  const giling = tombol({}, 'Biji');
+  const e = {
+    'opsi-ukuran': Object.assign(tombol(), { querySelector() { return ukuran; } }),
+    'opsi-giling': Object.assign(tombol(), { querySelector() { return giling; } })
+  };
+  ['harga-tampil', 'atur-varian', 'atur-subtotal', 'atur-jumlah', 'atur-kurang', 'atur-tambah', 'tambah-keranjang',
+    'beli-langsung', 'tambah-kabar', 'jumlah-keranjang'].forEach(function (id) { e[id] = tombol(); });
+  const ctx = {
+    console: console, URL: URL, setTimeout: setTimeout, clearTimeout: clearTimeout,
+    document: { hidden: false, documentElement: { dataset: {} }, getElementById(id) { return e[id] || null; },
+      querySelector(s) { return /opsi-giling/.test(s) ? giling : null; }, querySelectorAll() { return []; }, addEventListener() {} },
+    localStorage: { getItem(k) { return k in simpanan ? simpanan[k] : null; }, setItem(k, v) { simpanan[k] = String(v); } },
+    matchMedia() { return { matches: false }; }, getComputedStyle() { return {}; }, addEventListener() {},
+    location: { href: 'https://toko.test/produk/arabika/' }
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'etalase.js'), 'utf8'), ctx, { filename: 'etalase.js' });
+  return { e: e, ctx: ctx, giling: giling, isi: function () { return JSON.parse(simpanan.keranjang); } };
+}
+
+test('subtotal mengikuti jumlah dan aturan biji utuh, dan jumlahnya tidak turun di bawah satu', function () {
+  const h = halamanProduk();
+  h.e['atur-tambah'].klik(); h.e['atur-tambah'].klik();
+  assert.strictEqual(h.e['atur-subtotal'].textContent, 'Rp291.000', '3 x harga Premium');
+  h.giling.textContent = 'Gilingan Halus';
+  h.e['atur-kurang'].klik();
+  assert.strictEqual(h.e['atur-subtotal'].textContent, 'Rp132.000', '2 x harga Original');
+  h.e['atur-kurang'].klik(); h.e['atur-kurang'].klik();
+  assert.strictEqual(h.e['atur-jumlah'].textContent, 1);
+  assert.strictEqual(h.e['atur-kurang'].disabled, true);
+});
+
+test('+ Keranjang menambah sebanyak jumlahnya', function () {
+  const h = halamanProduk([{ v: 6, q: 1, g: 'Biji' }]);
+  h.e['atur-tambah'].klik();
+  h.e['tambah-keranjang'].klik();
+  assert.deepStrictEqual(h.isi(), [{ v: 6, q: 3, g: 'Biji' }]);
+});
+
+// Pembeli yang sudah menekan + Keranjang lalu menekan Beli Langsung ingin
+// melanjutkan, bukan membeli dua kali lipat.
+test('Beli Langsung sesudah + Keranjang tidak menggandakan jumlahnya', function () {
+  const h = halamanProduk();
+  h.e['atur-tambah'].klik();
+  h.e['tambah-keranjang'].klik();
+  h.e['beli-langsung'].klik();
+  assert.deepStrictEqual(h.isi(), [{ v: 6, q: 2, g: 'Biji' }]);
+  assert.strictEqual(h.ctx.location.href, '/keranjang/');
+});

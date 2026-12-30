@@ -155,7 +155,7 @@ test('kolom panjang mengambil satu baris penuh, kolom pendek tidak', function ()
 test('penjelasan sebuah kolom tampil di bawah kotaknya, labelnya tetap pendek', function () {
   pasang(ctx, 'SEKSI', [seksi({ id: 3, blok: 'spanduk', urutan: 1 })]);
   assert.match(renderSeksiKartu('home/spanduk'),
-    /<label>Lebar<\/label><input[^>]*data-kolom="subjudul"[^>]*><p class="isian-bantuan">[^<]*penuh/);
+    /<label>Tautan \(opsional\)<\/label><input[^>]*data-kolom="tombol_url"[^>]*><p class="isian-bantuan">[^<]*diklik/);
 
   Object.keys(SEKSI_BENTUK).forEach(function (kunci) {
     (SEKSI_BENTUK[kunci].kolom || []).forEach(function (k) {

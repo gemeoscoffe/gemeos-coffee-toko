@@ -23,6 +23,7 @@
   }
 
   const opsiUkuran = document.getElementById('opsi-ukuran');
+  let jumlahBeli = 1;
   if (opsiUkuran) {
     const hargaTampil = document.getElementById('harga-tampil');
     const stokTampil = document.getElementById('stok-tampil');
@@ -40,7 +41,26 @@
       hargaTampil.innerHTML = '<b>' + rp(biji ? b.dataset.hargaBiji : b.dataset.harga) + '</b>' +
         (coret ? '<s>' + rp(coret) + '</s>' : '') +
         (biji ? '<span class="plat">Biji utuh &middot; harga Premium</span>' : '');
+
+      // Kartu "Atur pembelian" mengulang pilihan yang sama. Subtotalnya memakai
+      // harga yang sama persis dengan harga besar di atas.
+      const varian = document.getElementById('atur-varian');
+      const subtotal = document.getElementById('atur-subtotal');
+      const jumlah = document.getElementById('atur-jumlah');
+      const kurang = document.getElementById('atur-kurang');
+      if (varian) varian.textContent = [b.textContent.trim(), gEl && gEl.textContent.trim()].filter(Boolean).join(', ');
+      if (subtotal) subtotal.textContent = rp(Number(biji ? b.dataset.hargaBiji : b.dataset.harga) * jumlahBeli);
+      if (jumlah) jumlah.textContent = jumlahBeli;
+      if (kurang) kurang.disabled = jumlahBeli <= 1;
     };
+
+    [['atur-kurang', -1], ['atur-tambah', 1]].forEach(function (x) {
+      const tombol = document.getElementById(x[0]);
+      if (tombol) tombol.addEventListener('click', function () {
+        jumlahBeli = Math.min(99, Math.max(1, jumlahBeli + x[1]));
+        window.perbaruiHargaProduk();
+      });
+    });
 
     opsiUkuran.addEventListener('click', function (e) {
       const b = e.target.closest('button[data-varian]');
@@ -86,55 +106,6 @@
       besar.alt = kecil.alt;
     });
   }
-  // Tombol "kembali ke atas". Muncul setelah satu layar penuh tergulir -- di
-  // halaman yang lebih pendek dari itu, tombolnya tidak menolong siapa pun dan
-  // cuma menutupi isi.
-  //
-  // Kalau berkas ini gagal dimuat, tombolnya tidak pernah tampil sama sekali,
-  // dan itu memang yang diinginkan: tombol mati lebih buruk daripada tombol
-  // yang tidak ada. Tombol WhatsApp di sebelahnya tautan biasa dan tidak
-  // bergantung pada JavaScript.
-  const tombolAtas = document.querySelector('.apung-atas');
-  if (tombolAtas) {
-    let tampil = false;
-
-    // Ambangnya menyesuaikan panjang halaman, bukan angka mati. Dengan 400 px
-    // tetap, tombolnya tidak pernah muncul di /shop/ -- halaman itu hanya bisa
-    // digulir sekitar 380 px di layar laptop, jadi ambangnya tidak pernah
-    // terlampaui dan tombolnya terlihat rusak padahal cuma tidak kebagian
-    // ruang. Setengah jarak gulir selalu bisa dicapai, berapa pun panjangnya,
-    // dan di halaman depan yang panjang 400 px tetap yang berlaku.
-    //
-    // Halaman yang tidak bisa digulir sama sekali menghasilkan ambang 0, dan
-    // scrollY tidak pernah lebih besar dari 0 -- jadi tombolnya diam.
-    function ambang() {
-      const sisa = document.documentElement.scrollHeight - window.innerHeight;
-      return Math.min(400, sisa * 0.5);
-    }
-
-    // Gulir memicu puluhan kejadian per detik, jadi yang dijaga bukan seberapa
-    // sering fungsinya dipanggil melainkan seberapa sering DOM disentuh: baca
-    // scrollY itu murah, mengubah kelas tidak. Pembanding `tampil` membuat
-    // classList dipanggil dua kali sepanjang halaman, bukan dua ratus kali.
-    function periksa() {
-      const perlu = window.scrollY > ambang();
-      if (perlu === tampil) return;
-      tampil = perlu;
-      tombolAtas.classList.toggle('tampil', perlu);
-    }
-
-    window.addEventListener('scroll', periksa, { passive: true });
-    window.addEventListener('resize', periksa, { passive: true });
-
-    // Halaman yang dibuka lewat tautan berjangkar, atau dimuat ulang di tengah
-    // gulungan, sudah tergulir sebelum kejadian scroll pertama muncul.
-    periksa();
-
-    tombolAtas.addEventListener('click', function () {
-      const pelan = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: pelan ? 'auto' : 'smooth' });
-    });
-  }
   // Pengalih tema. Yang memasang tema saat halaman dibuka bukan berkas ini
   // melainkan skrip pendek di <head> (lihat build.js) -- kalau ditunda sampai
   // sini, layar sempat berkedip putih dulu. Yang dikerjakan di sini hanya
@@ -143,13 +114,8 @@
   if (tombolTema) {
     const akar = document.documentElement;
 
-    // Tema yang sedang terlihat, bukan yang tersimpan: selama pengunjung belum
-    // pernah memilih, yang berlaku adalah setelan perangkatnya, dan tombolnya
-    // harus membalik dari sana -- bukan dari 'terang' yang diasumsikan.
-    function temaSekarang() {
-      if (akar.dataset.tema) return akar.dataset.tema;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'gelap' : 'terang';
-    }
+    // Bawaannya terang untuk semua orang; gelap hanya kalau pernah dipilih.
+    function temaSekarang() { return akar.dataset.tema === 'gelap' ? 'gelap' : 'terang'; }
 
     tombolTema.addEventListener('click', function () {
       const baru = temaSekarang() === 'gelap' ? 'terang' : 'gelap';
@@ -159,25 +125,27 @@
       try { localStorage.setItem('tema', baru); } catch (e) {}
     });
 
-    // Tidak ada pemantau prefers-color-scheme di sini dengan sengaja: selama
-    // data-tema belum ada, CSS yang mengikuti setelan perangkat, dan ia sudah
-    // berubah sendiri saat ponsel berpindah ke mode gelap di malam hari.
   }
-  // Pencarian katalog. Terjadi seluruhnya di peramban atas kartu yang memang
-  // sudah ada di halaman -- tidak ada indeks, tidak ada permintaan ke server,
-  // dan hasilnya berubah selagi diketik. Katalog toko ini berisi belasan
-  // produk; membangun indeks untuk itu lebih mahal daripada memindainya.
+  // Pencarian, saringan, dan urutan katalog. Terjadi seluruhnya di peramban atas
+  // kartu yang memang sudah ada di halaman -- tidak ada indeks, tidak ada
+  // permintaan ke server, dan hasilnya berubah selagi diketik.
   //
-  // Kalau berkas ini gagal dimuat, kotak carinya tetap tersembunyi dan katalog
-  // tampil utuh. Kotak cari yang tidak bisa mencari lebih buruk daripada tidak
-  // ada kotak sama sekali.
+  // Kotak carinya ada di kepala tiap halaman dan formulirnya menuju /shop/. Di
+  // halaman yang memuat katalog, formulir itu tidak perlu dikirim: hasilnya
+  // sudah tampak. Di halaman lain ia jalan seperti formulir biasa, dan tetap
+  // jalan kalau berkas ini gagal dimuat.
   const kotakCari = document.getElementById('cari-produk');
   const gridKatalog = document.getElementById('grid-katalog');
   if (kotakCari && gridKatalog) {
     const kartu = Array.prototype.slice.call(gridKatalog.querySelectorAll('.kartu'));
     const hitung = document.getElementById('cari-hitung');
     const kosong = document.getElementById('cari-kosong');
-    kotakCari.closest('.cari').hidden = false;
+    const urut = document.getElementById('urut');
+    let rentang = null;
+
+    const hargaKartu = function (k) {
+      return (k.dataset.harga || '').split(' ').filter(Boolean).map(Number);
+    };
 
     function saring() {
       // Dipecah per spasi supaya "puntang 1 kg" tetap ketemu walau kedua kata
@@ -187,30 +155,88 @@
 
       kartu.forEach(function (k) {
         const teks = k.dataset.cari || '';
-        const cocok = kata.every(function (x) { return teks.indexOf(x) !== -1; });
+        const cocok = kata.every(function (x) { return teks.indexOf(x) !== -1; }) &&
+          (!rentang || hargaKartu(k).some(function (h) { return h >= rentang.min && h <= rentang.maks; }));
         k.hidden = !cocok;
         if (cocok) tampil++;
       });
 
-      if (hitung) hitung.textContent = tampil + ' produk';
+      if (hitung) hitung.innerHTML = '<b>' + tampil + '</b> produk ditemukan';
       if (kosong) kosong.hidden = tampil > 0;
     }
 
-    kotakCari.addEventListener('input', saring);
-
-    // Pencarian ikut ke alamat supaya hasilnya bisa dibagikan dan tidak hilang
-    // waktu halaman dimuat ulang. replaceState, bukan pushState: tiap huruf
-    // yang diketik tidak pantas jadi satu langkah di tombol Kembali.
     kotakCari.addEventListener('input', function () {
+      saring();
+      // Pencarian ikut ke alamat supaya hasilnya bisa dibagikan dan tidak
+      // hilang waktu halaman dimuat ulang. replaceState, bukan pushState: tiap
+      // huruf yang diketik tidak pantas jadi satu langkah di tombol Kembali.
       const url = new URL(window.location.href);
       if (kotakCari.value) url.searchParams.set('q', kotakCari.value);
       else url.searchParams.delete('q');
       history.replaceState(null, '', url);
     });
+    kotakCari.form.addEventListener('submit', function (e) {
+      // Halaman kategori cuma memuat isi kategorinya. Enter di sana mencari ke
+      // seluruh katalog, bukan mengulang hasil yang sudah tampak.
+      if (window.location.pathname === '/shop/') { e.preventDefault(); kotakCari.blur(); }
+    });
+
+    document.querySelectorAll('.sar input[name="harga"]').forEach(function (r) {
+      // Radio tidak bisa dilepas dengan diklik lagi, padahal itu yang dicoba
+      // orang untuk membatalkannya.
+      r.addEventListener('click', function () {
+        const sama = rentang && rentang.min === Number(r.dataset.min);
+        r.checked = !sama;
+        rentang = sama ? null : { min: Number(r.dataset.min), maks: r.dataset.maks ? Number(r.dataset.maks) : Infinity };
+        saring();
+      });
+    });
+
+    if (urut && kartu.length > 1) {
+      let arah = 0;
+      urut.hidden = false;
+      urut.addEventListener('click', function (e) {
+        const b = e.target.closest('button[data-urut]');
+        if (!b) return;
+        // Harga bolak-balik: termurah dulu, lalu termahal.
+        arah = b.dataset.urut === 'harga' ? (arah === 1 ? -1 : 1) : 0;
+        urut.querySelector('.urut-arah').textContent = arah === 1 ? '↑' : arah === -1 ? '↓' : '↕';
+        pilihSatu(urut, b);
+        const min = function (k) { return Math.min.apply(null, hargaKartu(k).concat(Infinity)); };
+        const hasil = kartu.slice();
+        if (arah) hasil.sort(function (x, y) { return (min(x) - min(y)) * arah; });
+        else if (b.dataset.urut === 'baru') hasil.sort(function (x, y) { return Number(y.dataset.id) - Number(x.dataset.id); });
+        hasil.forEach(function (k) { gridKatalog.appendChild(k); });
+      });
+    }
 
     const awal = new URL(window.location.href).searchParams.get('q');
     if (awal) { kotakCari.value = awal; saring(); }
   }
+
+  // Cari dengan suara. Hanya muncul di peramban yang memang punya pengenal
+  // suara; tombol mikrofon yang tidak mendengar lebih buruk daripada tidak ada.
+  const tombolSuara = document.getElementById('cari-suara');
+  const Pengenal = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (tombolSuara && kotakCari && Pengenal) {
+    tombolSuara.hidden = false;
+    let dengar = null;
+    tombolSuara.addEventListener('click', function () {
+      if (dengar) { dengar.stop(); return; }
+      dengar = new Pengenal();
+      dengar.lang = 'id-ID';
+      dengar.onresult = function (e) {
+        kotakCari.value = e.results[0][0].transcript.replace(/[.?!]+$/, '');
+        if (gridKatalog) kotakCari.dispatchEvent(new Event('input'));
+        else kotakCari.form.submit();
+      };
+      dengar.onend = function () { dengar = null; tombolSuara.classList.remove('dengar'); };
+      dengar.onerror = dengar.onend;
+      tombolSuara.classList.add('dengar');
+      dengar.start();
+    });
+  }
+
   // Panah untuk setiap barisan yang bisa digeser: barisan produk di halaman
   // depan, dan spanduk bergulir di bawahnya. Dicari lewat kelas, bukan lewat
   // id, supaya bagian ketiga nanti tidak perlu menambah kode di sini lagi.
@@ -261,6 +287,36 @@
     perbarui();
   });
 
+  // Titik di sudut spanduk: satu per perhentian, bukan satu per gambar. Di
+  // layar lebar dua gambar tampil sekaligus, jadi perhentiannya lebih sedikit.
+  function pasangTitik(kotak, rel, langkah) {
+    const wadah = document.createElement('div');
+    wadah.className = 'titik';
+    kotak.appendChild(wadah);
+    let jumlah = -1;
+
+    function gambar() {
+      const l = langkah();
+      const n = l > 0 ? Math.round((rel.scrollWidth - rel.clientWidth) / l) + 1 : 1;
+      if (n !== jumlah) {
+        jumlah = n;
+        wadah.innerHTML = n < 2 ? '' : Array.from({ length: n }, function (_, i) {
+          return '<button type="button" aria-label="Spanduk ' + (i + 1) + '"></button>';
+        }).join('');
+      }
+      const kini = l > 0 ? Math.min(n - 1, Math.round(rel.scrollLeft / l)) : 0;
+      Array.prototype.forEach.call(wadah.children, function (b, i) { b.setAttribute('aria-current', String(i === kini)); });
+    }
+
+    wadah.addEventListener('click', function (e) {
+      const i = Array.prototype.indexOf.call(wadah.children, e.target);
+      if (i !== -1) rel.scrollTo({ left: i * langkah(), behavior: 'smooth' });
+    });
+    rel.addEventListener('scroll', gambar, { passive: true });
+    window.addEventListener('resize', gambar, { passive: true });
+    gambar();
+  }
+
   // Spanduk bergulir berganti sendiri tiap beberapa detik (diminta pemilik
   // 24 Desember 2026). Hanya barisan spanduk -- barisan produk tetap diam,
   // karena produk yang bergerak sendiri waktu sedang dibaca itu mengganggu.
@@ -273,7 +329,7 @@
   // otomatis sama sekali.
   const JEDA_SPANDUK = 6000;
   const kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.spanduk-geser .geser').forEach(function (kotak) {
+  document.querySelectorAll('.geser.spanduk-geser').forEach(function (kotak) {
     const rel = kotak.querySelector('.geser-rel');
     // Aturan gesernya tinggal di render.js supaya teruji, dan build.js memuat
     // berkas itu di halaman depan khusus untuk barisan ini. Tanpa RENDER jamnya
@@ -282,6 +338,7 @@
 
     let dipegang = false;
     let jam = null;
+    pasangTitik(kotak, rel, langkah);
 
     function langkah() {
       const anak = rel.firstElementChild;
@@ -318,6 +375,59 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) mulaiLagi(); });
     mulaiLagi();
   });
+
+  // -- Kenapa Gemeos ----------------------------------------------------------
+  //
+  // Satu butir terbuka, satu gambar di panggung. Pemicunya dua: daftar di layar
+  // lebar dan deretan chip di HP. Keduanya selalu disamakan, supaya layar yang
+  // diputar tidak memperlihatkan pilihan yang berbeda.
+  document.querySelectorAll('.kg').forEach(function (kotak) {
+    const panel = kotak.querySelectorAll('.kg-panel');
+    const butir = kotak.querySelectorAll('.kg-butir');
+    kotak.addEventListener('click', function (e) {
+      const b = e.target.closest('button[data-ke]');
+      if (!b) return;
+      const ke = Number(b.dataset.ke);
+      panel.forEach(function (x, i) { x.classList.toggle('aktif', i === ke); });
+      butir.forEach(function (x, i) {
+        x.classList.toggle('aktif', i === ke);
+        x.querySelector('button').setAttribute('aria-expanded', String(i === ke));
+      });
+      kotak.querySelectorAll('.kg-chip button').forEach(function (x, i) { x.setAttribute('aria-pressed', String(i === ke)); });
+    });
+  });
+
+  // Chip kategori di halaman depan menyaring di tempat. Tautannya tetap tautan:
+  // dibuka di tab baru, disalin, atau diklik tanpa JavaScript, ia menuju
+  // halaman kategorinya.
+  const chipKategori = document.getElementById('chip-kategori');
+  const gridBeranda = document.getElementById('grid-beranda');
+  if (chipKategori && gridBeranda) {
+    chipKategori.addEventListener('click', function (e) {
+      const a = e.target.closest('a[data-slug]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      chipKategori.querySelectorAll('a').forEach(function (x) {
+        if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+      });
+      gridBeranda.querySelectorAll('.kartu').forEach(function (k) {
+        k.hidden = !!a.dataset.slug && (k.dataset.kategori || '').split(' ').indexOf(a.dataset.slug) === -1;
+      });
+    });
+  }
+
+  // Menu kategori menutup sendiri kalau diklik di luarnya atau ditekan Escape.
+  const menuKategori = document.querySelector('.menu-kategori');
+  if (menuKategori) {
+    document.addEventListener('click', function (e) { if (!menuKategori.contains(e.target)) menuKategori.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menuKategori.open = false; });
+  }
+
+  // Kolom kaki halaman dikirim terbuka -- di layar lebar memang harus begitu --
+  // dan dilipat di HP, tempat lima kolom tautan bertumpuk jadi gulungan panjang.
+  if (window.matchMedia('(max-width: 760px)').matches) {
+    document.querySelectorAll('.kaki-kolom').forEach(function (k) { k.open = false; });
+  }
 
   // ---------------------------------------------------------------------------
   // Keranjang
@@ -356,6 +466,11 @@
     const n = bacaKeranjang().reduce(function (t, x) { return t + (Number(x.q) || 0); }, 0);
     el.textContent = n;
     el.hidden = n === 0;
+    // Menu bawah di HP punya lencananya sendiri.
+    document.querySelectorAll('.menu-bawah [data-jumlah-keranjang]').forEach(function (x) {
+      x.textContent = n;
+      x.hidden = n === 0;
+    });
   }
 
   perbaruiJumlahKeranjang();
@@ -370,10 +485,10 @@
 
   const tombolTambah = document.getElementById('tambah-keranjang');
   if (tombolTambah) {
-    tombolTambah.addEventListener('click', function () {
+    const masukkan = function (langsung) {
       const opsiUkuranEl = document.getElementById('opsi-ukuran');
       const terpilih = opsiUkuranEl && opsiUkuranEl.querySelector('button[aria-pressed="true"]');
-      if (!terpilih) return;
+      if (!terpilih) return false;
 
       const opsiGilingEl = document.getElementById('opsi-giling');
       const gilingEl = opsiGilingEl && opsiGilingEl.querySelector('button[aria-pressed="true"]');
@@ -384,15 +499,30 @@
       // Ukuran yang sama dengan gilingan yang sama adalah baris yang sama.
       // Gilingan berbeda bukan -- keduanya harus dikemas terpisah.
       const ada = isi.find(function (x) { return x.v === varianId && (x.g || null) === giling; });
-      if (ada) ada.q = (Number(ada.q) || 1) + 1;
-      else isi.push({ v: varianId, q: 1, g: giling });
+      if (ada) ada.q = langsung ? Math.max(Number(ada.q) || 1, jumlahBeli) : (Number(ada.q) || 1) + jumlahBeli;
+      else isi.push({ v: varianId, q: jumlahBeli, g: giling });
       tulisKeranjang(isi);
+      return true;
+    };
 
+    tombolTambah.addEventListener('click', function () {
+      if (!masukkan()) return;
       const kabar = document.getElementById('tambah-kabar');
       if (kabar) {
         kabar.hidden = false;
-        kabar.innerHTML = 'Ditambahkan. <a href="/keranjang/">Lihat keranjang</a>';
+        kabar.innerHTML = jumlahBeli + ' bungkus ditambahkan. <a href="/keranjang/">Lihat keranjang</a>';
       }
+    });
+
+    // Beli Langsung memasukkan pilihan ini lalu membuka keranjang, tempat
+    // pesanannya dikirim ke WhatsApp. Isi keranjang yang sudah ada tidak
+    // dibuang: pembeli yang menekannya setelah memilih dua kopi lain tidak
+    // sedang membatalkan dua kopi itu. Pilihan yang sama tidak ditambah lagi --
+    // orang yang baru menekan + Keranjang ingin melanjutkan, bukan membeli dua
+    // kali lipat.
+    const beliLangsung = document.getElementById('beli-langsung');
+    if (beliLangsung) beliLangsung.addEventListener('click', function () {
+      if (masukkan(true)) window.location.href = '/keranjang/';
     });
   }
 
