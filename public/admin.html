@@ -62,6 +62,11 @@
         Produk &amp; Varian
       </a>
 
+      <a href="#" id="nav-diskon" class="nav-link">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7l9 9-7 7-9-9Z"/><circle cx="8.2" cy="8.2" r="1.2"/></svg>
+        Diskon &amp; Promo
+      </a>
+
       <a href="#" id="nav-ongkir" class="nav-link">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
         Ongkos Kirim
@@ -164,6 +169,53 @@
       </div>
     </div>
 
+    <!-- ------------------------ Diskon & Promo ------------------------ -->
+    <div class="content hidden" id="page-diskon">
+
+      <div class="card">
+        <h3>Tulisan Promo di Toko</h3>
+        <p class="card-note">Tampil tepat di bawah spanduk utama. Isinya mengikuti promo yang sedang berjalan.</p>
+        <div id="diskon-tampil"><p class="muted">Memuat...</p></div>
+      </div>
+
+      <div class="card">
+        <h3>Diskon Harga</h3>
+        <p class="card-note">
+          Harga di <b>Produk &amp; Varian</b> tetap harga normal; toko mencoretnya dan menampilkan harga sesudah
+          diskon. Kalau satu kopi kena dua diskon, yang dipakai yang terbesar, tidak dijumlahkan. Tanpa tanggal,
+          diskonnya berjalan sampai Anda matikan. Dengan tanggal, mulai dan berhentinya otomatis lewat tengah
+          malam WIB. Harga di marketplace tidak ikut berubah.
+        </p>
+        <div class="kisi-isian kisi-rapat kisi-promo">
+          <div class="isian"><label for="diskon-persen">Potongan (%)</label><input id="diskon-persen" type="number" min="1" max="90" step="0.5" placeholder="mis. 10"></div>
+          <div class="isian isian-2"><label for="diskon-sasaran">Berlaku untuk</label><select id="diskon-sasaran"></select></div>
+          <div class="isian"><label for="diskon-mulai">Mulai (opsional)</label><input id="diskon-mulai" type="date"></div>
+          <div class="isian"><label for="diskon-selesai">Selesai (opsional)</label><input id="diskon-selesai" type="date"></div>
+          <div class="isian isian-tombol"><button class="btn-primary" id="diskon-tambah">Tambah Diskon</button></div>
+        </div>
+        <p id="diskon-potongan-status" class="status-teks"></p>
+        <div id="diskon-potongan"><p class="muted">Memuat...</p></div>
+      </div>
+
+      <div class="card">
+        <h3>Gratis Ongkir</h3>
+        <p class="card-note">
+          Berlaku kalau total harga kopi, sesudah diskon, mencapai belanja minimalnya. Keranjang memberi tahu
+          pembeli kurang berapa lagi, dan pesan WhatsApp-nya menyebut gratis ongkir. <b>Ongkirnya Anda yang
+          bayar ke mana pun tujuannya</b>, jadi pilih angka yang untungnya masih menutup ongkir ke luar Jawa.
+        </p>
+        <div class="kisi-isian kisi-rapat kisi-promo">
+          <div class="isian isian-2"><label for="gratis-minimal">Belanja minimal (Rp)</label><input id="gratis-minimal" type="number" min="1000" step="1000" placeholder="mis. 150000"></div>
+          <div class="isian"><label for="gratis-mulai">Mulai (opsional)</label><input id="gratis-mulai" type="date"></div>
+          <div class="isian"><label for="gratis-selesai">Selesai (opsional)</label><input id="gratis-selesai" type="date"></div>
+          <div class="isian isian-2 isian-tombol"><button class="btn-primary" id="gratis-tambah">Tambah Gratis Ongkir</button></div>
+        </div>
+        <p id="diskon-ongkir-status" class="status-teks"></p>
+        <div id="diskon-ongkir"><p class="muted">Memuat...</p></div>
+      </div>
+
+    </div>
+
     <!-- ------------------------- Ongkos Kirim ------------------------- -->
     <div class="content hidden" id="page-ongkir">
 
@@ -181,19 +233,6 @@
         <div id="ongkir-table"><p class="muted">Memuat...</p></div>
         <p id="ongkir-status" class="status-teks"></p>
       </div>
-
-      <div class="card">
-        <h3>Gratis Ongkir</h3>
-        <p class="card-note">
-          Belanja minimal supaya ongkirnya gratis. <b>Kosongkan kalau tidak ada gratis ongkir.</b>
-          Angkanya dibandingkan dengan harga barang saja, belum termasuk ongkir &mdash; kalau ongkir ikut
-          dihitung, pesanan bisa lolos ambang justru karena ongkirnya mahal.
-        </p>
-        <div class="row">
-          <div class="isian isian-sedang"><label for="ongkir-gratis">Belanja minimal (Rp)</label>
-            <input id="ongkir-gratis" type="number" min="0" step="1000" placeholder="kosong = tidak ada"></div>
-          <button class="btn-primary" id="ongkir-gratis-simpan">Simpan</button>
-        </div>
       </div>
 
     </div>
@@ -225,7 +264,9 @@
 <script src="config.js"></script>
 <script src="lib.js"></script>
 <script src="admin-nav.js"></script>
+<script src="render.js"></script>
 <script src="admin-katalog.js"></script>
+<script src="admin-diskon.js"></script>
 <script src="admin-seksi.js"></script>
 <script src="admin-ongkir.js"></script>
 <script src="auth.js"></script>

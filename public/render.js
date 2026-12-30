@@ -933,6 +933,117 @@
     }) || null;
   }
 
+  // -------------------------------------------------------------------------
+  // Promo
+  // -------------------------------------------------------------------------
+  //
+  // Diatur pemilik di menu Diskon & Promo (tabel web_diskon). Harga di
+  // web_varian selalu harga normal; potongannya dihitung di sini, sekali, waktu
+  // toko dibangun, dan semua yang lain membaca hasilnya. `harga_coret` sekarang
+  // hasil hitungan, bukan kolom yang diketik -- dulu pemilik harus mengubah dua
+  // angka di tiap ukuran untuk memulai satu diskon, dan sekali lagi untuk
+  // mengakhirinya.
+
+  const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus',
+    'September', 'Oktober', 'November', 'Desember'];
+
+  function tanggalPanjang(iso) {
+    const b = String(iso || '').slice(0, 10).split('-').map(Number);
+    return b.length === 3 && BULAN[b[1] - 1] ? b[2] + ' ' + BULAN[b[1] - 1] + ' ' + b[0] : '';
+  }
+
+  // Hari menurut WIB. Server yang membangun toko memakai UTC, dan lewat tengah
+  // malam di Bandung tanggalnya di sana masih kemarin.
+  function hariWib(milidetik) {
+    return new Date(milidetik + 7 * 3600000).toISOString().slice(0, 10);
+  }
+
+  function statusPromo(p, hari) {
+    if (p.aktif === false) return 'mati';
+    if (p.mulai && String(p.mulai).slice(0, 10) > hari) return 'terjadwal';
+    if (p.selesai && String(p.selesai).slice(0, 10) < hari) return 'berakhir';
+    return 'berjalan';
+  }
+
+  function kenaPromo(data, p, v) {
+    if (p.jenis !== 'potongan') return false;
+    if (p.produk_id) return v.produk_id === p.produk_id;
+    if (p.kategori_id) {
+      return (data.produkKategori || []).some(function (x) {
+        return x.produk_id === v.produk_id && x.kategori_id === p.kategori_id;
+      });
+    }
+    return true;
+  }
+
+  function hargaPotong(harga, persen) {
+    return Math.round(Number(harga) * (100 - Number(persen)) / 100);
+  }
+
+  // Diskon yang bertumpuk tidak dijumlahkan: yang terbesar yang dipakai. Dua
+  // diskon 20% yang dijumlahkan menjual sebagian ukuran di bawah modal, dan
+  // tidak ada yang mengetik angka 40 di mana pun.
+  function terapkanPromo(data, hari) {
+    const jalan = (data.diskon || []).filter(function (p) { return statusPromo(p, hari) === 'berjalan'; });
+    const semua = data.varian || [];
+    const minimal = jalan.filter(function (p) { return p.jenis === 'gratis_ongkir' && Number(p.minimal) > 0; })
+      .map(function (p) { return Number(p.minimal); });
+
+    return Object.assign({}, data, {
+      varian: semua.map(function (v) {
+        const persen = jalan.reduce(function (m, p) {
+          return kenaPromo(data, p, v) ? Math.max(m, Number(p.persen) || 0) : m;
+        }, 0);
+        return Object.assign({}, v, persen > 0
+          ? { harga: hargaPotong(v.harga, persen), harga_coret: Number(v.harga) }
+          : { harga_coret: null });
+      }),
+      // Diskon yang tidak mengenai satu barang pun tidak diumumkan.
+      promo: jalan.filter(function (p) {
+        return p.jenis === 'gratis_ongkir' || semua.some(function (v) { return kenaPromo(data, p, v); });
+      }).sort(function (a, b) {
+        return (a.jenis === 'potongan' ? 0 : 1) - (b.jenis === 'potongan' ? 0 : 1) ||
+          (Number(b.persen) || 0) - (Number(a.persen) || 0);
+      }),
+      gratisOngkirDari: minimal.length ? Math.min.apply(null, minimal) : null
+    });
+  }
+
+  // Kalimat promonya. Dibuat dari ketentuannya supaya angkanya tidak pernah
+  // tertinggal; pemilik boleh menggantinya dengan tulisannya sendiri.
+  function tulisanPromo(data, p) {
+    const cari = function (daftar, id) { return (daftar || []).find(function (x) { return x.id === id; }); };
+    const produk = p.produk_id ? cari(data.produk, p.produk_id) : null;
+    const kategori = p.kategori_id ? cari(data.kategori, p.kategori_id) : null;
+    const ongkir = p.jenis === 'gratis_ongkir';
+    const bawaan = ongkir
+      ? 'Gratis ongkir belanja minimal ' + rp(p.minimal)
+      : 'Diskon ' + String(Number(p.persen) || 0).replace('.', ',') + '% ' +
+        (produk ? produk.nama : kategori ? kategori.nama : (p.produk_id || p.kategori_id) ? 'kopi pilihan' : 'semua kopi');
+    const sampai = tanggalPanjang(p.selesai);
+
+    return {
+      judul: String(p.tulisan || '').trim() || bawaan,
+      bawaan: bawaan,
+      ket: (ongkir ? 'Dihitung dari total harga kopi' : 'Harga di toko sudah dipotong') + (sampai ? ', sampai ' + sampai : ''),
+      url: produk ? '/produk/' + produk.slug + '/' : kategori ? '/kategori/' + kategori.slug + '/' : '/shop/',
+      ikon: ongkir ? 'truk' : 'label'
+    };
+  }
+
+  // Tepat di bawah spanduk (diminta pemilik 2026-12-30). Tanpa promo yang
+  // berjalan, barisnya tidak digambar sama sekali.
+  function promoBeranda(data) {
+    const daftar = data.promo || [];
+    if (!daftar.length) return '';
+    return '<section class="promo" aria-label="Promo"><div class="wrap">' + daftar.map(function (p) {
+      const t = tulisanPromo(data, p);
+      return '<a class="promo-kartu" href="' + esc(t.url) + '"><span class="bulat">' + ikon(t.ikon) + '</span>' +
+        '<span class="promo-isi"><b>' + esc(t.judul) + '</b><small>' + esc(t.ket) + '</small></span>' +
+        ikon('kanan', 'promo-panah') + '</a>';
+    }).join('') + '</div></section>';
+  }
+
   // Harga coret hanya berarti diskon kalau lebih tinggi dari harga jual. Admin
   // menolak yang tidak, tapi baris lama atau suntingan langsung di database
   // masih bisa membawanya -- dan Rp66.000 yang dicoret Rp50.000 sambil diberi
@@ -1230,7 +1341,13 @@
   // Pesan WhatsApp untuk satu keranjang. Sementara pembayaran di website belum
   // ada, ini yang menutup penjualan -- jadi isinya harus cukup untuk pemilik
   // menyiapkan pesanan tanpa bertanya balik: ukuran, gilingan, jumlah, harga.
-  function pesanWhatsapp(ringkas, alamatToko) {
+  // Ambangnya dibandingkan dengan harga kopi yang benar-benar dibayar, sesudah
+  // diskon -- sama dengan hitungOngkir() di checkout.
+  function dapatGratisOngkir(ringkas, gratisDari) {
+    return Number(gratisDari) > 0 && ringkas.total >= Number(gratisDari);
+  }
+
+  function pesanWhatsapp(ringkas, alamatToko, gratisDari) {
     const baris = ringkas.baris.map(function (b) {
       return '- ' + b.nama + ' ' + b.ukuran +
         (b.giling ? ' (' + b.giling + ')' : '') +
@@ -1238,7 +1355,9 @@
         ' x' + b.qty + ' = ' + rp(b.subtotal);
     });
     return 'Halo Gemeos Coffee, saya mau pesan:\n\n' + baris.join('\n') +
-      '\n\nTotal: ' + rp(ringkas.total) + ' (belum termasuk ongkir)' +
+      '\n\nTotal: ' + rp(ringkas.total) + (dapatGratisOngkir(ringkas, gratisDari)
+        ? ' (gratis ongkir, belanja minimal ' + rp(gratisDari) + ')'
+        : ' (belum termasuk ongkir)') +
       (alamatToko ? '\n' + alamatToko : '');
   }
 
@@ -1247,14 +1366,20 @@
   // sana setelah pembeli mengirim alamat. Dulu tombol utamanya "Isi alamat
   // pengiriman" ke /checkout/ dan WhatsApp cuma tautan kecil di bawahnya, jadi
   // pembeli yang sudah memilih kopi masih disuruh mengisi formulir dulu.
-  function kakiKeranjang(ringkas, waDasar) {
+  function kakiKeranjang(ringkas, waDasar, gratisDari) {
+    const gratis = dapatGratisOngkir(ringkas, gratisDari);
     const tujuan = waDasar
-      ? waDasar + '?text=' + encodeURIComponent(pesanWhatsapp(ringkas))
+      ? waDasar + '?text=' + encodeURIComponent(pesanWhatsapp(ringkas, null, gratisDari))
       : '/kontak/';
     return '<div class="k-kaki"><h2>Ringkasan belanja</h2>' +
       '<p class="k-total"><span>Total</span><b>' + rp(ringkas.total) + '</b></p>' +
-      '<p class="plat">Belum termasuk ongkos kirim. Ongkirnya kami hitung di WhatsApp ' +
-        'setelah kamu kirim alamat.</p>' +
+      (Number(gratisDari) > 0
+        ? '<p class="k-gratis' + (gratis ? ' dapat' : '') + '">' + ikon('truk') + '<span>' + (gratis
+            ? 'Kamu dapat gratis ongkir.'
+            : 'Tambah <b>' + rp(Number(gratisDari) - ringkas.total) + '</b> lagi untuk gratis ongkir.') + '</span></p>'
+        : '') +
+      (gratis ? '' : '<p class="plat">Belum termasuk ongkos kirim. Ongkirnya kami hitung di WhatsApp ' +
+        'setelah kamu kirim alamat.</p>') +
       '<a class="tombol amber" href="' + esc(tujuan) + '"' +
         (waDasar ? ' target="_blank" rel="noopener"' : '') + '>Pesan lewat WhatsApp</a>' +
       '<a class="tombol garis" href="/shop/">Tambah kopi lain</a>' +
@@ -1311,6 +1436,7 @@
     if (data.produk.length === 0 && !seksiTerisi(seksiSatu(data, 'home', 'hero'))) return kosongTotal();
 
     return spandukUtama(data) +
+      promoBeranda(data) +
       kategoriBeranda(data) +
       pilihanBeranda(data) +
       kenapaBeranda(data) +
@@ -1487,6 +1613,8 @@
     varianDari: varianDari, fotoDari: fotoDari,
     produkHabis: produkHabis, hargaTerendah: hargaTerendah,
     kategoriDaftar: kategoriDaftar, produkKategori: produkKategori,
+    hariWib: hariWib, statusPromo: statusPromo, kenaPromo: kenaPromo, hargaPotong: hargaPotong,
+    terapkanPromo: terapkanPromo, tulisanPromo: tulisanPromo, promoBeranda: promoBeranda,
     kataCari: kataCari, produkSorot: produkSorot,
     ringkasKeranjang: ringkasKeranjang, pesanWhatsapp: pesanWhatsapp, kakiKeranjang: kakiKeranjang,
     zonaUntuk: zonaUntuk, beratKeranjang: beratKeranjang, hitungOngkir: hitungOngkir,

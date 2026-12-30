@@ -616,7 +616,7 @@
             'sudah tidak ada di katalog.</p>'
           : '') +
         '<ul class="k-daftar">' + baris + '</ul>' +
-        RENDER.kakiKeranjang(r, waDasar);
+        RENDER.kakiKeranjang(r, waDasar, KATALOG.gratisOngkirDari);
 
       wireKeranjang();
     }

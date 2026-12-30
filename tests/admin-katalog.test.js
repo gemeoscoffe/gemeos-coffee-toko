@@ -108,25 +108,13 @@ test('urutan gilingan ikut urutan ketik, karena yang pertama jadi pilihan awal',
   assert.deepStrictEqual(Array.from(tokoDaftarGiling('Gilingan Halus, Biji')), ['Gilingan Halus', 'Biji']);
 });
 
-// Semua kolom varian disunting langsung di tabelnya, jadi yang diuji adalah isi
-// kotaknya. `harga_coret` kosong harus benar-benar kosong: nol di sana berarti
-// harga sebelum diskon nol rupiah, dan toko akan mencoret harga aslinya dengan
-// itu.
-test('kotak harga coret kosong kalau varian tidak sedang diskon', function() {
-  pasang(ctx, 'TOKO_VARIAN', [varian({ id: 1, harga: 38000, harga_coret: 42000 })]);
-  assert.match(renderTokoVarianTable({ id: 1 }), /data-kolom="harga_coret" value="42000"/);
-
-  pasang(ctx, 'TOKO_VARIAN', [varian({ id: 1, harga: 38000, harga_coret: null })]);
-  assert.match(renderTokoVarianTable({ id: 1 }), /data-kolom="harga_coret" value=""/);
-});
-
 // Sebelum ini hanya stok dan aktif yang bisa diubah dari tabel; sisanya berarti
 // hapus lalu tambah ulang, yang membuang stok dan urutan varian itu.
 test('tiap kolom varian punya kotak isian yang menyebut kolomnya', function() {
   pasang(ctx, 'TOKO_VARIAN', [varian({ id: 7, sku: '11250', label_ukuran: '250 g Premium', urutan: 6 })]);
   const html = renderTokoVarianTable({ id: 1 });
 
-  ['urutan', 'sku', 'label_ukuran', 'berat_g', 'berat_kirim_g', 'harga', 'harga_coret'].forEach(function(kolom) {
+  ['urutan', 'sku', 'label_ukuran', 'berat_g', 'berat_kirim_g', 'harga'].forEach(function(kolom) {
     assert.match(html, new RegExp('data-id="7" data-kolom="' + kolom + '"'),
       'kolom ' + kolom + ' harus bisa disunting');
   });
@@ -256,11 +244,10 @@ function htmlTabelKategori() {
 }
 
 test('tiap sel tabel varian membawa nama kolomnya', function() {
-  pasang(ctx, 'TOKO_VARIAN', [varian({ id: 1 }), varian({ id: 2, harga_coret: 70000 })]);
+  pasang(ctx, 'TOKO_VARIAN', [varian({ id: 1 }), varian({ id: 2 })]);
   const html = renderTokoVarianTable({ id: 1 });
-  assert.ok((html.match(/<td\b/g) || []).length >= 20, 'dua baris varian, sepuluh kolom');
+  assert.ok((html.match(/<td\b/g) || []).length >= 18, 'dua baris varian, sembilan kolom');
   assert.deepStrictEqual(selTanpaLabel(html), []);
-  assert.match(html, /data-label="Harga coret"/);
   assert.match(html, /data-label="Berat kirim \(g\)"/);
 });
 
@@ -300,43 +287,17 @@ test('tombol Kelola di baris yang sedang dibuka berganti jadi Tutup', function()
   pasang(ctx, 'TOKO_PILIH', null);
 });
 
-// Formulir Tambah Varian dulu tidak memeriksa harga coret sama sekali, padahal
-// suntingan di tabel sudah menolaknya sejak 21 Agustus. Varian baru bisa
-// langsung tersimpan dengan harga coret di bawah harga jual -- toko lalu
-// menampilkan harga asli dicoret angka yang lebih kecil.
-function isiFormVarian(isi) {
+// Diskon diatur di menu Diskon & Promo sejak 30 Desember 2026. Varian baru tidak
+// boleh lagi membawa harga coret sendiri -- toko mengabaikannya.
+test('varian baru tersimpan tanpa harga coret', async function() {
+  const tulis = [];
+  ctx.sbWrite = async function() { tulis.push(Array.from(arguments)); return [{}]; };
+  ctx.loadTokoPage = async function() {};
+  pasang(ctx, 'TOKO_VARIAN', []);
+  const isi = { sku: '99999', ukuran: '999 g', berat: '200', beratkirim: '240', harga: '66000', stok: '' };
   Object.keys(isi).forEach(function(k) { ctx.document.getElementById('toko-v-' + k).value = isi[k]; });
-}
-
-test('varian baru dengan harga coret tidak lebih tinggi dari harga jual ditolak sebelum disimpan', async function() {
-  const tulis = [];
-  ctx.sbWrite = async function() { tulis.push(Array.from(arguments)); return [{}]; };
-  ctx.loadTokoPage = async function() {};
-  pasang(ctx, 'TOKO_VARIAN', []);
-  const status = ctx.document.getElementById('toko-v-status');
-
-  isiFormVarian({ sku: '99999', ukuran: '999 g', berat: '200', beratkirim: '240', harga: '66000', coret: '50000', stok: '' });
   await ambil(ctx, 'tambahTokoVarian')(1);
-  assert.strictEqual(tulis.length, 0, 'tidak boleh ada yang ditulis');
-  assert.match(status.textContent, /Harga coret harus lebih tinggi/);
-
-  isiFormVarian({ coret: '66000' });
-  await ambil(ctx, 'tambahTokoVarian')(1);
-  assert.strictEqual(tulis.length, 0, 'sama dengan harga jual juga bukan diskon');
-});
-
-test('varian baru dengan harga coret yang sah, atau tanpa harga coret, tetap tersimpan', async function() {
-  const tulis = [];
-  ctx.sbWrite = async function() { tulis.push(Array.from(arguments)); return [{}]; };
-  ctx.loadTokoPage = async function() {};
-  pasang(ctx, 'TOKO_VARIAN', []);
-
-  isiFormVarian({ sku: '99999', ukuran: '999 g', berat: '200', beratkirim: '240', harga: '66000', coret: '70000', stok: '' });
-  await ambil(ctx, 'tambahTokoVarian')(1);
-  isiFormVarian({ sku: '99998', ukuran: '998 g', berat: '200', beratkirim: '240', harga: '66000', coret: '', stok: '' });
-  await ambil(ctx, 'tambahTokoVarian')(1);
-
-  assert.strictEqual(tulis.length, 2);
-  assert.strictEqual(tulis[0][3].harga_coret, 70000);
-  assert.strictEqual(tulis[1][3].harga_coret, null);
+  assert.strictEqual(tulis.length, 1);
+  assert.strictEqual(tulis[0][3].harga, 66000);
+  assert.strictEqual('harga_coret' in tulis[0][3], false);
 });

@@ -125,7 +125,7 @@ async function authOnSignedIn(session) {
   // terbaca, dan itu sudah cukup untuk tahu sedang masuk sebagai siapa.
   document.getElementById('user-avatar').textContent = (AUTH_EMAIL || '?').charAt(0);
   authShowGate(false);
-  loadTokoPage();
+  loadTokoPage().then(loadDiskonPage);
   loadSeksiPage();
   loadOngkirPage();
 }

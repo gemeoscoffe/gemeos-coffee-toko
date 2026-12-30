@@ -433,7 +433,7 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
 .tabel-varian .v-sku input { width: 84px; }
 .tabel-varian .v-ukuran input { min-width: 130px; }
 .tabel-varian .v-berat input, .tabel-varian .v-kirim input { width: 72px; }
-.tabel-varian .v-harga input, .tabel-varian .v-coret input { width: 96px; }
+.tabel-varian .v-harga input { width: 96px; }
 .tabel-varian .v-stok input { width: 66px; }
 .tabel-varian .v-ukuran .muted { font-size: 12px; }
 
@@ -444,7 +444,7 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-areas:
-      "ukuran ukuran sku harga coret stok"
+      "ukuran ukuran sku harga harga stok"
       "berat  kirim  urutan aktif . aksi";
     gap: 10px 12px;
     padding: 12px 14px;
@@ -465,7 +465,6 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
   .tabel-varian .v-berat  { grid-area: berat; }
   .tabel-varian .v-kirim  { grid-area: kirim; }
   .tabel-varian .v-harga  { grid-area: harga; }
-  .tabel-varian .v-coret  { grid-area: coret; }
   .tabel-varian .v-stok   { grid-area: stok; }
   .tabel-varian .v-aktif  { grid-area: aktif; }
   .tabel-varian .v-aktif .toko-switch { min-height: 36px; }
@@ -476,7 +475,7 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
 @container kartu (max-width: 520px) {
   .tabel-varian tr {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "ukuran ukuran" "sku urutan" "harga coret" "stok aktif" "berat kirim" "aksi aksi";
+    grid-template-areas: "ukuran ukuran" "harga harga" "sku urutan" "stok aktif" "berat kirim" "aksi aksi";
   }
 }
 
@@ -664,3 +663,17 @@ td .btn-primary, td .btn-secondary { padding: 6px 11px; font-size: 13px; }
 .kat-pilih { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
 .kat-kotak { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
 .kat-kotak input { margin: 0; }
+
+/* ---------------------------------------------------------------------------
+   Diskon & Promo
+   --------------------------------------------------------------------------- */
+.kisi-promo > .isian-2 { grid-column: span 2; }
+.promo-status { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef1f4; color: var(--text-muted); }
+.promo-status.berjalan { background: #ecfdf3; color: var(--green); }
+.promo-status.terjadwal { background: #fffbeb; color: #92400e; }
+.promo-tampil { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.promo-tampil li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 10px 14px; border: 1px dashed #A76B2D; border-radius: var(--radius-sm); background: var(--aksen-muda); }
+.promo-tampil .muted { font-size: 13px; }
+.kisi-promo .isian-tombol { align-items: flex-start; }
+.kisi-promo .isian-tombol button { white-space: nowrap; }
+.seksi-baris .peringatan { margin: 14px 0 0; }

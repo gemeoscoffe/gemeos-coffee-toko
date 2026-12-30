@@ -74,7 +74,7 @@ async function ambil(tabel, kueri) {
 }
 
 async function ambilKatalog() {
-  const [produk, varian, foto, seksi, kategori, produkKategori, zona, setelan] = await Promise.all([
+  const [produk, varian, foto, seksi, kategori, produkKategori, zona, diskon] = await Promise.all([
     ambil('web_produk', 'select=*&order=urutan,nama'),
     ambil('web_varian', 'select=*&order=produk_id,urutan,label_ukuran'),
     ambil('web_foto', 'select=*&order=produk_id,urutan'),
@@ -82,16 +82,17 @@ async function ambilKatalog() {
     ambil('web_kategori', 'select=*&order=urutan,nama'),
     ambil('web_produk_kategori', 'select=*'),
     ambil('web_ongkir_zona', 'select=*&order=urutan,nama'),
-    ambil('web_setelan', 'select=*')
+    ambil('web_diskon', 'select=*&order=id')
   ]);
   // Dulu kunci publishable hanya melihat baris aktif lewat RLS. Sejak dashboard
   // v2 dibuka tanpa login, kunci yang sama melihat semua baris, jadi yang
   // disembunyikan pemilik disaring sendiri lewat RENDER.saringAktif().
-  const peta = {};
-  (setelan || []).forEach(function (x) { peta[x.kunci] = x.nilai; });
-
-  return RENDER.saringAktif({ produk, varian, foto, seksi, kategori, produkKategori,
-           zona, setelan: peta, basisFoto: BASIS_FOTO });
+  //
+  // Promo dihitung sesudahnya, menurut tanggal hari ini di WIB. Promo yang mulai
+  // atau berakhir di tengah malam diterbitkan sendiri oleh jadwal di database
+  // (migrasi 0070 di repo v2), jadi halamannya tidak menunggu tombol Terbitkan.
+  return RENDER.terapkanPromo(RENDER.saringAktif({ produk, varian, foto, seksi, kategori, produkKategori,
+           zona, diskon, basisFoto: BASIS_FOTO }), RENDER.hariWib(Date.now()));
 }
 
 // ---------------------------------------------------------------------------
@@ -118,6 +119,9 @@ function tulis(alamatRelatif, isi) {
 
 // Kategori untuk menu di kepala halaman. Diisi begitu katalog termuat.
 let KATEGORI_MENU = [];
+
+// Promo yang sedang berjalan, untuk pita di atas halaman depan.
+let PROMO_PITA = [];
 
 const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15' +
   '-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475' +
@@ -181,11 +185,11 @@ function kepala(alamat) {
 // Pita berjalan di bawah kepala halaman depan. Isinya digandakan supaya
 // ulangannya tidak terputus; salinannya disembunyikan dari pembaca layar.
 function pita() {
-  const isi = [
+  const isi = PROMO_PITA.map(function (t) { return [t.ikon, '<b>' + RENDER.esc(t.judul) + '</b>']; }).concat([
     ['seduh', 'Disangrai setelah kamu pesan'], ['truk', '<b>KIRIM</b> ke seluruh Indonesia'],
     ['gunung', 'Biji dari lereng Gunung Puntang'], ['label', 'Harga khusus <a href="/reseller/">reseller</a>'],
     ['lencana', 'Bubuk murni 100%']
-  ].map(function (x) { return '<span>' + RENDER.ikon(x[0]) + x[1] + '</span>'; }).join('<i></i>') + '<i></i>';
+  ]).map(function (x) { return '<span>' + RENDER.ikon(x[0]) + x[1] + '</span>'; }).join('<i></i>') + '<i></i>';
   return '<div class="pita"><div class="pita-jalan"><div>' + isi + '</div><div aria-hidden="true" inert>' + isi + '</div>' +
     '<div aria-hidden="true" inert>' + isi + '</div></div></div>\n';
 }
@@ -401,6 +405,7 @@ function jsonldToko(data) {
 async function bangun() {
   const data = Object.assign(await ambilKatalog(), { kenapa: KONTEN.kenapa, artikel: KONTEN.artikel });
   KATEGORI_MENU = RENDER.kategoriDaftar(data);
+  PROMO_PITA = data.promo.map(function (p) { return RENDER.tulisanPromo(data, p); });
   console.log('Katalog: ' + data.produk.length + ' produk, ' + data.varian.length +
               ' varian, ' + data.foto.length + ' foto, ' + (data.seksi || []).length + ' seksi');
 
@@ -560,7 +565,7 @@ async function bangun() {
       return { nama: z.nama, provinsi: z.provinsi || [],
                tarif_per_kg: Number(z.tarif_per_kg), aktif: true };
     }),
-    gratisOngkirDari: (data.setelan || {}).gratis_ongkir_dari || null
+    gratisOngkirDari: data.gratisOngkirDari
   }), 'utf8');
 
   // FAQ: isinya dari web_seksi, disunting pemilik di /admin (2026-12-21).

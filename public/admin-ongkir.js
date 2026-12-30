@@ -13,7 +13,6 @@
  */
 
 let ONGKIR_ZONA = [];
-let ONGKIR_SETELAN = {};
 
 async function loadOngkirPage() {
   const el = document.getElementById('ongkir-table');
@@ -21,13 +20,7 @@ async function loadOngkirPage() {
   el.innerHTML = '<p class="muted">Memuat...</p>';
 
   try {
-    const [zona, setelan] = await Promise.all([
-      sbSelect('web_ongkir_zona', 'select=*&order=urutan,nama'),
-      sbSelect('web_setelan', 'select=*')
-    ]);
-    ONGKIR_ZONA = zona;
-    ONGKIR_SETELAN = {};
-    setelan.forEach(function(s) { ONGKIR_SETELAN[s.kunci] = s.nilai; });
+    ONGKIR_ZONA = await sbSelect('web_ongkir_zona', 'select=*&order=urutan,nama');
     renderOngkir();
   } catch (err) {
     el.innerHTML = '<p class="peringatan">Gagal memuat: ' + esc(err.message) + '</p>';
@@ -42,7 +35,7 @@ function renderOngkir() {
 
   el.innerHTML =
     // Zona hidup bertarif nol adalah gratis ongkir yang tidak disengaja. Kalau
-    // memang ingin gratis, ambang di bawah yang dipakai -- bukan tarif nol,
+    // memang ingin gratis, tempatnya menu Diskon & Promo -- bukan tarif nol,
     // yang tidak terlihat sebagai keputusan dari mana pun.
     (belum.length
       ? '<p class="peringatan">' + belum.length +
@@ -68,10 +61,6 @@ function renderOngkir() {
           (z.aktif ? ' checked' : '') + '> ' + (z.aktif ? 'Dipakai' : 'Tidak dilayani') + '</label></td>' +
       '</tr>';
     }).join('') + '</tbody></table></div>';
-
-  const ambang = ONGKIR_SETELAN.gratis_ongkir_dari;
-  document.getElementById('ongkir-gratis').value =
-    (ambang === null || ambang === undefined) ? '' : String(ambang);
 
   wireOngkir();
 }
@@ -108,30 +97,3 @@ async function simpanZona(id, badan, status) {
     await loadOngkirPage();
   }
 }
-
-async function simpanGratisOngkir() {
-  const status = document.getElementById('ongkir-status');
-  const teks = document.getElementById('ongkir-gratis').value.trim();
-
-  // Kosong berarti tidak ada gratis ongkir sama sekali, bukan gratis mulai nol.
-  const nilai = teks === '' ? null : Number(teks);
-  if (nilai !== null && (!isFinite(nilai) || nilai <= 0)) {
-    tokoStatus(status, false, 'Isi angka rupiah, atau kosongkan kalau tidak ada gratis ongkir.');
-    return;
-  }
-
-  try {
-    await sbWrite('PATCH', 'web_setelan', 'kunci=eq.gratis_ongkir_dari', { nilai: nilai });
-    tokoStatus(status, true, nilai === null
-      ? 'Gratis ongkir dimatikan.'
-      : 'Gratis ongkir mulai belanja ' + fmtRp(nilai) + '.');
-    await loadOngkirPage();
-  } catch (err) {
-    tokoStatus(status, false, err.message);
-  }
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-  const tombol = document.getElementById('ongkir-gratis-simpan');
-  if (tombol) tombol.addEventListener('click', simpanGratisOngkir);
-});

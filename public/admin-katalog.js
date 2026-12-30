@@ -489,8 +489,8 @@ function renderTokoKelola() {
         '<b>SKU</b> harus sama dengan SKU resep &mdash; bukan untuk stok, tapi supaya HPP dan laba pesanan ' +
         'bisa dihitung waktu masuk ke pembukuan. <b>Berat</b> adalah berat kopinya; <b>berat kirim</b> sudah ' +
         'termasuk kemasan dan dipakai menghitung ongkir. <b>Stok</b> diisi tangan: kosongkan kalau tidak ingin ' +
-        'dibatasi, isi 0 kalau habis. <b>Harga coret</b> adalah harga sebelum diskon dan harus lebih ' +
-        'tinggi dari harga jual &mdash; kosongkan kalau tidak sedang diskon. Semua kolom disunting ' +
+        'dibatasi, isi 0 kalau habis. <b>Harga</b> adalah harga normal &mdash; diskon diatur di menu ' +
+        '<b>Diskon &amp; Promo</b>. Semua kolom disunting ' +
         'langsung di barisnya dan tersimpan begitu kotaknya ditinggalkan.</p>' +
       renderTokoVarianForm(p) +
       '<div id="toko-varian-table" class="jarak-atas">' + renderTokoVarianTable(p) + '</div>' +
@@ -578,7 +578,6 @@ function renderTokoVarianForm() {
     kotak('toko-v-ukuran', 'Ukuran', ' placeholder="mis. 200 g"') +
     kotak('toko-v-sku', 'SKU', ' placeholder="mis. 30200"') +
     kotak('toko-v-harga', 'Harga (Rp)', ' type="number"') +
-    kotak('toko-v-coret', 'Harga coret (Rp)', ' type="number"') +
     kotak('toko-v-stok', 'Stok', ' type="number" min="0" placeholder="&infin;"') +
     kotak('toko-v-berat', 'Berat (g)', ' type="number"') +
     kotak('toko-v-beratkirim', 'Berat kirim (g)', ' type="number"') +
@@ -597,6 +596,14 @@ function inputVarian(v, kolom, tipe, tambahan) {
     (tambahan || '') + '>';
 }
 
+// Harga di sini harga normal. Kalau ukurannya sedang diskon, yang dilihat
+// pembeli lain, dan itu disebut di bawah kotaknya supaya angka di sini tidak
+// disangka belum tersimpan. Hitungannya di admin-diskon.js.
+function catatanHargaDiToko(v) {
+  const jadi = typeof hargaDiToko === 'function' ? hargaDiToko(v) : null;
+  return jadi === null ? '' : '<div class="muted kecil">di toko ' + fmtRp(jadi) + '</div>';
+}
+
 function renderTokoVarianTable(p) {
   const rows = tokoVarianDari(p.id);
   if (rows.length === 0) return '<p class="muted">Belum ada varian. Produk tanpa varian tidak bisa ditampilkan di toko.</p>';
@@ -613,7 +620,7 @@ function renderTokoVarianTable(p) {
   // kotak -- lebar kotaknya juga diatur di sana, bukan di sini.
   return '<div class="table-scroll"><table class="tabel-varian"><thead><tr>' +
     '<th class="num">Urutan</th><th>SKU</th><th>Ukuran</th><th class="num">Berat</th><th class="num">Berat Kirim</th>' +
-    '<th class="num">Harga</th><th class="num">Coret</th><th class="num">Stok</th><th>Aktif</th><th class="num">Aksi</th>' +
+    '<th class="num">Harga</th><th class="num">Stok</th><th>Aktif</th><th class="num">Aksi</th>' +
     '</tr></thead><tbody>' +
     rows.map(function(v) {
       return '<tr><td class="num v-urutan" data-label="Urutan">' + inputVarian(v, 'urutan', 'number') + '</td>' +
@@ -623,9 +630,7 @@ function renderTokoVarianTable(p) {
           (v.label_giling ? ' <span class="muted">&middot; ' + esc(v.label_giling) + '</span>' : '') + '</td>' +
         '<td class="num v-berat" data-label="Berat (g)">' + inputVarian(v, 'berat_g', 'number') + '</td>' +
         '<td class="num v-kirim" data-label="Berat kirim (g)">' + inputVarian(v, 'berat_kirim_g', 'number') + '</td>' +
-        '<td class="num v-harga" data-label="Harga (Rp)">' + inputVarian(v, 'harga', 'number') + '</td>' +
-        '<td class="num v-coret" data-label="Harga coret">' + inputVarian(v, 'harga_coret', 'number',
-          ' placeholder="&ndash;" title="Harga sebelum diskon, dicoret di toko. Kosongkan kalau tidak sedang diskon."') + '</td>' +
+        '<td class="num v-harga" data-label="Harga (Rp)">' + inputVarian(v, 'harga', 'number') + catatanHargaDiToko(v) + '</td>' +
         '<td class="num v-stok" data-label="Stok"><input class="toko-v-stok" type="number" min="0" data-id="' + v.id + '" ' +
           'value="' + (v.stok === null || v.stok === undefined ? '' : v.stok) + '" ' +
           'placeholder="&infin;" title="Kosongkan kalau tidak ingin dibatasi"></td>' +
@@ -762,17 +767,6 @@ async function tambahTokoVarian(produkId) {
   if (!beratKirim || beratKirim <= 0) { tokoStatus(status, false, 'Berat kirim harus lebih dari 0.'); return; }
   if (!harga || harga <= 0) { tokoStatus(status, false, 'Harga harus lebih dari 0.'); return; }
 
-  // Aturan yang sama dengan suntingan di tabel (KOLOM_VARIAN): harga coret
-  // adalah harga sebelum diskon, jadi harus di atas harga jual. Dulu formulir
-  // ini tidak memeriksanya, dan varian baru bisa langsung tersimpan dengan
-  // harga coret yang lebih kecil.
-  const coret = angka('coret');
-  if (coret !== null && !(coret > harga)) {
-    tokoStatus(status, false, 'Harga coret harus lebih tinggi dari harga jual -- itu harga sebelum diskon. ' +
-      'Kosongkan kalau varian ini tidak sedang diskon.');
-    return;
-  }
-
   try {
     await sbWrite('POST', 'web_varian', '', {
       produk_id: produkId,
@@ -781,11 +775,10 @@ async function tambahTokoVarian(produkId) {
       berat_g: berat,
       berat_kirim_g: beratKirim,
       harga: harga,
-      harga_coret: coret,
       stok: angka('stok'),
       urutan: tokoVarianDari(produkId).length
     });
-    ['sku', 'ukuran', 'berat', 'beratkirim', 'harga', 'coret', 'stok'].forEach(function(s) {
+    ['sku', 'ukuran', 'berat', 'beratkirim', 'harga', 'stok'].forEach(function(s) {
       document.getElementById('toko-v-' + s).value = '';
     });
     document.getElementById('toko-v-beratkirim').dataset.diubah = '';
@@ -835,19 +828,14 @@ async function setTokoVarianStok(id, teks) {
 //
 // Yang dijaga bukan bentuk datanya -- database sudah menolak yang salah tipe --
 // melainkan nilai yang sah menurut database tapi salah menurut toko: harga nol,
-// berat nol, SKU kosong yang memutus hubungan ke HPP, dan `harga_coret` di
-// bawah `harga`, yang membuat toko menampilkan harga asli dicoret oleh angka
-// yang lebih kecil lengkap dengan tanda "Diskon" -- terbaca seperti harga naik.
-// Itu persis yang terjadi pada tiga varian premium 21 Agustus 2026, waktu yang
-// terisi di sana adalah harga offline.
+// berat nol, dan SKU kosong yang memutus hubungan ke HPP.
 const KOLOM_VARIAN = {
   urutan:       { angka: true, kosong: false, min: 0,  nama: 'Urutan' },
   sku:          { angka: false, kosong: false,          nama: 'SKU' },
   label_ukuran: { angka: false, kosong: false,          nama: 'Ukuran' },
   berat_g:      { angka: true, kosong: false, lebihDari: 0, nama: 'Berat' },
   berat_kirim_g:{ angka: true, kosong: false, lebihDari: 0, nama: 'Berat kirim' },
-  harga:        { angka: true, kosong: false, lebihDari: 0, nama: 'Harga' },
-  harga_coret:  { angka: true, kosong: true,  lebihDari: 0, nama: 'Harga coret' }
+  harga:        { angka: true, kosong: false, lebihDari: 0, nama: 'Harga' }
 };
 
 async function setTokoVarianKolom(id, kolom, teks) {
@@ -876,17 +864,6 @@ async function setTokoVarianKolom(id, kolom, teks) {
     if (kolom === 'urutan') nilai = Math.floor(nilai);
   } else {
     nilai = bersih;
-  }
-
-  // Harga coret adalah harga sebelum diskon, jadi harus di atas harga yang
-  // dibayar. Diperiksa dari dua arah karena keduanya bisa yang baru diketik.
-  if (v) {
-    const harga = kolom === 'harga' ? nilai : Number(v.harga);
-    const coret = kolom === 'harga_coret' ? nilai : (v.harga_coret === null ? null : Number(v.harga_coret));
-    if (coret !== null && coret !== undefined && harga !== null && coret <= harga) {
-      return gagal('Harga coret harus lebih tinggi dari harga jual -- itu harga sebelum diskon. ' +
-                   'Kosongkan kalau varian ini tidak sedang diskon.');
-    }
   }
 
   if (v && String(v[kolom] === null || v[kolom] === undefined ? '' : v[kolom]) === String(nilai === null ? '' : nilai)) return;

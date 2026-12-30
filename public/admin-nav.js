@@ -15,7 +15,8 @@
 
 const HALAMAN_ADMIN = {
   produk:  { judul: 'Produk & Varian',  sub: 'Yang dijual, ukurannya, harganya, stoknya, fotonya' },
-  ongkir:  { judul: 'Ongkos Kirim',     sub: 'Tarif per zona dan ambang gratis ongkir' },
+  diskon:  { judul: 'Diskon & Promo',   sub: 'Diskon harga, gratis ongkir, dan tulisannya di toko' },
+  ongkir:  { judul: 'Ongkos Kirim',     sub: 'Tarif per zona' },
   depan:   { judul: 'Halaman Depan',    sub: 'Spanduk, alasan, cerita, testimoni dan alamat' },
   tentang: { judul: 'Tentang Kami',     sub: 'Isi halaman /tentang/' },
   faq:     { judul: 'FAQ',              sub: 'Tanya-jawab di halaman /faq/' }
