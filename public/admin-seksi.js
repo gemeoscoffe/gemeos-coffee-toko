@@ -59,7 +59,8 @@ const SEKSI_BENTUK = {
   'home/spanduk': {
     nama: 'Spanduk utama',
     catatan: 'Menyusul spanduk pertama di barisan yang sama, yang bergeser sendiri tiap 6 detik. Ukuran yang pas ' +
-      '<b>2 banding 1</b>, misalnya 1600 x 800 piksel; bentuk lain tetap tampil utuh, hanya diberi tepi gelap. ' +
+      '<b>2 banding 1</b>, misalnya 1600 x 800 piksel. Di laptop spanduknya selebar halaman dan <b>seperlima ' +
+      'bagian bawah gambarnya terpotong</b>, jadi taruh logo dan tulisan di atasnya; di HP tampil utuh. ' +
       '<b>Keterangan gambar wajib diisi.</b> Tulisan di dalam gambar tidak terbaca Google maupun pembaca layar, ' +
       'jadi tulis di situ apa yang tertulis di gambarnya.',
     banyak: true,

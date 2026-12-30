@@ -99,7 +99,7 @@ function halamanProduk(isiAwal) {
       klik() { this._klik.forEach(function (fn) { fn.call(this, {}); }, this); },
       querySelector() { return null; }, querySelectorAll() { return []; } };
   };
-  const ukuran = tombol({ varian: '6', harga: '66000', coret: '', habis: 'false', hargaBiji: '97000' }, '250 g Original');
+  const ukuran = tombol({ varian: '6', harga: '66000', coret: '', habis: 'false', hargaBiji: '97000', coretBiji: '110000' }, '250 g Original');
   const giling = tombol({}, 'Biji');
   const e = {
     'opsi-ukuran': Object.assign(tombol(), { querySelector() { return ukuran; } }),
@@ -149,4 +149,13 @@ test('Beli Langsung sesudah + Keranjang tidak menggandakan jumlahnya', function 
   h.e['beli-langsung'].klik();
   assert.deepStrictEqual(h.isi(), [{ v: 6, q: 2, g: 'Biji' }]);
   assert.strictEqual(h.ctx.location.href, '/keranjang/');
+});
+
+test('harga coret mengikuti yang ditagih: milik Premium saat biji, milik Original saat digiling', function () {
+  const h = halamanProduk();
+  h.ctx.perbaruiHargaProduk();
+  assert.match(h.e['harga-tampil'].innerHTML, /Rp97\.000<\/b><s>Rp110\.000<\/s>/);
+  h.giling.textContent = 'Gilingan Halus';
+  h.ctx.perbaruiHargaProduk();
+  assert.doesNotMatch(h.e['harga-tampil'].innerHTML, /<s>/);
 });

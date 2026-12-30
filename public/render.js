@@ -231,6 +231,9 @@
     const diskon = varian.some(function (v) { return coretSah(v) !== null; });
     const habis = produkHabis(data, p);
     const harga = varian.map(function (v) { return Math.round(Number(v.harga)); });
+    // Harga lama hanya milik ukuran yang harganya tertulis di kartu. Coretan
+    // ukuran lain di sebelahnya membuat potongannya terlihat jauh lebih besar.
+    const coret = coretSah(varian.find(function (v) { return Number(v.harga) === hargaTerendah(data, p); }));
 
     return '' +
       '<a class="kartu" href="/produk/' + esc(p.slug) + '/" data-cari="' + esc(kataCari(data, p)) +
@@ -245,7 +248,7 @@
           '<h3>' + esc(p.nama) + '</h3>' +
           (harga.length
             ? '<p class="harga">' + (Math.min.apply(null, harga) !== Math.max.apply(null, harga) ? '<small>mulai</small> ' : '') +
-              '<b>' + rp(hargaTerendah(data, p)) + '</b></p>'
+              '<b>' + rp(hargaTerendah(data, p)) + '</b>' + (coret ? ' <s>' + rp(coret) + '</s>' : '') + '</p>'
             : '') +
         '</div>' +
       '</a>';
@@ -558,7 +561,7 @@
     const s = seksiSatu(data, 'home', 'hero');
     const baris = seksiDari(data, 'home', 'spanduk').concat(seksiDari(data, 'home', 'spanduk-geser'))
       .filter(function (x) { return x.foto_path; });
-    const UKUR = '(max-width: 760px) 94vw, 620px';
+    const UKUR = '(max-width: 760px) 94vw, 1231px';
     const foto = gambarSeksi(data, s, 800, UKUR, '', true);
 
     const hero = '<div class="slide slide-hero">' + foto +
@@ -578,6 +581,16 @@
           : '<div class="slide">' + gambar + '</div>';
       }).join('')) +
     '</div></section>';
+  }
+
+  // Kotak spanduk di layar lebar 2,6 banding 1 (lihat .slide di etalase.css).
+  // Gambar 2 banding 1 dipotong atas-bawahnya, seperti yang diminta pemilik.
+  // Yang jauh lebih lebar akan kehilangan huruf di kiri-kanan, dan yang hampir
+  // persegi kehilangan separuh isinya, jadi keduanya ditampilkan utuh.
+  function spandukUtuh(lebar, tinggi) {
+    if (!(lebar > 0 && tinggi > 0)) return false;
+    const bentuk = lebar / tinggi;
+    return bentuk > 2.75 || bentuk < 1.75;
   }
 
   // Posisi gulir spanduk berikutnya tiap kali jamnya berdetak (diminta pemilik
@@ -942,7 +955,7 @@
 
   function hargaAwal(daftarVarian, pertama, giling) {
     const premium = premiumAwal(daftarVarian, pertama, giling);
-    const coret = premium ? null : coretSah(pertama);
+    const coret = coretSah(premium || pertama);
     return '<p class="harga-besar" id="harga-tampil">' +
       '<b>' + rp(hargaPilihan(daftarVarian, pertama, giling)) + '</b>' +
       (coret ? '<s>' + rp(coret) + '</s>' : '') +
@@ -1378,7 +1391,7 @@
       const premium = pasanganPremium(varian, v);
       return '<button type="button" data-varian="' + v.id + '" data-harga="' + v.harga +
         '" data-coret="' + (coretSah(v) || '') + '" data-habis="' + varianHabis(v) +
-        (premium ? '" data-harga-biji="' + premium.harga : '') +
+        (premium ? '" data-harga-biji="' + premium.harga + '" data-coret-biji="' + (coretSah(premium) || '') : '') +
         '" aria-pressed="' + (v === pertama) + '"' + (varianHabis(v) ? ' disabled' : '') + '>' +
         esc(v.label_ukuran) + '</button>';
     }).join('');
@@ -1465,7 +1478,8 @@
     kategoriProduk: kategoriProduk,
     seksiDari: seksiDari, seksiSatu: seksiSatu, seksiTerisi: seksiTerisi,
     beranda: beranda, shop: shop, tentang: tentang, produk: produk,
-    spandukUtama: spandukUtama, kategoriBeranda: kategoriBeranda, kartuKategori: kartuKategori,
+    spandukUtama: spandukUtama,
+    spandukUtuh: spandukUtuh, kategoriBeranda: kategoriBeranda, kartuKategori: kartuKategori,
     kenapaBeranda: kenapaBeranda, semuaProduk: semuaProduk, ceritaBeranda: ceritaBeranda,
     artikelDaftar: artikelDaftar, artikelHalaman: artikelHalaman, menitBaca: menitBaca,
     fotoArtikel: fotoArtikel, blokTulisan: blokTulisan,

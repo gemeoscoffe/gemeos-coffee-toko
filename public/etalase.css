@@ -17,6 +17,7 @@
   --tinta:  #111111;
   --kabut:  #666666;
   --garis:  #E8E8E8;
+  --logo:   #6A4014;        /* cokelat dari berkas logo */
   --oranye: #E87D55;
   --oranye-tua: #D86B42;
   --oranye-muda: #FDF1EC;
@@ -41,6 +42,7 @@
 
 :root[data-tema="gelap"] {
   --kertas: #151B21;
+  --logo:   #F7F3EC;
   --alas:   #0E1317;
   --kartu:  #1C242B;
   --naik:   #232C34;
@@ -128,9 +130,12 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 /* --- Kepala --- */
 .bar { position: sticky; top: 0; z-index: 40; background: var(--kertas); border-bottom: 1px solid var(--garis); }
 .bar .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
-.merek { display: flex; flex: none; align-items: center; gap: 9px; text-decoration: none; font-weight: 800; font-size: 17px; line-height: 1; letter-spacing: -.02em; }
+.merek { display: flex; flex: none; align-items: center; gap: 10px; text-decoration: none; }
 .merek img { height: 42px; width: auto; }
-.merek small { display: block; font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; margin-top: 4px; color: var(--oranye); }
+/* Tulisan "GEMEOS COFFEE" dipotong dari berkas logo pemilik, bukan diketik ulang
+   dengan huruf yang mirip. Dipakai sebagai topeng supaya warnanya bisa ikut mode
+   gelap: cokelat logo di latar putih, krem di latar gelap. */
+.merek-tulis { width: 158px; aspect-ratio: 361 / 36; background: var(--logo); -webkit-mask: url(/tulisan-logo.webp) center / contain no-repeat; mask: url(/tulisan-logo.webp) center / contain no-repeat; }
 .menu-kategori { position: relative; }
 .menu-kategori > summary { display: flex; align-items: center; gap: 10px; padding: 10px 4px; list-style: none; cursor: pointer; font-weight: 500; }
 .menu-kategori > summary::-webkit-details-marker { display: none; }
@@ -184,18 +189,30 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 
 /* --- Spanduk --- */
 .spanduk-utama { background: var(--kertas); padding: 24px 0 0; }
-.slide { position: relative; width: calc((100% - 16px) / 2); aspect-ratio: 2 / 1; border-radius: 12px; overflow: hidden; background: #16110D; }
-/* contain, bukan cover: hampir semua spanduk memuat tulisan sampai ke tepinya,
-   dan memotongnya berarti memotong tulisannya. */
-.slide > img { width: 100%; height: 100%; object-fit: contain; }
-.slide-hero > img { object-fit: cover; }
+/* Satu spanduk selebar halaman. Gambar pemilik 2 banding 1 dan bertulisan;
+   2,6 banding 1 dengan potongan 11% dari atas dipilih karena di situ logo, judul
+   dan kalimat kelima spanduknya masih utuh. Yang terpotong pita bawahnya. Lebih
+   tipis dari ini mulai memotong huruf. Di HP gambarnya tampil utuh. */
+.slide { position: relative; width: 100%; aspect-ratio: 2.6 / 1; border-radius: 12px; overflow: hidden; background: #16110D; }
+.slide > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 11%; }
+.slide-hero > img { object-position: 50% 50%; }
+.slide.utuh::before { content: ""; position: absolute; inset: -40px; background: var(--foto) center / cover; filter: blur(26px) brightness(.7); }
+.slide.utuh > img { position: relative; object-fit: contain; object-position: 50% 50%; }
+/* Panahnya di tepi luar supaya tidak menindih tulisan, dan baru muncul saat
+   kursor di atas spanduk. Titik di kanan karena tulisannya selalu di kiri. */
+.spanduk-geser .geser-panah { transition: opacity .15s; }
+.spanduk-geser .geser-panah.kiri { left: -16px; }
+.spanduk-geser .geser-panah.kanan { right: -16px; }
+@media (hover: hover) {
+  .spanduk-geser:not(:hover):not(:focus-within) .geser-panah { opacity: 0; }
+}
 .slide-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 8, 6, .82), rgba(10, 8, 6, .35) 62%, rgba(10, 8, 6, .1)); }
-.slide-teks { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 0 8%; color: #fff; }
+.slide-teks { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 0 5.5%; color: #fff; }
 .slide-teks span { font-size: 13px; font-weight: 600; color: #F3C3AE; }
-.slide-teks h1 { font-size: clamp(24px, 3.4vw, 44px); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; }
-.slide-teks p { margin: 0 0 12px; font-size: 16px; }
+.slide-teks h1 { font-size: clamp(30px, 4.7vw, 60px); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; }
+.slide-teks p { margin: 0 0 14px; font-size: 18px; }
 .slide-teks .tombol { padding: 10px 20px; font-size: 14px; }
-.titik { position: absolute; left: 16px; bottom: 14px; z-index: 2; display: flex; gap: 6px; }
+.titik { position: absolute; right: 18px; bottom: 16px; z-index: 2; display: flex; gap: 6px; }
 .titik button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: rgba(255, 255, 255, .55); transition: width .2s; }
 .titik button[aria-current="true"] { width: 22px; background: #fff; }
 
@@ -306,6 +323,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .harga { margin: 5px 0 0; color: var(--oranye); }
 .harga b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
 .harga small { font-size: 12px; font-weight: 500; }
+.harga s { color: var(--kabut); font-size: 13px; }
 
 /* --- Artikel --- */
 .artikel { background: var(--kertas); padding: 48px 0; }
@@ -666,11 +684,12 @@ body:has(.hal-produk) { background: var(--kertas); }
   .bar-aksi { gap: 4px; }
 
   .spanduk-utama { padding-top: 12px; }
-  .slide { width: 100%; }
+  .slide { aspect-ratio: 2 / 1; }
+  .slide:not(.slide-hero) > img { object-fit: contain; }
   .slide-teks h1 { font-size: 25px; }
   .slide-teks p { margin-bottom: 8px; font-size: 14px; }
   .slide-teks .tombol { padding: 8px 16px; font-size: 13px; }
-  .titik { left: auto; right: 14px; bottom: 11px; }
+  .titik { right: 14px; bottom: 11px; }
   .geser-panah { display: none; }
 
   .ktg { padding-top: 12px; }

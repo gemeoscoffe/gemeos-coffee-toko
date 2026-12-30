@@ -156,7 +156,7 @@ function bilahJanji() {
 function kepala(alamat) {
   return '<header class="bar"><div class="wrap">' +
     '<a class="merek" href="/" aria-label="Gemeos Coffee, ke halaman depan">' +
-      '<img src="/logo.webp" alt="" width="108" height="128"><span>Gemeos<small>Coffee</small></span></a>' +
+      '<img src="/logo.webp" alt="" width="108" height="128"><span class="merek-tulis"></span></a>' +
     '<details class="menu-kategori"><summary>' + RENDER.ikon('kisi') + '<span>Kategori</span></summary>' +
       '<nav class="menu-isi" aria-label="Kategori"><a href="/shop/"><span class="bulat">' + RENDER.ikon('biji') + '</span>Semua Kopi</a>' +
         KATEGORI_MENU.map(function (k) {

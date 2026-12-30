@@ -217,3 +217,58 @@ test('produk habis tidak menawarkan tombol beli apa pun', function () {
   assert.doesNotMatch(html, /id="tambah-keranjang"|id="beli-langsung"/);
   assert.match(html, /Stok habis/);
 });
+
+// ---------------------------------------------------------------------------
+// Satu spanduk selebar layar (diminta pemilik 30 Desember 2026)
+// ---------------------------------------------------------------------------
+
+// Spanduk kini selebar isi halaman. Kalau sizes masih menyebut separuhnya,
+// peramban mengambil berkas 800 piksel dan menariknya jadi 1231 -- buram, tanpa
+// galat apa pun.
+test('foto spanduk diminta selebar halaman, bukan separuhnya', function () {
+  const html = RENDER.spandukUtama(data({ seksi: [
+    seksi({ blok: 'hero', judul: 'Toko', foto_path: 's/1', foto_lebar: [400, 800, 1600] }),
+    seksi({ blok: 'spanduk', foto_path: 's/2', foto_lebar: [400, 800, 1600] })
+  ] }));
+  assert.strictEqual(hitung(html, /sizes="\(max-width: 760px\) 94vw, 1231px"/g), 2);
+});
+
+// Yang dipotong hanya bentuk yang memang dirancang untuk dipotong. Spanduk
+// 1080 x 300 yang dipaksa memenuhi kotak kehilangan huruf di kiri dan kanannya,
+// dan gambar persegi kehilangan hampir semuanya.
+test('spanduk yang terlalu lebar atau terlalu tinggi ditampilkan utuh, yang 2 banding 1 dipotong', function () {
+  assert.strictEqual(RENDER.spandukUtuh(1600, 800), false);
+  assert.strictEqual(RENDER.spandukUtuh(1600, 615), false, 'pas dengan kotaknya');
+  assert.strictEqual(RENDER.spandukUtuh(1080, 300), true);
+  assert.strictEqual(RENDER.spandukUtuh(800, 800), true);
+  assert.strictEqual(RENDER.spandukUtuh(0, 0), false, 'gambarnya belum terbaca');
+});
+
+// ---------------------------------------------------------------------------
+// Diskon
+// ---------------------------------------------------------------------------
+
+// "Biji" adalah gilingan pertama, jadi itulah yang tertekan waktu halamannya
+// dibuka, dan harganya harga Premium. Dulu harga coret Premium tidak ikut:
+// diskonnya baru kelihatan setelah pembeli memilih gilingan lain.
+test('harga coret Premium ikut tampil untuk Original yang dipesan biji', function () {
+  const d = data({ varian: [
+    { id: 5, produk_id: 1, label_ukuran: '200 g Original', harga: 52000, harga_coret: 58000, stok: null },
+    { id: 32, produk_id: 1, label_ukuran: '200 g Premium', harga: 73000, harga_coret: 81000, stok: null }
+  ] });
+  const html = RENDER.produk(d, d.produk[0]);
+  assert.match(html, /id="harga-tampil"><b>Rp73\.000<\/b><s>Rp81\.000<\/s>/);
+  assert.match(html, /data-varian="5"[^>]*data-harga-biji="73000" data-coret-biji="81000"/);
+});
+
+test('kartu katalog mencoret harga lama ukuran termurahnya, dan diam kalau yang termurah tidak diskon', function () {
+  const d = data();
+  d.varian[0].harga_coret = 65000;
+  const kartuArabika = function () { return RENDER.shop(d).match(/<a class="kartu" href="\/produk\/arabika\/"[\s\S]*?<\/a>/)[0]; };
+  assert.match(kartuArabika(), /<b>Rp58\.000<\/b> <s>Rp65\.000<\/s>/);
+  d.varian[0].harga_coret = null;
+  d.varian[1].harga_coret = 200000;
+  const html = kartuArabika();
+  assert.match(html, /Diskon/);
+  assert.doesNotMatch(html, /<s>/, 'coret 1 kg di sebelah harga 200 g menyesatkan');
+});

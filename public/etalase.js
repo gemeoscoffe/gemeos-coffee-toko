@@ -37,7 +37,7 @@
       if (!b) return;
       const gEl = document.querySelector('#opsi-giling button[aria-pressed="true"]');
       const biji = !!(gEl && /^\s*biji/i.test(gEl.textContent) && b.dataset.hargaBiji);
-      const coret = biji ? '' : b.dataset.coret;
+      const coret = biji ? b.dataset.coretBiji : b.dataset.coret;
       hargaTampil.innerHTML = '<b>' + rp(biji ? b.dataset.hargaBiji : b.dataset.harga) + '</b>' +
         (coret ? '<s>' + rp(coret) + '</s>' : '') +
         (biji ? '<span class="plat">Biji utuh &middot; harga Premium</span>' : '');
@@ -287,8 +287,8 @@
     perbarui();
   });
 
-  // Titik di sudut spanduk: satu per perhentian, bukan satu per gambar. Di
-  // layar lebar dua gambar tampil sekaligus, jadi perhentiannya lebih sedikit.
+  // Titik di sudut spanduk: satu per perhentian. Dihitung dari barisannya, bukan
+  // dari jumlah gambar, supaya tetap benar kalau nanti tampil lebih dari satu.
   function pasangTitik(kotak, rel, langkah) {
     const wadah = document.createElement('div');
     wadah.className = 'titik';
@@ -327,6 +327,21 @@
   // supaya spanduk tidak melompat tepat setelah digeser sendiri. Pembeli yang
   // memilih "kurangi gerakan" di perangkatnya tidak mendapat pergantian
   // otomatis sama sekali.
+  // Bentuk gambarnya baru diketahui setelah termuat -- database hanya menyimpan
+  // lebarnya. Yang tidak cocok dipotong ditampilkan utuh, dan sisa kotaknya
+  // diisi gambar yang sama yang diburamkan.
+  if (typeof RENDER !== 'undefined') {
+    document.querySelectorAll('.spanduk-geser .slide:not(.slide-hero) > img').forEach(function (img) {
+      function periksa() {
+        const utuh = RENDER.spandukUtuh(img.naturalWidth, img.naturalHeight);
+        img.parentNode.classList.toggle('utuh', utuh);
+        if (utuh) img.parentNode.style.setProperty('--foto', 'url("' + img.currentSrc + '")');
+      }
+      img.addEventListener('load', periksa);
+      if (img.complete) periksa();
+    });
+  }
+
   const JEDA_SPANDUK = 6000;
   const kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.geser.spanduk-geser').forEach(function (kotak) {
