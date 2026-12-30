@@ -69,8 +69,9 @@ const halaman = [
       { p: 'Pada Sabtu, Minggu, dan hari libur nasional tidak ada penyerahan ke kurir.' },
 
       { h: 'Ekspedisi dan jangkauan' },
-      { p: 'Kami mengirim ke seluruh Indonesia. Ongkir dihitung dari kota tujuan dan berat paket, ' +
-           'lalu kami sebutkan di WhatsApp bersama pilihan kurirnya, sebelum kamu membayar.', gratisOngkir: true },
+      { p: 'Kami mengirim ke seluruh Indonesia. Ongkir dihitung dari daerah tujuan dan berat paket, ' +
+           'dan langsung terlihat begitu kamu mengisi alamat pengiriman. Kalau kamu memesan lewat ' +
+           'chat, kami sebutkan di WhatsApp sebelum kamu membayar.', gratisOngkir: true },
       { p: 'Nomor resi kami kirim lewat WhatsApp, di chat yang sama dengan waktu memesan, begitu ' +
            'paket diserahkan ke kurir.' },
 
@@ -142,7 +143,7 @@ const halaman = [
            'terlanjur masuk dengan harga itu, dan uang yang sudah dibayar dikembalikan penuh.' },
 
       { h: '3. Memesan tanpa akun' },
-      { p: 'Kamu tidak perlu mendaftar untuk memesan. Pesanan dikirim lewat WhatsApp, dan data yang ' +
+      { p: 'Kamu tidak perlu mendaftar untuk memesan. Pesanan dikirim ke kami lewat WhatsApp, dan data yang ' +
            'kamu kirim di sana - nama, nomor telepon, dan alamat - hanya dipakai untuk memproses dan ' +
            'mengirim pesanan itu.' },
       { p: 'Pastikan alamat dan nomor telepon terisi benar. Pesanan yang gagal terkirim karena ' +
@@ -150,8 +151,8 @@ const halaman = [
 
       { h: '4. Harga dan pembayaran' },
       { p: 'Harga yang tertera adalah harga akhir per kemasan, belum termasuk ongkos kirim. Ongkos ' +
-           'kirim, total yang harus dibayar, dan cara pembayarannya kami sebutkan di WhatsApp sebelum ' +
-           'kamu membayar.', gratisOngkir: true },
+           'kirim terlihat waktu kamu mengisi alamat pengiriman. Total yang harus dibayar dan cara ' +
+           'pembayarannya kami pastikan di WhatsApp sebelum kamu membayar.', gratisOngkir: true },
       { p: 'Pesanan diproses setelah pembayaran diterima. Pesanan yang belum dibayar sampai batas ' +
            'waktu yang kami sebutkan di WhatsApp kami anggap batal, dan stoknya kembali tersedia untuk ' +
            'pembeli lain.' },
@@ -215,12 +216,12 @@ const halaman = [
     judul: 'Kebijakan Privasi',
     ringkas: 'Data apa yang Gemeos Coffee kumpulkan, untuk apa dipakai, dan hakmu atas data itu.',
     blok: [
-      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 25 Desember 2026.' },
+      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 31 Desember 2026.' },
 
       { h: 'Data yang kami kumpulkan' },
       { ul: [
         'Nama, nomor telepon, dan alamat pengiriman yang kamu kirim saat memesan lewat WhatsApp',
-        'Alamat email, hanya kalau kamu menghubungi kami lewat email',
+        'Alamat email, kalau kamu mengisinya waktu memesan atau menghubungi kami lewat email',
         'Rincian pesanan: produk, ukuran, jumlah, dan nilainya',
         'Statistik kunjungan situs yang tidak mengandung identitas'
       ] },
@@ -239,6 +240,8 @@ const halaman = [
       { h: 'Siapa saja yang menerima datamu' },
       { p: 'Hanya pihak yang memang dibutuhkan agar pesananmu sampai: perusahaan ekspedisi menerima ' +
            'nama, alamat, dan nomor teleponmu. Tidak lebih dari itu.' },
+      { p: 'Untuk menghitung ongkir, layanan Biteship menerima kecamatan tujuan dan berat paket, ' +
+           'tanpa nama, nomor telepon, atau alamat lengkapmu.' },
       { p: 'Percakapan pemesanan berlangsung di WhatsApp, jadi pesan yang kamu kirim di sana juga ' +
            'tunduk pada kebijakan privasi WhatsApp.' },
 
@@ -253,8 +256,9 @@ const halaman = [
 
       { h: 'Cookie dan statistik kunjungan' },
       { p: 'Situs ini memakai Cloudflare Web Analytics, yang menghitung kunjungan tanpa cookie dan ' +
-           'tanpa membentuk profil pengunjung. Keranjang belanjamu disimpan di peramban sendiri, ' +
-           'bukan di server kami, dan hilang saat kamu membersihkan data peramban.' }
+           'tanpa membentuk profil pengunjung. Keranjang belanja dan alamat yang kamu isi ' +
+           'disimpan di peramban sendiri, bukan di server kami, dan hilang saat kamu membersihkan ' +
+           'data peramban.' }
     ]
   },
 
@@ -334,7 +338,7 @@ const kenapa = [
   {
     ikon: 'truk', judul: 'Kirim ke Seluruh Indonesia', sub: 'Ke kurir 1–3 hari kerja',
     lencana: 'Kirim seluruh Indonesia',
-    teks: 'Pesanan diserahkan ke kurir dalam 1 sampai 3 hari kerja sejak pembayaran masuk. Ongkirnya kami sebutkan di WhatsApp sebelum kamu membayar.',
+    teks: 'Pesanan diserahkan ke kurir dalam 1 sampai 3 hari kerja sejak pembayaran masuk. Ongkirnya terlihat sebelum kamu membayar.',
     kartu: {
       judul: 'Ke kurir 1–3 hari kerja', kanan: 'Ke seluruh Indonesia',
       langkah: [['dompet', 'Dibayar'], ['api', 'Disangrai'], ['kotak', 'Dikemas'], ['truk', 'Dikirim']]

@@ -220,8 +220,22 @@
     <div class="content hidden" id="page-ongkir">
 
       <div class="card">
+        <h3>Ongkir Otomatis (Biteship)</h3>
+        <p class="card-note">
+          Pembeli memilih kecamatannya di checkout, lalu melihat tarif asli kurir. Tarifnya dihitung dari
+          <b>kode pos asal</b> di bawah, yang tidak ditampilkan di toko. Kurir yang dicentang harus sudah dipasang
+          juga di akun Biteship Anda. Kalau ada <b>gratis ongkir</b>, yang ditanggung toko adalah kurir termurah;
+          pembeli yang memilih kurir lebih mahal membayar selisihnya. Perubahan di kartu ini langsung berlaku,
+          tidak perlu diterbitkan.
+        </p>
+        <div id="biteship-isi"><p class="muted">Memuat...</p></div>
+        <p id="biteship-status" class="status-teks"></p>
+      </div>
+
+      <div class="card">
         <h3>Tarif per Zona</h3>
         <p class="card-note">
+          Cadangan kalau ongkir otomatis mati atau Biteship sedang tidak bisa dihubungi.
           Tarif tetap yang <b>Anda</b> tentukan, bukan tarif asli kurir. Ongkir dihitung
           <b>tarif &times; berat dibulatkan ke atas per kilo</b> &mdash; pesanan 1,2 kg dihitung 2 kg,
           sama seperti cara ekspedisi menagih. Beratnya memakai <b>berat kirim</b> tiap varian, yang sudah

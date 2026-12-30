@@ -553,6 +553,7 @@ body:has(.hal-produk) { background: var(--kertas); }
 .k-total { display: flex; align-items: baseline; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--garis); }
 .k-total b { color: var(--aksen-teks); font-size: 21px; }
 .k-kaki .tombol { border-radius: 8px; }
+.k-lagi { justify-self: center; padding: 4px 8px; color: var(--kabut); font-size: 14px; }
 
 /* ---------------------------------------------------------------------------
    Halaman tulisan, Tentang, testimoni
@@ -597,16 +598,27 @@ body:has(.hal-produk) { background: var(--kertas); }
    Checkout
    --------------------------------------------------------------------------- */
 
-.checkout { padding: 56px 0 80px; }
-.checkout h1 { margin: 10px 0 28px; }
+.checkout { padding: 32px 0 80px; }
+.checkout h1 { margin: 0 0 16px; }
 
-.co-atur { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; }
+/* Tiga langkah di atas formulir. Yang ketiga tidak pernah menyala: sesudah
+   tombolnya ditekan, pembeli sudah berada di WhatsApp. */
+.co-langkah { display: flex; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; font-size: 14px; color: var(--kabut); }
+.co-langkah li { display: flex; align-items: center; gap: 8px; }
+.co-langkah li + li::before { content: ''; width: clamp(12px, 6vw, 72px); height: 1px; background: var(--garis); }
+.co-langkah a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.co-langkah i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--naik); border: 1px solid var(--garis); font-style: normal; font-size: 13px; }
+.co-langkah .kini { color: var(--tinta); font-weight: 700; }
+.co-langkah .kini i { background: var(--aksen); border-color: var(--aksen); color: #fff; }
+.co-langkah .sudah i { background: var(--hijau); border-color: var(--hijau); color: #fff; }
+
+.co-atur { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start; }
+.co-form { padding: 24px; border-radius: 12px; background: var(--kartu); box-shadow: var(--bayang); }
 
 @media (max-width: 900px) {
-  /* Ringkasan pindah ke atas di layar sempit: yang perlu dilihat lebih dulu
-     adalah apa yang dibeli dan berapa totalnya, bukan kolom nama. */
-  .co-atur { grid-template-columns: 1fr; gap: 32px; }
-  .co-samping { order: -1; }
+  /* Ringkasan tetap di bawah formulir: totalnya baru pasti sesudah kecamatan dan
+     kurirnya dipilih, dan tombol kirimnya ada di sana. */
+  .co-atur { grid-template-columns: 1fr; gap: 16px; }
 }
 
 .co-baris { display: flex; flex-wrap: wrap; gap: 18px; }
@@ -637,10 +649,42 @@ body:has(.hal-produk) { background: var(--kertas); }
 .co-kolom.salah input, .co-kolom.salah select, .co-kolom.salah textarea { border-color: var(--merah); }
 .co-galat { margin: 6px 0 0; font-size: 13px; color: var(--merah); }
 
+/* Daftar kecamatan menempel di bawah kotaknya dan menutupi yang di bawahnya,
+   supaya formulirnya tidak naik turun selagi pembeli mengetik. */
+.co-tujuan { position: relative; }
+.co-petunjuk { margin: 6px 0 0; font-size: 13px; color: var(--kabut); }
+.co-saran {
+  position: absolute; z-index: 5; left: 0; right: 0; top: 68px;
+  max-height: 280px; overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: var(--kartu); border: 1px solid var(--garis); border-radius: 8px; box-shadow: var(--bayang-naik);
+}
+.co-area {
+  display: block; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 6px;
+  background: none; color: var(--tinta); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.co-area:hover, .co-area:focus-visible { background: var(--aksen-muda); outline: none; }
+.co-saran-kabar { padding: 10px; font-size: 14px; color: var(--kabut); }
+
+.co-bagian { margin-bottom: 22px; }
+.co-bagian h2 { margin: 0 0 8px; font-size: 16px; }
+.co-kurir { display: grid; gap: 8px; }
+.co-pilih {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--garis); border-radius: 8px; font-size: 14px; cursor: pointer;
+}
+.co-pilih:has(input:checked) { border-color: var(--aksen-teks); background: var(--aksen-muda); }
+.co-pilih:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset: 1px; }
+.co-pilih input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--aksen-ikon); }
+.co-pilih-nama { flex: 1; min-width: 0; }
+.co-pilih-nama small { display: block; margin-top: 2px; font-size: 13px; color: var(--kabut); }
+.co-pilih-harga { text-align: right; white-space: nowrap; }
+.co-pilih-harga s { font-size: 13px; color: var(--kabut); }
+.co-ulang { padding: 0; border: 0; background: none; color: var(--aksen-teks); font: inherit; text-decoration: underline; cursor: pointer; }
+
 .co-samping {
-  background: var(--naik);
-  border: 1px solid var(--garis);
-  border-radius: 6px;
+  background: var(--kartu);
+  box-shadow: var(--bayang);
+  border-radius: 12px;
   padding: 24px;
   position: sticky;
   top: 92px;
@@ -699,7 +743,7 @@ body:has(.hal-produk) { background: var(--kertas); }
   .kg-badan { grid-template-columns: 1fr; }
   .cerita, .cerita-gelap .wrap { grid-template-columns: 1fr; gap: 28px; }
   #keranjang-isi:has(.k-daftar) { grid-template-columns: 1fr; }
-  .k-kaki { position: static; }
+  .k-kaki, .co-samping { position: static; }
 }
 
 /* HP: kotak cari di atas, menu menempel di bawah, barisan digeser jari. */
@@ -715,6 +759,12 @@ body:has(.hal-produk) { background: var(--kertas); }
 
   .spanduk-utama { padding-top: 12px; }
   .slide { aspect-ratio: 2 / 1; }
+  .checkout { padding-top: 20px; }
+  .co-form, .co-samping { padding: 18px 16px; }
+  .co-langkah { gap: 8px; font-size: 13px; }
+  .co-baris { row-gap: 0; }
+  .co-langkah li, .co-langkah a { gap: 6px; }
+  .co-langkah i { flex: none; width: 24px; height: 24px; }
   .slide:not(.slide-hero) > img { object-fit: contain; }
   .slide-teks h1 { font-size: 25px; }
   .slide-teks p { margin-bottom: 8px; font-size: 14px; }

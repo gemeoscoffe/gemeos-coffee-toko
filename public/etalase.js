@@ -536,8 +536,8 @@
       }
     });
 
-    // Beli Langsung memasukkan pilihan ini lalu membuka keranjang, tempat
-    // pesanannya dikirim ke WhatsApp. Isi keranjang yang sudah ada tidak
+    // Beli Langsung memasukkan pilihan ini lalu membuka keranjang, satu tombol
+    // sebelum checkout. Isi keranjang yang sudah ada tidak
     // dibuang: pembeli yang menekannya setelah memilih dua kopi lain tidak
     // sedang membatalkan dua kopi itu. Pilihan yang sama tidak ditambah lagi --
     // orang yang baru menekan + Keranjang ingin melanjutkan, bukan membeli dua
@@ -690,9 +690,205 @@
   const kotakCheckout = document.getElementById('checkout-isi');
   if (kotakCheckout) {
     const KUNCI_ALAMAT = 'alamat-kirim';
-    const KOLOM = ['nama', 'email', 'telepon', 'alamat', 'kota', 'provinsi', 'kode_pos', 'catatan'];
+    const DAERAH = ['area_id', 'kecamatan', 'kota', 'provinsi', 'kode_pos'];
+    const KOLOM = ['nama', 'email', 'telepon', 'alamat', 'catatan', 'area_nama'].concat(DAERAH);
     let KATALOG_CO = null;
     let SENTUH = {};
+
+    // Tarif asli kurir lewat fungsi `ongkir` di Supabase. OTOMATIS mati berarti
+    // checkout memakai tarif per wilayah seperti sebelum kurirnya ada: belum
+    // dipasang, jatah hariannya habis, atau fungsinya tidak menjawab.
+    let OTOMATIS = false;
+    let TARIF = null;
+    let KODE_KURIR = null;
+    let UNTUK = '';          // tujuan dan isi keranjang yang TARIF-nya sedang dipegang
+    let KEADAAN = '';        // '', 'memuat', atau 'gagal'
+    let KABAR_GAGAL = '';
+
+    async function tanyaOngkir(isi) {
+      const batal = new AbortController();
+      const jam = setTimeout(function () { batal.abort(); }, 12000);
+      try {
+        const res = await fetch(kotakCheckout.dataset.ongkir, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(isi), signal: batal.signal
+        });
+        const jawab = await res.json();
+        // Hanya kalimat dari fungsinya yang boleh dibaca pembeli, bukan pesan
+        // galat peramban.
+        if (!res.ok) throw Object.assign(new Error(String(res.status)), { kabar: jawab.pesan, status: res.status });
+        return jawab;
+      } finally { clearTimeout(jam); }
+    }
+
+    function barangKirim() {
+      return bacaKeranjang().map(function (x) { return { v: x.v, q: x.q }; });
+    }
+
+    function kunciTujuan(a) { return a.area_id + JSON.stringify(barangKirim()); }
+
+    async function muatTarif() {
+      const a = isianSekarang();
+      const barang = barangKirim();
+      if (!OTOMATIS || !a.area_id || !barang.length) return;
+      const untuk = kunciTujuan(a);
+      if (untuk === UNTUK && KEADAAN !== 'gagal') return;
+
+      UNTUK = untuk; TARIF = null; KEADAAN = 'memuat';
+      gambarUlang();
+      let hasil = null, sebab = '';
+      try { hasil = await tanyaOngkir({ tugas: 'tarif', area: a.area_id, barang: barang }); }
+      catch (e) { sebab = e.kabar || ''; }
+      // Pembeli yang sudah mengganti kecamatannya tidak boleh menerima tarif
+      // kecamatan yang lama.
+      if (untuk !== UNTUK) return;
+      TARIF = hasil; KEADAAN = hasil ? '' : 'gagal'; KABAR_GAGAL = sebab;
+      gambarUlang();
+    }
+
+    // Tarif kurir gagal dihitung bukan alasan menahan pesanan: tarif wilayahnya
+    // masih bisa disebut, asal provinsinya memang dilayani.
+    function hitung(a) {
+      const dari = KATALOG_CO.gratisOngkirDari;
+      const r = RENDER.ringkasPesanan(KATALOG_CO, bacaKeranjang(), a, KATALOG_CO.zona, dari);
+      if (!OTOMATIS || (KEADAAN === 'gagal' && r.ongkir)) return r;
+      return RENDER.pakaiKurir(r, TARIF, KODE_KURIR, dari);
+    }
+
+    function periksaIsian(a) {
+      return OTOMATIS ? RENDER.periksaTujuan(a) : RENDER.periksaAlamat(a, KATALOG_CO.zona);
+    }
+
+    // Tarif datang sewaktu-waktu, mungkin saat pembeli sedang mengetik kolom
+    // lain. Kursornya dikembalikan ke tempat semula sesudah digambar.
+    function gambarUlang() {
+      const el = document.activeElement;
+      const id = el && el.id;
+      const kurir = el && el.name === 'co-kurir';
+      let letak = null;
+      try { letak = el ? el.selectionStart : null; } catch (e) {}
+      gambarCheckout(periksaIsian(isianSekarang()));
+      const baru = kurir ? document.querySelector('input[name="co-kurir"]:checked') : id && document.getElementById(id);
+      if (!baru || !kotakCheckout.contains(baru)) return;
+      baru.focus({ preventScroll: true });
+      try { if (letak !== null) baru.setSelectionRange(letak, letak); } catch (e) {}
+    }
+
+    function kotakTujuan(a, galat) {
+      return '<div class="co-kolom co-tujuan' + (galat ? ' salah' : '') + '">' +
+        '<label for="co-area_nama">Kecamatan atau kota tujuan</label>' +
+        '<input id="co-area_nama" type="text" autocomplete="off" role="combobox" aria-expanded="false" ' +
+          'aria-controls="co-saran" placeholder="Ketik nama kecamatan, misalnya Coblong" value="' +
+          RENDER.esc(a.area_nama || '') + '">' +
+        '<ul class="co-saran" id="co-saran" hidden></ul>' +
+        (galat ? '<p class="co-galat">' + RENDER.esc(galat) + '</p>'
+               : '<p class="co-petunjuk">Pilih dari daftar yang muncul. Ongkirnya langsung dihitung.</p>') +
+      '</div>';
+    }
+
+    function bagianKurir(r) {
+      const isi = TARIF
+        ? RENDER.daftarKurir(TARIF, KODE_KURIR, r.subtotal, KATALOG_CO.gratisOngkirDari)
+        : '<p class="co-petunjuk">' + (KEADAAN === 'memuat' ? 'Menghitung ongkir...'
+            : KEADAAN !== 'gagal' ? 'Pilih kecamatanmu dulu, lalu pilihan kurirnya muncul di sini.'
+            : RENDER.esc(KABAR_GAGAL || 'Tarif kurir sedang tidak bisa dihitung.') +
+              (r.ongkir ? ' Untuk sementara dipakai tarif wilayah ' + RENDER.esc(r.ongkir.zona) + '.' : '') +
+              ' <button type="button" class="co-ulang" id="co-ulang">Coba lagi</button>') + '</p>';
+      return '<h2>Kurir</h2>' + isi;
+    }
+
+    function pasangTujuan() {
+      const kotak = document.getElementById('co-area_nama');
+      const saran = document.getElementById('co-saran');
+      if (!kotak || !saran) return;
+      let jam = null, ke = 0, daftar = [];
+
+      const buka = function (html) {
+        saran.innerHTML = html;
+        saran.hidden = !html;
+        kotak.setAttribute('aria-expanded', html ? 'true' : 'false');
+      };
+      const pilih = function (a) {
+        const isi = isianSekarang();
+        isi.area_id = a.id; isi.area_nama = a.nama;
+        DAERAH.slice(1).forEach(function (k) { isi[k] = a[k]; });
+        tulisAlamat(isi);
+        kotak.value = a.nama;
+        SENTUH.area = false;
+        // Layanan kilat yang wajar ke kota sebelah bisa sepuluh kali lipat ke
+        // pulau lain, jadi tujuan baru mulai lagi dari yang termurah.
+        KODE_KURIR = null;
+        ke++;
+        // Tombol yang ditekan lewat keyboard ikut hilang bersama daftarnya.
+        if (saran.contains(document.activeElement)) kotak.focus();
+        buka('');
+        muatTarif();
+      };
+
+      kotak.addEventListener('input', function () {
+        const isi = isianSekarang();
+        DAERAH.forEach(function (k) { isi[k] = ''; });
+        tulisAlamat(isi);
+        // Kecamatan yang sedang diganti: tarif lamanya sudah tidak berlaku.
+        if (UNTUK) { UNTUK = ''; TARIF = null; KEADAAN = ''; gambarUlang(); return mulai(); }
+        cari();
+      });
+      // Gambar ulang membuang kotak ini beserta pendengarnya, jadi pencariannya
+      // dilanjutkan oleh kotak yang baru.
+      function mulai() { document.getElementById('co-area_nama').dispatchEvent(new Event('cari')); }
+      kotak.addEventListener('cari', cari);
+
+      function cari() {
+        clearTimeout(jam);
+        const urutan = ++ke;
+        const teks = kotak.value.trim();
+        if (teks.length < 3) { buka(''); return; }
+        jam = setTimeout(async function () {
+          buka('<li class="co-saran-kabar">Mencari...</li>');
+          try { daftar = (await tanyaOngkir({ tugas: 'area', cari: teks })).area || []; }
+          catch (e) {
+            if (urutan !== ke) return;
+            // 400 berarti ketikannya yang belum bisa dicari, bukan layanannya
+            // yang mati.
+            if (e.status === 400) { buka('<li class="co-saran-kabar">' + RENDER.esc(e.kabar) + '</li>'); return; }
+            // Tanpa daftar kecamatan pembeli tidak bisa meneruskan sama sekali,
+            // jadi formulirnya kembali ke tarif wilayah.
+            OTOMATIS = false;
+            gambarUlang();
+            return;
+          }
+          if (urutan !== ke) return;
+          buka(RENDER.daftarArea(daftar) || '<li class="co-saran-kabar">Tidak ketemu. Coba nama kecamatan atau kotanya saja.</li>');
+        }, 450);
+      }
+
+      // Tanpa ini kotaknya kehilangan fokus sebelum kliknya sampai ke tombol.
+      saran.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      saran.addEventListener('click', function (e) {
+        const b = e.target.closest('.co-area');
+        const a = b && daftar.find(function (x) { return x.id === b.dataset.id; });
+        if (a) pilih(a);
+      });
+      kotak.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') buka('');
+        const tombol = saran.querySelectorAll('.co-area');
+        if (!tombol.length || saran.hidden) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); tombol[0].focus(); }
+        if (e.key === 'Enter') { e.preventDefault(); tombol[0].click(); }
+      });
+      saran.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { buka(''); kotak.focus(); return; }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        const li = document.activeElement.closest('li');
+        const tuju = li && (e.key === 'ArrowDown' ? li.nextElementSibling : li.previousElementSibling);
+        if (tuju) tuju.querySelector('button').focus(); else if (e.key === 'ArrowUp') kotak.focus();
+      });
+      const tujuan = kotak.closest('.co-tujuan');
+      tujuan.addEventListener('focusout', function (e) {
+        if (!tujuan.contains(e.relatedTarget)) buka('');
+      });
+    }
 
     function bacaAlamat() {
       try { return JSON.parse(localStorage.getItem(KUNCI_ALAMAT) || '{}') || {}; }
@@ -783,7 +979,7 @@
       }
 
       const a = isianSekarang();
-      const r = RENDER.ringkasPesanan(KATALOG_CO, isi, a, KATALOG_CO.zona, KATALOG_CO.gratisOngkirDari);
+      const r = hitung(a);
       const g = (periksa && periksa.galat) || {};
 
       // Kolom yang belum pernah disentuh tidak dimerahkan. Formulir yang sudah
@@ -797,18 +993,24 @@
               kotakIsian('nama', 'Nama penerima', a.nama, tampil('nama')) +
               kotakIsian('telepon', 'Nomor WhatsApp', a.telepon, tampil('telepon'), { mode: 'tel' }) +
             '</div>' +
-            kotakIsian('email', 'Email', a.email, tampil('email'), { tipe: 'email' }) +
+            kotakIsian('email', 'Email (opsional)', a.email, tampil('email'), { tipe: 'email' }) +
             kotakIsian('alamat', 'Alamat lengkap', a.alamat, tampil('alamat'), { panjang: true }) +
-            '<div class="co-baris">' +
-              kotakIsian('kota', 'Kota atau kabupaten', a.kota, tampil('kota')) +
-              pilihProvinsi(a.provinsi, tampil('provinsi')) +
-              kotakIsian('kode_pos', 'Kode pos', a.kode_pos, tampil('kode_pos'), { mode: 'numeric' }) +
-            '</div>' +
+            (OTOMATIS
+              ? kotakTujuan(a, tampil('area'))
+              : '<div class="co-baris">' +
+                  kotakIsian('kota', 'Kota atau kabupaten', a.kota, tampil('kota')) +
+                  pilihProvinsi(a.provinsi, tampil('provinsi')) +
+                  kotakIsian('kode_pos', 'Kode pos', a.kode_pos, tampil('kode_pos'), { mode: 'numeric' }) +
+                '</div>') +
+            (OTOMATIS ? '<div class="co-bagian">' + bagianKurir(r) + '</div>' : '') +
             kotakIsian('catatan', 'Catatan untuk kami (opsional)', a.catatan, null, { panjang: true }) +
           '</form>' +
           '<aside class="co-samping">' +
             '<h2>Pesananmu</h2>' +
-            barisRingkas(r) +
+            (OTOMATIS && !(KEADAAN === 'gagal' && r.ongkir)
+              ? RENDER.ringkasanKurir(r, KEADAAN === 'memuat' ? 'menghitung...'
+                  : KEADAAN === 'gagal' ? 'belum bisa dihitung' : 'pilih kecamatan dulu')
+              : barisRingkas(r)) +
             (r.baris.some(function (b) { return b.lebihStok; })
               ? '<p class="co-galat">Ada barang yang jumlahnya melebihi stok. Kurangi dulu di ' +
                 '<a href="/keranjang/">keranjang</a>.</p>'
@@ -824,9 +1026,17 @@
     }
 
     function wireCheckout(r) {
+      pasangTujuan();
+      document.querySelectorAll('input[name="co-kurir"]').forEach(function (el) {
+        el.addEventListener('change', function () { KODE_KURIR = el.value; gambarUlang(); });
+      });
+      const ulang = document.getElementById('co-ulang');
+      if (ulang) ulang.addEventListener('click', muatTarif);
+
       KOLOM.forEach(function (k) {
         const el = document.getElementById('co-' + k);
-        if (!el) return;
+        // Kotak kecamatan punya pendengarnya sendiri di pasangTujuan.
+        if (!el || k === 'area_nama') return;
         el.addEventListener('input', function () {
           const a = isianSekarang();
           tulisAlamat(a);
@@ -836,7 +1046,7 @@
         el.addEventListener('change', function () {
           SENTUH[k] = true;
           tulisAlamat(isianSekarang());
-          gambarCheckout(RENDER.periksaAlamat(isianSekarang(), KATALOG_CO.zona));
+          gambarCheckout(periksaIsian(isianSekarang()));
         });
       });
 
@@ -844,7 +1054,7 @@
       if (!kirim) return;
       kirim.addEventListener('click', function () {
         const a = isianSekarang();
-        const periksa = RENDER.periksaAlamat(a, KATALOG_CO.zona);
+        const periksa = periksaIsian(a);
         tulisAlamat(a);
 
         if (!periksa.ok) {
@@ -855,8 +1065,10 @@
           return;
         }
 
-        const ringkas = RENDER.ringkasPesanan(
-          KATALOG_CO, bacaKeranjang(), periksa.bersih, KATALOG_CO.zona, KATALOG_CO.gratisOngkirDari);
+        // Keranjangnya diubah di tab lain sesudah tarif ini dihitung.
+        if (OTOMATIS && UNTUK !== kunciTujuan(a)) { muatTarif(); return; }
+
+        const ringkas = hitung(periksa.bersih);
         if (!ringkas.bolehLanjut) { gambarCheckout(periksa); return; }
 
         const dasar = kotakCheckout.dataset.wa;
@@ -868,6 +1080,9 @@
     }
 
     (async function () {
+      const siap = kotakCheckout.dataset.ongkir
+        ? tanyaOngkir({ tugas: 'siap' }).then(function (j) { return j.siap === true; }, function () { return false; })
+        : false;
       try {
         const res = await fetch('/katalog.json', { cache: 'no-cache' });
         if (!res.ok) throw new Error(String(res.status));
@@ -878,7 +1093,9 @@
           'Keranjangmu masih tersimpan &mdash; coba muat ulang halaman ini.</p>';
         return;
       }
+      OTOMATIS = await siap;
       gambarCheckout(null);
+      muatTarif();
     })();
   }
 })();

@@ -1262,8 +1262,8 @@
     if (!nama) galat.nama = 'Nama penerima wajib diisi.';
 
     const email = ambil('email').toLowerCase();
-    if (!email) galat.email = 'Email wajib diisi -- ke sana konfirmasi dan nomor resi dikirim.';
-    else if (!emailMasukAkal(email)) galat.email = 'Email ini sepertinya keliru.';
+    // Boleh kosong: konfirmasi dan nomor resi dikirim di chat WhatsApp.
+    if (email && !emailMasukAkal(email)) galat.email = 'Email ini sepertinya keliru.';
 
     const telepon = normalTelepon(ambil('telepon'));
     if (!ambil('telepon')) galat.telepon = 'Nomor WhatsApp wajib diisi.';
@@ -1336,10 +1336,14 @@
     });
 
     const o = ringkas.ongkir;
+    const namaOngkir = o && (o.kurir
+      ? o.kurir + (o.lama ? ' (' + o.lama + ')' : '')
+      : o.zona + ' ' + o.kg + ' kg');
     const barisOngkir = o
-      ? (o.gratis
-          ? 'Ongkir ' + o.zona + ' ' + o.kg + ' kg: gratis'
-          : 'Ongkir ' + o.zona + ' ' + o.kg + ' kg: ' + rp(o.ongkir))
+      ? 'Ongkir ' + namaOngkir + ': ' + (o.gratis
+          ? 'gratis'
+          : rp(o.ongkir) + (o.kurir && o.ditanggungToko
+              ? ' (setelah gratis ongkir ' + rp(o.ditanggungToko) + ')' : ''))
       : 'Ongkir: belum dihitung';
 
     const bagian = [
@@ -1353,15 +1357,114 @@
       '',
       'Kirim ke:',
       alamat.nama,
-      alamat.telepon,
-      alamat.email,
+      alamat.telepon
+    ].concat(alamat.email ? [alamat.email] : [], [
       alamat.alamat,
-      alamat.kota + ', ' + alamat.provinsi + ' ' + alamat.kode_pos
-    ];
+      (alamat.kecamatan ? 'Kec. ' + alamat.kecamatan + ', ' : '') +
+        alamat.kota + ', ' + alamat.provinsi + ' ' + alamat.kode_pos
+    ]);
 
     if (alamat.catatan) bagian.push('', 'Catatan: ' + alamat.catatan);
 
     return bagian.join('\n');
+  }
+
+  // -------------------------------------------------------------------------
+  // Ongkir asli kurir
+  // -------------------------------------------------------------------------
+  //
+  // Tarifnya datang dari fungsi `ongkir` di Supabase: { berat, pilihan }, dengan
+  // pilihan terurut dari yang termurah. Kalau fungsi itu tidak bisa dipakai,
+  // checkout kembali ke tarif per wilayah di atas dan tidak satu pun dari
+  // bagian ini terpanggil.
+
+  // Gratis ongkir menanggung kurir termurah. Kurir yang lebih cepat tetap boleh
+  // dipilih, dan pembeli hanya membayar selisihnya -- kalau semuanya gratis,
+  // yang dipilih selalu yang paling mahal dan tagihannya jatuh ke toko.
+  function ditanggung(tarif, subtotal, gratisDari) {
+    const ambang = Number(gratisDari) || 0;
+    return ambang > 0 && Number(subtotal) >= ambang ? tarif.pilihan[0].harga : 0;
+  }
+
+  function kurirTerpilih(tarif, kode) {
+    return tarif.pilihan.find(function (p) { return p.kode === kode; }) || tarif.pilihan[0];
+  }
+
+  // Mengganti ongkir wilayah di sebuah ringkasan dengan tarif kurir. Tanpa
+  // tarif, ongkirnya kosong -- bukan ongkir wilayah yang sudah ada di sana.
+  function pakaiKurir(ringkas, tarif, kode, gratisDari) {
+    let ongkir = null;
+    if (tarif && (tarif.pilihan || []).length) {
+      const p = kurirTerpilih(tarif, kode);
+      const potong = ditanggung(tarif, ringkas.subtotal, gratisDari);
+      ongkir = {
+        kode: p.kode,
+        kurir: p.kurir + ' ' + p.layanan,
+        lama: p.lama,
+        ongkir: p.harga - potong,
+        gratis: p.harga - potong <= 0,
+        ditanggungToko: potong
+      };
+    }
+    return Object.assign({}, ringkas, {
+      ongkir: ongkir,
+      total: ongkir ? ringkas.subtotal + ongkir.ongkir : null,
+      bolehLanjut: !!ongkir && ringkas.baris.length > 0 &&
+        !ringkas.baris.some(function (b) { return b.lebihStok; })
+    });
+  }
+
+  // Kota, provinsi, dan kode pos diisi oleh kecamatan yang dipilih dari daftar,
+  // jadi yang ditegur cukup satu kotak itu. Wilayahnya tidak dicocokkan ke zona:
+  // yang menentukan sampai tidaknya adalah kurir.
+  function periksaTujuan(isian) {
+    const h = periksaAlamat(isian, [{ aktif: true, provinsi: [isian && isian.provinsi] }]);
+    const galat = Object.assign({}, h.galat);
+    ['kota', 'provinsi', 'kode_pos'].forEach(function (k) { delete galat[k]; });
+    if (!(isian && isian.area_id)) galat.area = 'Pilih kecamatanmu dari daftar yang muncul.';
+    return {
+      ok: Object.keys(galat).length === 0,
+      galat: galat,
+      bersih: Object.assign({}, h.bersih, { kecamatan: String((isian && isian.kecamatan) || '').trim() })
+    };
+  }
+
+  function daftarArea(area) {
+    return (area || []).map(function (a) {
+      return '<li><button type="button" class="co-area" data-id="' + esc(a.id) + '">' + esc(a.nama) + '</button></li>';
+    }).join('');
+  }
+
+  function daftarKurir(tarif, kode, subtotal, gratisDari) {
+    const terpilih = kurirTerpilih(tarif, kode);
+    const potong = ditanggung(tarif, subtotal, gratisDari);
+    return '<div class="co-kurir" role="radiogroup" aria-label="Pilih kurir">' +
+      tarif.pilihan.map(function (p) {
+        const bayar = p.harga - potong;
+        return '<label class="co-pilih"><input type="radio" name="co-kurir" value="' + esc(p.kode) + '"' +
+            (p === terpilih ? ' checked' : '') + '>' +
+          '<span class="co-pilih-nama"><b>' + esc(p.kurir) + ' ' + esc(p.layanan) + '</b>' +
+            (p.lama ? '<small>Perkiraan ' + esc(p.lama) + '</small>' : '') + '</span>' +
+          '<span class="co-pilih-harga">' + (potong ? '<s>' + rp(p.harga) + '</s> ' : '') +
+            '<b>' + (bayar <= 0 ? 'Gratis' : rp(bayar)) + '</b></span></label>';
+      }).join('') + '</div>';
+  }
+
+  // `menunggu` ditulis di tempat ongkir selama tarifnya belum ada: pembeli perlu
+  // tahu apa yang kurang, bukan cuma melihat garis kosong.
+  function ringkasanKurir(ringkas, menunggu) {
+    const o = ringkas.ongkir;
+    const jumlah = ringkas.baris.reduce(function (t, b) { return t + b.qty; }, 0);
+    return '<ul class="co-ringkas">' +
+      ringkas.baris.map(function (b) {
+        return '<li><span>' + esc(b.nama) + ' ' + esc(b.ukuran) + (b.giling ? ' &middot; ' + esc(b.giling) : '') +
+          ' &times;' + b.qty + '</span><b>' + rp(b.subtotal) + '</b></li>';
+      }).join('') +
+      '<li class="co-antara"><span>Subtotal (' + jumlah + ' barang)</span><b>' + rp(ringkas.subtotal) + '</b></li>' +
+      '<li><span>Ongkir' + (o ? ' ' + esc(o.kurir) : '') + '</span><b>' +
+        (o ? (o.gratis ? 'Gratis' : rp(o.ongkir)) : esc(menunggu)) + '</b></li>' +
+      '<li class="co-total"><span>Total</span><b>' + (ringkas.total === null ? '&mdash;' : rp(ringkas.total)) + '</b></li>' +
+    '</ul>';
   }
 
   // Pesan WhatsApp untuk satu keranjang. Sementara pembayaran di website belum
@@ -1404,22 +1507,26 @@
             ? 'Kamu dapat gratis ongkir.'
             : 'Tambah <b>' + rp(Number(gratisDari) - ringkas.total) + '</b> lagi untuk gratis ongkir.') + '</span></p>'
         : '') +
-      (gratis ? '' : '<p class="plat">Belum termasuk ongkos kirim. Ongkirnya kami hitung di WhatsApp ' +
-        'setelah kamu kirim alamat.</p>') +
-      '<a class="tombol amber" href="' + esc(tujuan) + '"' +
+      (gratis ? '' : '<p class="plat">Belum termasuk ongkos kirim. Ongkirnya dihitung di checkout ' +
+        'setelah kamu mengisi alamat.</p>') +
+      '<a class="tombol amber" href="/checkout/">Lanjut ke checkout</a>' +
+      '<a class="tombol garis" href="' + esc(tujuan) + '"' +
         (waDasar ? ' target="_blank" rel="noopener"' : '') + '>Pesan lewat WhatsApp</a>' +
-      '<a class="tombol garis" href="/shop/">Tambah kopi lain</a>' +
+      '<a class="k-lagi" href="/shop/">Tambah kopi lain</a>' +
     '</div>';
   }
 
   // Sama seperti keranjang: dibangun kosong, diisi di peramban. Isinya keranjang
   // satu orang ditambah alamat yang sedang dia ketik, dan tidak satu pun dari
   // itu boleh ikut ke berkas HTML yang dikirim ke semua orang.
-  function checkout(waDasar) {
+  function checkout(waDasar, fungsiOngkir) {
     return '<div class="wrap"><section class="checkout">' +
-      '<span class="plat">Checkout</span>' +
-      '<h1>Alamat pengiriman</h1>' +
-      '<div id="checkout-isi" data-wa="' + esc(waDasar || '') + '">' +
+      '<h1>Checkout</h1>' +
+      '<ol class="co-langkah">' +
+        '<li class="sudah"><a href="/keranjang/"><i>1</i>Keranjang</a></li>' +
+        '<li class="kini" aria-current="step"><i>2</i>Alamat</li>' +
+        '<li><i>3</i>Kirim</li></ol>' +
+      '<div id="checkout-isi" data-wa="' + esc(waDasar || '') + '" data-ongkir="' + esc(fungsiOngkir || '') + '">' +
         '<p class="plat">Memuat pesanan...</p></div>' +
       '<noscript><p class="plat">Checkout membutuhkan JavaScript. ' +
         'Kamu tetap bisa memesan lewat WhatsApp di halaman Kontak.</p></noscript>' +
@@ -1658,6 +1765,8 @@
     MARKETPLACE: MARKETPLACE,
     saringAktif: saringAktif,
     posisiSpandukBerikut: posisiSpandukBerikut,
+    pakaiKurir: pakaiKurir, periksaTujuan: periksaTujuan, daftarArea: daftarArea,
+    daftarKurir: daftarKurir, ringkasanKurir: ringkasanKurir,
     faq: faq,
     faqJsonld: faqJsonld,
     MARKETPLACES: MARKETPLACES

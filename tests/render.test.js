@@ -467,11 +467,10 @@ test('blok lokasi yang memuat alamat tetap berjudul "Tempat kami"', function () 
 
 // -- Kaki keranjang: langsung ke WhatsApp ----------------------------------
 //
-// Pemilik memilih (2026-12-17) pesanan ditutup di WhatsApp, bukan lewat
-// halaman alamat. Tombol utama keranjang dulu "Isi alamat pengiriman" ke
-// /checkout/, dan WhatsApp cuma tautan kecil di bawahnya -- pembeli yang
-// sudah memilih kopi masih harus mengisi formulir dulu. Sekarang tombol
-// utamanya membuka WhatsApp berisi seluruh pesanan, dan ongkir disebut di chat.
+// Sejak 31 Desember 2026 tombol utama keranjang menuju checkout, karena ongkir
+// kurirnya sudah bisa dihitung di sana dan totalnya jadi pasti sebelum dikirim.
+// Sebelumnya (17 Desember) tombol itu langsung membuka WhatsApp; jalan itu tetap
+// ada sebagai tombol kedua untuk pembeli yang tidak mau mengisi formulir.
 
 const RINGKAS_KERANJANG = {
   baris: [{ nama: 'Kopi Robusta Puntang', ukuran: '250g Premium', giling: 'Gilingan Halus',
@@ -479,30 +478,29 @@ const RINGKAS_KERANJANG = {
   total: 122000
 };
 
-test('kaki keranjang: tombol utama membuka WhatsApp berisi pesanannya', function () {
+test('kaki keranjang: tombol utama menuju checkout, dan ongkirnya dihitung di sana', function () {
   const html = RENDER.kakiKeranjang(RINGKAS_KERANJANG, 'https://wa.me/628815865698');
-  const tombol = html.match(/<a class="tombol amber"[^>]*>[^<]*<\/a>/);
-  assert.ok(tombol, 'tombol utama harus ada');
-  assert.match(tombol[0], /href="https:\/\/wa\.me\/628815865698\?text=/);
-  assert.match(tombol[0], /WhatsApp/);
+  assert.match(html, /<a class="tombol amber" href="\/checkout\/">Lanjut ke checkout<\/a>/);
+  assert.strictEqual((html.match(/tombol amber/g) || []).length, 1, 'tombol utamanya satu saja');
+  assert.match(html, /Belum termasuk ongkos kirim/);
+  assert.match(html, /href="\/shop\/"[^>]*>Tambah kopi lain/);
+});
+
+test('kaki keranjang: WhatsApp tetap ada, berisi pesanannya', function () {
+  const html = RENDER.kakiKeranjang(RINGKAS_KERANJANG, 'https://wa.me/628815865698');
+  const tombol = html.match(/<a class="tombol garis" href="https:\/\/wa\.me[^>]*>[^<]*<\/a>/);
+  assert.ok(tombol, 'tombol WhatsApp harus ada');
+  assert.match(tombol[0], /Pesan lewat WhatsApp/);
   assert.match(tombol[0], /target="_blank" rel="noopener"/);
   const teks = decodeURIComponent(tombol[0].match(/text=([^"]*)"/)[1]);
   assert.match(teks, /Kopi Robusta Puntang 250g Premium \(Gilingan Halus\) x2/);
   assert.match(teks, /Total: Rp122\.000/);
 });
 
-test('kaki keranjang: tidak lagi mengarah ke halaman isi alamat', function () {
-  const html = RENDER.kakiKeranjang(RINGKAS_KERANJANG, 'https://wa.me/628815865698');
-  assert.doesNotMatch(html, /href="\/checkout\/"/);
-  assert.doesNotMatch(html, /Isi alamat pengiriman/);
-  assert.match(html, /ongkir/i, 'pembeli tetap diberi tahu total belum termasuk ongkir');
-  assert.match(html, /href="\/shop\/"[^>]*>Tambah kopi lain/);
-});
-
 test('kaki keranjang tanpa nomor WhatsApp jatuh ke halaman Kontak', function () {
   const html = RENDER.kakiKeranjang(RINGKAS_KERANJANG, '');
-  assert.match(html, /<a class="tombol amber" href="\/kontak\/"/);
-  assert.doesNotMatch(html, /href="\/checkout\/"/);
+  assert.match(html, /<a class="tombol garis" href="\/kontak\/"/);
+  assert.doesNotMatch(html, /wa\.me/);
 });
 
 // -- Original yang dipesan biji dihargai seperti Premium -------------------

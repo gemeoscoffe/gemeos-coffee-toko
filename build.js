@@ -528,7 +528,7 @@ async function bangun() {
     alamat: '/checkout/',
     judul: 'Checkout — Gemeos Coffee',
     deskripsi: 'Isi alamat pengiriman untuk pesanan Gemeos Coffee.',
-    isi: RENDER.checkout(WA_TOKO),
+    isi: RENDER.checkout(WA_TOKO, SUPABASE_URL + '/functions/v1/ongkir'),
     render: true
   }));
 

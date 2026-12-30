@@ -129,10 +129,20 @@ test('halaman reseller mengajak lewat WhatsApp yang sama, dengan pesan terisi', 
   }), 'tombolnya harus ke WhatsApp toko dengan pesan terisi');
 });
 
-// Pesanan sekarang ditutup di WhatsApp; halaman Pengiriman tidak boleh lagi
-// menjanjikan tarif kurir yang muncul "saat checkout".
-test('halaman Pengiriman tidak lagi menjanjikan ongkir muncul saat checkout', function () {
-  assert.doesNotMatch(teks('pengiriman'), /muncul saat checkout/);
+// Sejak 31 Desember 2026 ongkirnya dihitung waktu pembeli mengisi alamat. Yang
+// memesan lewat chat tetap diberi tahu di WhatsApp.
+test('halaman Pengiriman menyebut kedua cara mengetahui ongkir', function () {
+  assert.match(teks('pengiriman'), /Ongkir[^.]*berat paket/);
+  assert.match(teks('pengiriman'), /mengisi alamat pengiriman/);
+  assert.match(teks('pengiriman'), /WhatsApp[^.]*sebelum kamu membayar/);
+});
+
+// Isian alamat menetap di peramban pembeli dan kecamatannya dikirim ke penghitung
+// ongkir. Dua-duanya data pembeli, jadi halaman Privasi harus menyebutnya.
+test('halaman Privasi menyebut isian alamat dan penghitung ongkir', function () {
+  assert.match(teks('privasi'), /alamat yang kamu isi[^.]*disimpan di peramban/i);
+  assert.match(teks('privasi'), /Biteship[^.]*kecamatan tujuan dan berat paket/);
+  assert.match(teks('privasi'), /email[^,]*, kalau kamu mengisinya/i);
 });
 
 test('halaman Kontak mencantumkan semua marketplace dengan tautan yang sama', function () {
@@ -143,8 +153,8 @@ test('halaman Kontak mencantumkan semua marketplace dengan tautan yang sama', fu
   });
 });
 
-// Sejak 2026-12-17 pesanan ditutup di WhatsApp: tidak ada formulir checkout,
-// email pembeli tidak pernah diminta, dan belum ada penyedia pembayaran. Halaman
+// Formulir alamat ada sejak 31 Desember 2026, tapi pesanannya tetap ditutup di
+// WhatsApp: emailnya boleh kosong dan belum ada penyedia pembayaran. Halaman
 // kebijakan yang masih menyebut ketiganya menjanjikan hal yang tidak terjadi --
 // resi "lewat email" yang tidak akan pernah datang, dan pembayaran "oleh
 // penyedia berizin" yang sebenarnya transfer biasa (pemeriksaan 2026-12-25).

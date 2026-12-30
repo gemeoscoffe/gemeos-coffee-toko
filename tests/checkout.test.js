@@ -81,9 +81,19 @@ test('alamat yang lengkap diterima', function () {
 test('setiap kolom wajib yang kosong disebut satu per satu', function () {
   const h = RENDER.periksaAlamat({}, ZONA);
   assert.strictEqual(h.ok, false);
-  ['nama', 'email', 'telepon', 'alamat', 'kota', 'provinsi', 'kode_pos'].forEach(function (k) {
+  ['nama', 'telepon', 'alamat', 'kota', 'provinsi', 'kode_pos'].forEach(function (k) {
     assert.ok(h.galat[k], 'kolom ' + k + ' seharusnya ditandai');
   });
+});
+
+// Nomor resi dan konfirmasi dikirim di chat WhatsApp, dan toko belum mengirim
+// satu email pun. Mewajibkannya berarti meminta data yang tidak dipakai.
+test('email boleh kosong, dan tidak menyisakan baris kosong di pesannya', function () {
+  const h = RENDER.periksaAlamat(alamat({ email: '' }), ZONA);
+  assert.strictEqual(h.galat.email, undefined);
+  assert.ok(h.ok);
+  const r = RENDER.ringkasPesanan(KATALOG, [], h.bersih, ZONA);
+  assert.match(RENDER.pesanCheckout(r, h.bersih), /Rina Wijaya\n6281234567890\nJalan /);
 });
 
 test('email tanpa bentuk yang masuk akal ditolak', function () {
