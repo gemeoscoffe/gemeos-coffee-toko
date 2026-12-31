@@ -38,7 +38,7 @@ const BOLEH_INDEKS = SITE_URL !== '';
 // Bukan CF_PAGES_URL: itu alamat satu deploy (https://616d01e8.gemeos-...),
 // yang berganti tiap kali Terbitkan ditekan. Alamat kanonis, og:url, dan
 // sitemap yang menunjuk ke sana berpindah-pindah sendiri.
-const BASIS = SITE_URL || 'https://gemeos-coffee-toko.pages.dev';
+const BASIS = SITE_URL || 'https://gemeoscoffee.pages.dev';
 
 const NAMA_TOKO = 'Gemeos Coffee';
 
