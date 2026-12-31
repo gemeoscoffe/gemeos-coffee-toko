@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const RENDER = require('./public/render.js');
 const KONTEN = require('./konten.js');
+const { aturanTerusan } = require('./alamat.js');
 
 const PUBLIK = path.join(__dirname, 'public');
 const KELUAR = path.join(__dirname, 'dist');
@@ -655,7 +656,11 @@ async function bangun() {
       ? 'User-agent: *\nDisallow: /admin\n\nSitemap: ' + BASIS + '/sitemap.xml\n'
       : 'User-agent: *\nDisallow: /\n', 'utf8');
 
+  const terusan = aturanTerusan(process.env.CF_PAGES_URL, BASIS);
+  if (terusan) fs.writeFileSync(path.join(KELUAR, '_redirects'), terusan, 'utf8');
+
   console.log('Dibangun ' + alamat.length + ' halaman ke dist/');
+  if (terusan) console.log('Alamat lama: semua halaman diteruskan ke ' + BASIS);
   console.log(BOLEH_INDEKS
     ? 'Boleh diindeks, alamat kanonis ' + BASIS
     : 'NOINDEX: SITE_URL belum diisi, jadi seluruh situs ditutup dari mesin pencari.');

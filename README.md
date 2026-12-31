@@ -19,6 +19,13 @@ Begitu domain siap, isi `SITE_URL` dengan alamat lengkapnya
 (`https://gemeoscoffee.com`) di **Settings → Variables and secrets**, lalu
 jalankan ulang build. Itu satu-satunya yang menyalakan indeks.
 
+## Dua alamat, satu toko
+
+Dua proyek Pages membangun repo ini. `gemeoscoffee` adalah tokonya;
+`gemeos-coffee-toko` alamat pertama, yang hanya meneruskan pengunjung ke sana
+(`alamat.js` menulis `_redirects` saat build). `PAGES_DEPLOY_HOOK` di Supabase
+cukup berisi hook milik `gemeoscoffee`.
+
 ## Katalog berubah, halaman belum
 
 Halaman dibangun saat deploy, jadi mengubah katalog lewat `/admin` tidak
