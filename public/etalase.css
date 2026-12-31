@@ -360,7 +360,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .artikel h2 { font-size: 23px; }
 .artikel > .wrap > p { margin-top: 6px; }
 .art-rel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
-.art-rel + .tengah { margin-top: 24px; }
+.artikel .art-rel + .tengah { margin-top: 24px; }
 .art-kartu { display: flex; flex-direction: column; border: 1px solid var(--garis); border-radius: 16px; overflow: hidden; background: var(--kartu); text-decoration: none; }
 .art-foto { position: relative; aspect-ratio: 4 / 3; background: var(--naik); overflow: hidden; }
 .art-foto img, .art-foto .biji { width: 100%; height: 100%; object-fit: cover; object-position: var(--posisi, 50%) 50%; transition: transform .4s; }
