@@ -645,6 +645,11 @@
   // Produk yang mewakili satu kategori, untuk gambarnya.
   function fotoKategori(data, k) { return produkKategori(data, k.id)[0]; }
 
+  // Foto yang dipasang pemilik di kategorinya; kalau tidak ada, foto produk `p`.
+  function gambarKategori(data, k, p, sizes) {
+    return gambarSeksi(data, k, 400, sizes, '') || gambarProduk(data, p, 400, sizes);
+  }
+
   function kategoriBeranda(data) {
     const daftar = kategoriDaftar(data);
     if (!daftar.length) return '';
@@ -665,7 +670,7 @@
       '</div>' +
       '<div class="ktg-bawah"><h2>Kategori Pilihan</h2><div class="ktg-chip">' +
         daftar.map(function (k) {
-          return '<a href="/kategori/' + esc(k.slug) + '/">' + gambarProduk(data, fotoKategori(data, k), 400, '64px') +
+          return '<a href="/kategori/' + esc(k.slug) + '/">' + gambarKategori(data, k, fotoKategori(data, k), '64px') +
             '<span>' + esc(k.nama) + '</span></a>';
         }).join('') +
       '</div></div>' +
@@ -684,6 +689,7 @@
     const beda = [];
     const sama = [];
     semua.forEach(function (x) {
+      if (x.kategori.foto_path) { x.produk = x.isi[0]; beda.push(x); return; }
       const p = x.isi.find(function (q) { return pakai.indexOf(q.id) === -1; });
       if (p) { pakai.push(p.id); x.produk = p; beda.push(x); } else { x.produk = x.isi[0]; sama.push(x); }
     });
@@ -699,7 +705,7 @@
         return '<a class="kb-kartu" href="/kategori/' + esc(x.kategori.slug) + '/"><div>' +
           '<small>' + x.jumlah + ' produk</small><h3>' + esc(x.kategori.nama) + '</h3>' +
           '<span class="lanjut">Lihat Produk' + ikon('kanan') + '</span></div>' +
-          gambarProduk(data, x.produk, 400, '130px') + '</a>';
+          gambarKategori(data, x.kategori, x.produk, '130px') + '</a>';
       }).join('') + '</div></div></section>';
   }
 

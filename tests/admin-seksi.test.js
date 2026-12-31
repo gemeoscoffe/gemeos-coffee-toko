@@ -191,3 +191,21 @@ test('foto Kenapa Gemeos: empat baris bernama, hanya fotonya yang bisa diganti',
   assert.doesNotMatch(html, /seksi-foto-hapus" data-id="61"/);
   assert.doesNotMatch(html, /seksi-tambah|seksi-hapus"|data-kolom=|seksi-aktif/);
 });
+
+test('foto kategori: satu baris tiap kategori, disimpan ke tabel kategori', function () {
+  pasang(ctx, 'SEKSI', [seksi({ id: 5, blok: 'kenapa', urutan: 1, judul: 'Kirim' })]);
+  pasang(ctx, 'SEKSI_KATEGORI', ambil(ctx, 'seksiDariKategori')([
+    { id: 6, nama: 'Specialty', slug: 'specialty', urutan: 2, aktif: true, foto_path: 'kategori/6/1', foto_lebar: [400] },
+    { id: 5, nama: 'Commodity Blend', slug: 'commodity-blend', urutan: 1, aktif: true, foto_path: null, foto_lebar: null }
+  ]));
+  const html = renderSeksiKartu('home/kategori');
+  assert.ok(html.indexOf('Commodity Blend') < html.indexOf('Specialty'), 'menurut urutan kategori');
+  assert.match(html, /class="seksi-foto-file" data-id="5" data-tabel="web_kategori"/);
+  assert.match(html, /seksi-foto-hapus" data-id="6" data-tabel="web_kategori"/);
+  assert.doesNotMatch(html, /seksi-hapus"|seksi-tambah|data-kolom=|seksi-aktif/);
+  // Bagian halaman bernomor 5 dan kategori bernomor 5 adalah dua baris berbeda.
+  const cari = ambil(ctx, 'seksiCari');
+  assert.strictEqual(cari(5, 'web_kategori').judul, 'Commodity Blend');
+  assert.strictEqual(cari(5, 'web_seksi').judul, 'Kirim');
+  assert.match(renderSeksiKartu('home/kenapa'), /data-id="5" data-tabel="web_seksi"/);
+});

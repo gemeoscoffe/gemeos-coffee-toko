@@ -64,3 +64,20 @@ test('catatan Ringkas dan Kategori menyebut tempat tampilnya yang sebenarnya', f
   assert.match(js, /'toko-e-ringkas'[\s\S]{0,200}Google[\s\S]{0,80}WhatsApp/);
   assert.doesNotMatch(html, /satu tombol filter|paling kiri/);
 });
+
+// Satu </div> berlebih di satu layar mengeluarkan semua layar sesudahnya dari
+// bingkainya: isinya tetap tampil dan tetap bisa dipakai, hanya terdorong ke
+// kolom sebelah. Pernah tayang pada 31 Desember 2026.
+test('semua layar admin berada di dalam bingkai yang sama', function () {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'admin.html'), 'utf8')
+    .replace(/<!--[\s\S]*?-->/g, '');
+  let dalam = 0;
+  const layar = [];
+  for (const m of html.matchAll(/<(\/?)div\b[^>]*>/g)) {
+    dalam += m[1] ? -1 : 1;
+    if (/class="content/.test(m[0])) layar.push(dalam);
+  }
+  assert.strictEqual(dalam, 0, 'jumlah <div> dan </div> tidak sama');
+  assert.ok(layar.length >= 6);
+  assert.strictEqual(new Set(layar).size, 1, 'kedalaman layar: ' + layar.join(', '));
+});

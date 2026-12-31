@@ -19,6 +19,7 @@
  */
 
 let SEKSI = [];
+let SEKSI_KATEGORI = [];   // foto kategori, barisnya di web_kategori
 
 const SEKSI_BUCKET = 'produk';
 
@@ -110,6 +111,19 @@ const SEKSI_BENTUK = {
     foto: 'Foto'
   },
 
+  // Barisnya kategori di Produk & Varian, bukan web_seksi: kategori baru langsung
+  // punya tempat fotonya di sini.
+  'home/kategori': {
+    nama: 'Foto Kategori',
+    catatan: 'Foto di kartu <b>Temukan Kopi yang Pas</b> dan di deretan <b>Kategori Pilihan</b>. Bentuknya persegi. ' +
+      'Dikosongkan, yang tampil foto produk pertama di kategori itu. Kartunya hanya empat, menurut urutan kategori ' +
+      'di Produk & Varian.',
+    banyak: false,
+    bernama: true,
+    kolom: [],
+    foto: 'Foto'
+  },
+
   'home/testimoni': {
     nama: 'Testimoni pembeli',
     catatan: 'Kutipan pembeli sungguhan &mdash; boleh disalin dari ulasan Shopee, TikTok atau chat WhatsApp. Tanda petiknya dipasang otomatis, tidak perlu diketik.',
@@ -179,7 +193,7 @@ const SEKSI_BENTUK = {
 // bukan abjad: yang sedang disunting jadi mudah dicocokkan dengan yang dilihat
 // di tab sebelah.
 const SEKSI_LAYAR = {
-  'toko-seksi-depan':   ['home/hero', 'home/spanduk', 'home/spanduk-geser', 'home/kenapa', 'home/alasan',
+  'toko-seksi-depan':   ['home/hero', 'home/spanduk', 'home/spanduk-geser', 'home/kategori', 'home/kenapa', 'home/alasan',
                          'home/cerita', 'home/testimoni', 'home/lokasi'],
   'toko-seksi-tentang': ['tentang/hero', 'tentang/isi'],
   'toko-seksi-faq':     ['faq/tanya']
@@ -188,8 +202,26 @@ const SEKSI_LAYAR = {
 function seksiKunci(s) { return s.halaman + '/' + s.blok; }
 
 function seksiBarisDari(kunci) {
-  return SEKSI.filter(function(s) { return seksiKunci(s) === kunci; })
+  return SEKSI.concat(SEKSI_KATEGORI).filter(function(s) { return seksiKunci(s) === kunci; })
               .sort(function(a, b) { return a.urutan - b.urutan; });
+}
+
+// Foto bisa milik bagian halaman atau milik kategori, dan nomor keduanya
+// berjalan sendiri-sendiri. Tanpa nama tabelnya, foto kategori 5 bisa mendarat
+// di bagian halaman 5.
+function seksiTabel(s) { return s.tabel || 'web_seksi'; }
+
+function seksiCari(id, tabel) {
+  return SEKSI.concat(SEKSI_KATEGORI).find(function(s) { return s.id === id && seksiTabel(s) === tabel; });
+}
+
+function seksiDariKategori(kategori) {
+  return kategori.map(function(k) {
+    return {
+      id: k.id, tabel: 'web_kategori', halaman: 'home', blok: 'kategori', urutan: k.urutan, judul: k.nama,
+      aktif: k.aktif, foto_path: k.foto_path, foto_lebar: k.foto_lebar
+    };
+  });
 }
 
 function seksiUrlFoto(s, lebarDiminta) {
@@ -224,7 +256,12 @@ async function loadSeksiPage() {
 
   layar.forEach(function(el) { el.innerHTML = '<p class="muted">Memuat...</p>'; });
   try {
-    SEKSI = await sbSelect('web_seksi', 'select=*&order=halaman,blok,urutan');
+    const hasil = await Promise.all([
+      sbSelect('web_seksi', 'select=*&order=halaman,blok,urutan'),
+      sbSelect('web_kategori', 'select=*&order=urutan,nama')
+    ]);
+    SEKSI = hasil[0];
+    SEKSI_KATEGORI = seksiDariKategori(hasil[1]);
     renderSeksi();
   } catch (err) {
     layar.forEach(function(el) {
@@ -270,17 +307,18 @@ function renderSeksiMedia(m) {
 
 function renderSeksiFoto(s, bentuk) {
   if (!bentuk.foto) return '';
+  const milik = 'data-id="' + s.id + '" data-tabel="' + seksiTabel(s) + '"';
 
   return renderSeksiMedia({
     label: bentuk.foto,
     pratinjau: s.foto_path
       ? '<img src="' + esc(seksiUrlFoto(s, 400)) + '" alt="" loading="lazy">'
       : '<span>Belum ada foto</span>',
-    isian: '<input type="file" class="seksi-foto-file" data-id="' + s.id + '" accept="image/*">',
+    isian: '<input type="file" class="seksi-foto-file" ' + milik + ' accept="image/*">',
     hapus: s.foto_path
-      ? '<button class="btn-secondary btn-hapus seksi-foto-hapus" data-id="' + s.id + '">Hapus Foto</button>'
+      ? '<button class="btn-secondary btn-hapus seksi-foto-hapus" ' + milik + '>Hapus Foto</button>'
       : '',
-    status: '<p class="seksi-status status-teks" data-id="' + s.id + '"></p>'
+    status: '<p class="seksi-status status-teks" ' + milik + '></p>'
   });
 }
 
@@ -381,10 +419,10 @@ function wireSeksi(el) {
     b.addEventListener('click', function() { tambahSeksi(b.dataset.kunci); });
   });
   el.querySelectorAll('.seksi-foto-file').forEach(function(i) {
-    i.addEventListener('change', function() { unggahSeksiFoto(Number(i.dataset.id), i); });
+    i.addEventListener('change', function() { unggahSeksiFoto(Number(i.dataset.id), i.dataset.tabel, i); });
   });
   el.querySelectorAll('.seksi-foto-hapus').forEach(function(b) {
-    b.addEventListener('click', function() { hapusSeksiFoto(Number(b.dataset.id)); });
+    b.addEventListener('click', function() { hapusSeksiFoto(Number(b.dataset.id), b.dataset.tabel); });
   });
   el.querySelectorAll('.seksi-video-file').forEach(function(i) {
     i.addEventListener('change', function() { unggahSeksiVideo(Number(i.dataset.id), i); });
@@ -480,10 +518,10 @@ async function hapusSeksi(id) {
 // dari kamera HP bisa 4 MB dan 4000 piksel, dan mengirimnya apa adanya ke
 // pengunjung yang membuka lewat data seluler adalah ongkos yang tidak pernah
 // mereka minta.
-async function unggahSeksiFoto(id, input) {
-  const s = SEKSI.find(function(x) { return x.id === id; });
+async function unggahSeksiFoto(id, tabel, input) {
+  const s = seksiCari(id, tabel);
   const file = (input.files || [])[0];
-  const status = document.querySelector('.seksi-status[data-id="' + id + '"]');
+  const status = document.querySelector('.seksi-status[data-id="' + id + '"][data-tabel="' + tabel + '"]');
   if (!s || !file) return;
 
   if (file.size > 25 * 1024 * 1024) {
@@ -493,7 +531,7 @@ async function unggahSeksiFoto(id, input) {
   }
 
   const lama = seksiBerkasFoto(s);
-  const dasar = 'seksi/' + id + '/' + Date.now();
+  const dasar = (tabel === 'web_kategori' ? 'kategori/' : 'seksi/') + id + '/' + Date.now();
   const lebarJadi = [];
 
   try {
@@ -507,7 +545,7 @@ async function unggahSeksiFoto(id, input) {
       lebarJadi.push(hasil.lebar);
     }
 
-    await sbWrite('PATCH', 'web_seksi', 'id=eq.' + id, { foto_path: dasar, foto_lebar: lebarJadi });
+    await sbWrite('PATCH', tabel, 'id=eq.' + id, { foto_path: dasar, foto_lebar: lebarJadi });
 
     // Berkas lama dihapus setelah barisnya menunjuk ke yang baru, bukan sebelum.
     // Urutan sebaliknya meninggalkan halaman yang menunjuk foto yang sudah tidak
@@ -576,13 +614,13 @@ async function hapusSeksiVideo(id) {
   }
 }
 
-async function hapusSeksiFoto(id) {
-  const s = SEKSI.find(function(x) { return x.id === id; });
+async function hapusSeksiFoto(id, tabel) {
+  const s = seksiCari(id, tabel);
   if (!s || !s.foto_path || !confirm('Hapus foto bagian ini?')) return;
 
   try {
     for (const berkas of seksiBerkasFoto(s)) await hapusBerkasFoto(berkas);
-    await sbWrite('PATCH', 'web_seksi', 'id=eq.' + id, { foto_path: null, foto_lebar: null });
+    await sbWrite('PATCH', tabel, 'id=eq.' + id, { foto_path: null, foto_lebar: null });
     await loadSeksiPage();
   } catch (err) {
     alert('Gagal menghapus foto: ' + err.message);

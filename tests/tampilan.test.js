@@ -407,3 +407,24 @@ test('halaman produk menyebut ketentuan yang sama dengan halaman kebijakannya', 
   assert.match(html, /1 sampai 2 hari kerja/);
   assert.match(html, /paling lambat 3 hari/);
 });
+
+test('foto kategori milik pemilik dipakai di kartu dan di deretan kategori', function () {
+  const d = data();
+  d.kategori = d.kategori.map(function (k) {
+    return k.id === 2 ? Object.assign({}, k, { foto_path: 'kategori/2/9', foto_lebar: [400, 800] }) : k;
+  });
+  const kartu = RENDER.beranda(d).split('class="kb-kartu"').slice(1, 4);
+  assert.match(kartu[1], /kategori\/2\/9-400\.webp/);
+  assert.match(kartu[0], /\/1\/a-400\.webp/, 'kategori lain tetap memakai foto produknya');
+  assert.match(RENDER.kategoriBeranda(d), /href="\/kategori\/arabika\/"><img src="[^"]*kategori\/2\/9-400\.webp/);
+});
+
+test('kategori berfoto sendiri tidak tergeser oleh kategori lain yang produknya sama', function () {
+  const d = data();
+  d.kategori = d.kategori.slice(0, 2).map(function (k) { return Object.assign({}, k, { foto_path: 'kategori/' + k.id + '/9', foto_lebar: [400] }); })
+    .concat(d.kategori.slice(2));
+  // Satu-satunya produk di kedua kategori pertama itu sama.
+  d.produkKategori = [{ produk_id: 1, kategori_id: 1 }, { produk_id: 1, kategori_id: 2 }, { produk_id: 3, kategori_id: 3 }];
+  assert.deepStrictEqual(RENDER.kartuKategori(d).map(function (x) { return x.kategori.slug; }),
+    ['specialty', 'arabika', 'robusta-puntang']);
+});

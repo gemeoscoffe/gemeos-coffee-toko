@@ -210,6 +210,7 @@ async function simpanKolomKategori(id, kolom, nilai, status) {
     await sbWrite('PATCH', 'web_kategori', 'id=eq.' + id, badan);
     tokoStatus(status, true, 'Tersimpan.');
     await loadTokoPage();
+    await loadSeksiPage();
   } catch (err) {
     tokoStatus(status, false, err.message);
     await loadTokoPage();
@@ -238,6 +239,7 @@ async function tambahTokoKategori() {
     document.getElementById('toko-kat-nama').value = '';
     tokoStatus(status, true, nama + ' ditambahkan. Pilih produknya lewat tombol Kelola.');
     await loadTokoPage();
+    await loadSeksiPage();  // daftar Foto Kategori di Halaman Depan
   } catch (err) {
     tokoStatus(status, false, err.message);
   }
@@ -257,8 +259,10 @@ async function hapusTokoKategori(id) {
     // Baris penghubungnya ikut terhapus lewat on delete cascade, jadi tidak
     // perlu dibersihkan sendiri di sini.
     await sbDelete('web_kategori', 'id=eq.' + id);
+    for (const berkas of seksiBerkasFoto(k)) await hapusBerkasFoto(berkas);
     tokoStatus(status, true, 'Kategori ' + k.nama + ' dihapus.');
     await loadTokoPage();
+    await loadSeksiPage();  // daftar Foto Kategori di Halaman Depan
   } catch (err) {
     tokoStatus(status, false, err.message);
   }
