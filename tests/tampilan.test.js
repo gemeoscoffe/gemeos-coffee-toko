@@ -459,3 +459,14 @@ test('halaman Artikel tidak menempel ke tepi', function () {
   assert.match(luar[1], /background: none/);
   assert.match(luar[1], /padding: \S+ 24px/);
 });
+
+// Pemilik, 31 Desember 2026: kotak "Mau seduh apa hari ini?" yang krem tidak
+// nyambung dengan bagian krem di bawahnya. Kotaknya putih, dan ada jaraknya.
+test('kotak kategori putih seperti halamannya', function () {
+  const css = baca('public/etalase.css').replace(/\r/g, '');
+  ['ktg-kotak', 'ktg-atas'].forEach(function (nama) {
+    (css.match(new RegExp('\\.' + nama + ' \\{[^}]*\\}', 'g')) || []).forEach(function (a) { assert.doesNotMatch(a, /--krem/, a); });
+  });
+  assert.match(css.match(/^\.ktg-kotak \{[^}]*\}/m)[0], /background: var\(--kartu\)/);
+  assert.match(css.match(/^\.ktg \{[^}]*\}/m)[0], /padding: \S+ 0 [1-9]\d*px/);
+});

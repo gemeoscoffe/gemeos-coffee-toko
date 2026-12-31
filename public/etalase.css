@@ -246,8 +246,8 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .k-gratis.dapat { font-weight: 700; color: var(--aksen-teks); }
 
 /* --- Kategori --- */
-.ktg { background: var(--kertas); padding: 24px 0 0; }
-.ktg-kotak { border-radius: 20px; overflow: hidden; background: var(--krem); }
+.ktg { background: var(--kertas); padding: 24px 0 40px; }
+.ktg-kotak { border: 1px solid var(--garis); border-radius: 20px; overflow: hidden; background: var(--kartu); }
 .ktg-atas { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: center; gap: 24px; padding: 22px 24px 18px; }
 .ktg-sapa { display: flex; align-items: center; gap: 18px; }
 .sapa-gambar { width: 84px; height: 84px; flex: none; }
@@ -262,7 +262,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .ktg-bawah h2 { white-space: nowrap; }
 .ktg-chip { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
 .ktg-chip::-webkit-scrollbar { display: none; }
-.ktg-chip a { display: flex; align-items: center; flex: none; padding-right: 20px; gap: 13px; border: 1px solid transparent; border-radius: 12px; background: var(--kartu); overflow: hidden; text-decoration: none; font-weight: 500; }
+.ktg-chip a { display: flex; align-items: center; flex: none; padding-right: 20px; gap: 13px; border: 1px solid var(--garis); border-radius: 12px; background: var(--kartu); overflow: hidden; text-decoration: none; font-weight: 500; }
 .ktg-chip a:hover { border-color: var(--aksen-teks); }
 .ktg-chip img, .ktg-chip .biji { width: 64px; height: 62px; object-fit: cover; }
 
@@ -903,9 +903,9 @@ body:has(.hal-produk) { background: var(--kertas); }
   .titik { bottom: 11px; }
   .geser-panah { display: none; }
 
-  .ktg { padding-top: 12px; }
-  .ktg-kotak { overflow: visible; background: none; }
-  .ktg-atas { display: block; padding: 14px 0 12px; border-radius: 16px; background: var(--krem); }
+  .ktg { padding: 12px 0 24px; }
+  .ktg-kotak { border: 0; overflow: visible; background: none; }
+  .ktg-atas { display: block; padding: 14px 0 12px; border: 1px solid var(--garis); border-radius: 16px; background: var(--kartu); }
   .ktg-sapa { display: none; }
   .ktg-ikon .geser-rel { gap: 0; padding: 0 4px; }
   .ktg-ikon .geser-rel a { width: 25%; font-size: 12px; font-weight: 500; }
