@@ -310,12 +310,13 @@ function halaman(opsi) {
     '<meta name="color-scheme" content="light dark">\n' +
     TEMA_AWAL +
     '<link rel="icon" href="/ikon-64.png" type="image/png">\n<link rel="apple-touch-icon" href="/ikon-180.png">\n' +
-    // Plus Jakarta Sans (lisensi terbuka OFL). display=swap: teks langsung
+    // Outfit (lisensi terbuka OFL), bentuknya paling dekat dengan tulisan di
+    // logo. display=swap: teks langsung
     // tampil dengan huruf sistem lalu berganti begitu hurufnya termuat, bukan
     // halaman kosong menunggu berkas huruf.
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">\n' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">\n' +
     '<link rel="stylesheet" href="/etalase.css">\n' +
     (opsi.jsonld ? '<script type="application/ld+json">' + JSON.stringify(opsi.jsonld) + '</script>\n' : '') +
     '</head>\n<body' + (opsi.alamat.indexOf('/produk/') === 0 ? ' class="ada-bilah-beli"' : '') + '>\n' +

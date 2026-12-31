@@ -64,7 +64,7 @@ test('halaman depan memuat semua bagian menurut urutannya', function () {
     seksi({ blok: 'hero', judul: 'GEMEOS COFFEE' }),
     seksi({ blok: 'cerita', judul: 'Cerita kami', teks: 'Lahir 2024.' })
   ] }));
-  const letak = ['class="spanduk-utama', 'class="ktg"', 'class="kb"', 'class="kg"', 'class="semua"', 'class="artikel"', 'class="cerita-gelap"']
+  const letak = ['class="spanduk-utama', 'class="ktg"', 'class="semua"', 'class="kb"', 'class="kg"', 'class="artikel"', 'class="cerita-gelap"']
     .map(function (x) { return html.indexOf(x); });
   letak.forEach(function (x, i) { assert.ok(x !== -1, 'bagian ke-' + (i + 1) + ' hilang'); });
   assert.deepStrictEqual(letak.slice().sort(function (a, b) { return a - b; }), letak);
@@ -305,9 +305,12 @@ function kontras(a, b) {
   return (x[0] + 0.05) / (x[1] + 0.05);
 }
 
-test('tidak ada sisa oranye acuan di toko', function () {
+// Pemilik meminta rupanya tidak lagi sama dengan toko acuannya (31 Desember
+// 2026): oranye, hijau tua, biru malam, dan hurufnya milik toko itu.
+test('tidak ada sisa warna dan huruf toko acuan', function () {
   ['public/etalase.css', 'public/render.js', 'public/etalase.js', 'build.js'].forEach(function (f) {
     assert.doesNotMatch(baca(f), /E87D55|D86B42|FDF1EC|F9DDCF|F3C3AE|oranye/i, f);
+    assert.doesNotMatch(baca(f), /004742|111921|E0F0EE|17, 25, 33|Plus.Jakarta/i, f);
   });
   assert.strictEqual(palet('terang').aksen, '#694013', 'cokelat tua dari berkas logo');
 });
@@ -318,6 +321,10 @@ test('cokelatnya terbaca di mode terang dan gelap', function () {
     assert.ok(kontras('#FFFFFF', w.aksen) >= 4.5, tema + ': tulisan putih di tombol');
     ['kertas', 'alas', 'kartu', 'aksen-muda'].forEach(function (alas) {
       assert.ok(kontras(w['aksen-teks'], w[alas]) >= 4.5, tema + ': harga di atas ' + alas);
+      assert.ok(kontras(w.kabut, w[alas]) >= 4.5, tema + ': keterangan di atas ' + alas);
+    });
+    ['belah', 'malam'].forEach(function (bidang) {
+      assert.ok(kontras('#FFFFFF', w[bidang]) >= 4.5, tema + ': tulisan putih di bidang ' + bidang);
     });
   });
 });

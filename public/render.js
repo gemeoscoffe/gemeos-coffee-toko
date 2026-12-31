@@ -552,11 +552,11 @@
   // Halaman depan
   // -------------------------------------------------------------------------
   //
-  // Susunannya ala marketplace sejak 30 Desember 2026 (pemilik, menunjuk situs
-  // Sakha Coffee sebagai acuan tata letak): spanduk, kategori, alasan, seluruh
-  // produk, artikel, cerita. Yang ditiru susunannya; tulisan, foto, dan
-  // angkanya milik Gemeos dan datang dari data -- angka yang tidak ada di data
-  // tidak ditulis.
+  // Susunannya ala marketplace sejak 30 Desember 2026: spanduk, kategori,
+  // seluruh produk, jenis kopi, alasan, artikel, cerita. Produknya di atas
+  // sejak 31 Desember 2026, waktu pemilik meminta halamannya tidak lagi serupa
+  // dengan toko yang dulu jadi acuannya. Tulisan, foto, dan angkanya datang dari
+  // data -- angka yang tidak ada di data tidak ditulis.
 
   function panah(arah, label) {
     return '<button class="geser-panah ' + arah + '" type="button" aria-label="' + esc(label) + '" hidden>' +
@@ -638,7 +638,7 @@
     '<path d="M31 17c-3 4 3 7 0 12M42 14c-3 4.5 3 8 0 13.5M53 17c-3 4 3 7 0 12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>' +
     '<path d="M20 37h41v13c0 9.4-7.6 16-17 16h-7c-9.4 0-17-6.6-17-16Z" fill="#A76B2D"/>' +
     '<path d="M61 41h4.5a7 7 0 0 1 0 14H60" fill="none" stroke="#A76B2D" stroke-width="4.2"/>' +
-    '<path d="M20 37h41v4.5H20Z" fill="#6A4014"/><path d="M16 70h50" stroke="#004742" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M20 37h41v4.5H20Z" fill="#6A4014"/><path d="M16 70h50" stroke="#694013" stroke-width="4" stroke-linecap="round"/>' +
     '<path d="M44.5 46.5c-3.7-2-8 .3-9.7 4-1.6 3.7-.6 7.4 2.6 8.6 3.3 1.1 7.3-1.2 8.9-4.9 1.5-3.4 1.1-6.3-1.8-7.7Z" fill="#fff"/>' +
     '<path d="M44 47c-.4 3-1.7 4.2-3.5 5.9-1.7 1.6-2.5 3.2-2.6 6" fill="none" stroke="#A76B2D" stroke-width="1.7"/></svg>';
 
@@ -1670,9 +1670,9 @@
     return spandukUtama(data) +
       promoBeranda(data) +
       kategoriBeranda(data) +
+      semuaProduk(data) +
       pilihanBeranda(data) +
       kenapaBeranda(data) +
-      semuaProduk(data) +
       artikelBeranda(data) +
       testimoniBeranda(data) +
       ceritaBeranda(data) +
