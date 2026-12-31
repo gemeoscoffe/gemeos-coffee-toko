@@ -691,7 +691,7 @@
   if (kotakCheckout) {
     const KUNCI_ALAMAT = 'alamat-kirim';
     const DAERAH = ['area_id', 'kecamatan', 'kota', 'provinsi', 'kode_pos'];
-    const KOLOM = ['nama', 'email', 'telepon', 'alamat', 'catatan', 'area_nama'].concat(DAERAH);
+    const KOLOM = ['nama', 'email', 'telepon', 'alamat', 'catatan', 'area_nama', 'titik', 'titik_kota'].concat(DAERAH);
     let KATALOG_CO = null;
     let SENTUH = {};
 
@@ -704,6 +704,9 @@
     let UNTUK = '';          // tujuan dan isi keranjang yang TARIF-nya sedang dipegang
     let KEADAAN = '';        // '', 'memuat', atau 'gagal'
     let KABAR_GAGAL = '';
+
+    let PETANYA = null;      // peta pilih lokasi, dari peta.js
+    let ALAMAT_PETA = null;  // alamat terakhir yang diisikan peta, bukan diketik pembeli
 
     async function tanyaOngkir(isi) {
       const batal = new AbortController();
@@ -797,6 +800,54 @@
       return '<h2>Kurir</h2>' + isi;
     }
 
+    function simpanDaerah(a) {
+      const isi = isianSekarang();
+      isi.area_id = a.id; isi.area_nama = a.nama;
+      DAERAH.slice(1).forEach(function (k) { isi[k] = a[k]; });
+      tulisAlamat(isi);
+      const kotak = document.getElementById('co-area_nama');
+      if (kotak) kotak.value = a.nama;
+      SENTUH.area = false;
+      // Layanan kilat yang wajar ke kota sebelah bisa sepuluh kali lipat ke
+      // pulau lain, jadi tujuan baru mulai lagi dari yang termurah.
+      KODE_KURIR = null;
+    }
+
+    function simpanTitik(titik) {
+      const isi = isianSekarang();
+      isi.titik = titik;
+      isi.titik_kota = '';
+      tulisAlamat(isi);
+    }
+
+    // Alamat yang diketik pembeli tidak pernah ditimpa; yang berasal dari titik
+    // sebelumnya boleh.
+    async function pakaiAlamatPeta(p) {
+      const kotak = document.getElementById('co-alamat');
+      const terisi = !!(kotak && p.alamat && (!kotak.value.trim() || kotak.value === ALAMAT_PETA));
+      if (terisi) {
+        kotak.value = ALAMAT_PETA = p.alamat;
+        tulisAlamat(isianSekarang());
+      }
+      const lengkapi = terisi ? ' Lengkapi nomor rumah dan RT/RW di Alamat lengkap.' : '';
+      if (!OTOMATIS) return 'Titiknya tersimpan.' + lengkapi;
+
+      const titik = isianSekarang().titik;
+      let area = null;
+      if (p.cari) {
+        try { area = window.PETA.pilihArea((await tanyaOngkir({ tugas: 'area', cari: p.cari })).area, p); } catch (e) {}
+      }
+      // Pembeli yang sudah menggeser pinnya lagi tidak menerima kecamatan yang lama.
+      if (isianSekarang().titik !== titik) return '';
+      if (!area) return 'Titiknya tersimpan. Pilih kecamatannya di bawah, ya.' + lengkapi;
+      if (area.id !== isianSekarang().area_id) simpanDaerah(area);
+      const isi = isianSekarang();
+      isi.titik_kota = area.kota;
+      tulisAlamat(isi);
+      muatTarif();
+      return 'Kecamatan terisi: ' + area.kecamatan + ', ' + area.kota + '.' + lengkapi;
+    }
+
     function pasangTujuan() {
       const kotak = document.getElementById('co-area_nama');
       const saran = document.getElementById('co-saran');
@@ -809,20 +860,20 @@
         kotak.setAttribute('aria-expanded', html ? 'true' : 'false');
       };
       const pilih = function (a) {
-        const isi = isianSekarang();
-        isi.area_id = a.id; isi.area_nama = a.nama;
-        DAERAH.slice(1).forEach(function (k) { isi[k] = a[k]; });
-        tulisAlamat(isi);
-        kotak.value = a.nama;
-        SENTUH.area = false;
-        // Layanan kilat yang wajar ke kota sebelah bisa sepuluh kali lipat ke
-        // pulau lain, jadi tujuan baru mulai lagi dari yang termurah.
-        KODE_KURIR = null;
+        simpanDaerah(a);
         ke++;
         // Tombol yang ditekan lewat keyboard ikut hilang bersama daftarnya.
         if (saran.contains(document.activeElement)) kotak.focus();
         buka('');
         muatTarif();
+        if (!PETANYA) return;
+        // Titik di kota lain adalah titik yang tertinggal, dan kurir yang
+        // mengikutinya akan salah kota.
+        const isi = isianSekarang();
+        if (isi.titik && isi.titik_kota && isi.titik_kota !== a.kota) {
+          PETANYA.hapus('Titik lamanya dihapus karena kotanya diganti. Tandai lagi kalau perlu.');
+        } else if (isi.titik) { isi.titik_kota = a.kota; tulisAlamat(isi); }
+        PETANYA.keDaerah(a.kecamatan + ', ' + a.kota + ', ' + a.provinsi);
       };
 
       kotak.addEventListener('input', function () {
@@ -969,6 +1020,7 @@
     }
 
     function gambarCheckout(periksa) {
+      TERTUNDA = false;
       const isi = bacaKeranjang();
 
       if (isi.length === 0) {
@@ -994,6 +1046,7 @@
               kotakIsian('telepon', 'Nomor WhatsApp', a.telepon, tampil('telepon'), { mode: 'tel' }) +
             '</div>' +
             kotakIsian('email', 'Email (opsional)', a.email, tampil('email'), { tipe: 'email' }) +
+            (PETANYA ? '<div id="co-tempat-peta"></div>' : '') +
             kotakIsian('alamat', 'Alamat lengkap', a.alamat, tampil('alamat'), { panjang: true }) +
             (OTOMATIS
               ? kotakTujuan(a, tampil('area'))
@@ -1025,7 +1078,21 @@
       wireCheckout(r);
     }
 
+    // Kotak yang baru diisi lalu ditinggalkan dengan menekan tombol lain memicu
+    // gambar ulang di antara tekan dan lepas, dan kliknya hilang bersama tombol
+    // lamanya. Selama tetikus atau jari masih menekan, gambar ulangnya menunggu.
+    let MENEKAN = false, TERTUNDA = false;
+    document.addEventListener('mousedown', function () { MENEKAN = true; }, true);
+    document.addEventListener('mouseup', function () {
+      setTimeout(function () {
+        MENEKAN = false;
+        if (TERTUNDA) gambarUlang();
+      }, 0);
+    }, true);
+
     function wireCheckout(r) {
+      const tempat = PETANYA && document.getElementById('co-tempat-peta');
+      if (tempat) tempat.replaceWith(PETANYA.wadah);
       pasangTujuan();
       document.querySelectorAll('input[name="co-kurir"]').forEach(function (el) {
         el.addEventListener('change', function () { KODE_KURIR = el.value; gambarUlang(); });
@@ -1046,7 +1113,7 @@
         el.addEventListener('change', function () {
           SENTUH[k] = true;
           tulisAlamat(isianSekarang());
-          gambarCheckout(periksaIsian(isianSekarang()));
+          if (MENEKAN) TERTUNDA = true; else gambarCheckout(periksaIsian(isianSekarang()));
         });
       });
 
@@ -1094,6 +1161,9 @@
         return;
       }
       OTOMATIS = await siap;
+      if (window.PETA) PETANYA = window.PETA.PetaCheckout({
+        titik: RENDER.titikSah(bacaAlamat().titik), simpan: simpanTitik, terapkan: pakaiAlamatPeta
+      });
       gambarCheckout(null);
       muatTarif();
     })();

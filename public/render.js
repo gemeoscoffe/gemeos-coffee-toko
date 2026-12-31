@@ -88,7 +88,14 @@
     kotak:    { d: '<path d="m12 3.2 8 4.3v9l-8 4.3-8-4.3v-9ZM4 7.5l8 4.3 8-4.3M12 11.8v9"/>' },
     dompet:   { d: '<rect x="3.5" y="6" width="17" height="13" rx="2.2"/><path d="M3.5 10h17M15.5 14.6h2"/>' },
     api:      { d: '<path d="M12 3c.6 3.4 5.5 5.6 5.5 10.6A5.5 5.5 0 0 1 12 19.5a5.5 5.5 0 0 1-5.5-5.9c0-2.3 1.3-3.7 2.3-5 .3 1.3.9 2 1.8 2.4C10.2 8.2 10.5 5.2 12 3Z"/>' },
-    silang:   { d: '<path d="m6 6 12 12M18 6 6 18"/>' }
+    silang:   { d: '<path d="m6 6 12 12M18 6 6 18"/>' },
+    pin:      { d: '<path d="M12 21s-6.8-5.8-6.8-11.1a6.8 6.8 0 0 1 13.6 0C18.8 15.2 12 21 12 21Z"/><circle cx="12" cy="9.8" r="2.4"/>' },
+    kalender: { d: '<rect x="4" y="5.2" width="16" height="15" rx="2.2"/><path d="M4 9.8h16M8.4 3v4M15.6 3v4"/>' },
+    foto:     { d: '<path d="M4 8h3.4l1.4-2.4h6.4L16.6 8H20v11.2H4Z"/><circle cx="12" cy="13.2" r="3.3"/>' },
+    periksa:  { d: '<path d="M8.5 5H6a1.4 1.4 0 0 0-1.4 1.4v12.8A1.4 1.4 0 0 0 6 20.6h12a1.4 1.4 0 0 0 1.4-1.4V6.4A1.4 1.4 0 0 0 18 5h-2.5"/><rect x="8.5" y="3.4" width="7" height="3.4" rx="1"/><path d="m8.8 13.4 2.3 2.3 4.2-4.4"/>' },
+    larang:   { d: '<circle cx="12" cy="12" r="8.4"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>' },
+    peta:     { d: '<path d="m3.6 6.4 5.6-2.2 5.6 2.2 5.6-2.2v13.4l-5.6 2.2-5.6-2.2-5.6 2.2ZM9.2 4.2v13.4M14.8 6.4v13.4"/>' },
+    tiktok:   { isi: 1, d: '<path d="M16.1 3h-3.2v12.3a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.5a5.9 5.9 0 1 0 5 5.8V9.1a7.1 7.1 0 0 0 4.1 1.3V7.2a4.1 4.1 0 0 1-4.1-4.2Z"/>' }
   };
 
   function ikon(nama, kelas) {
@@ -718,15 +725,18 @@
     }));
     if (!butir.length || !urut.length) return '';
 
+    const fotoKenapa = seksiDari(data, 'home', 'kenapa');
     const panel = butir.map(function (b, i) {
       const p = b.produk || urut[i % urut.length];
       const k = b.kartu;
       // Foto produknya poster bertulisan; didekatkan ke kemasannya (kg-dekat)
       // supaya tulisannya tidak bertabrakan dengan label di sudut. Foto yang
       // dipasang pemilik untuk butir ini tampil apa adanya.
-      const s = b.seksi || (b.foto && seksiDari(data, b.foto[0], b.foto[1])[b.foto[2]]);
+      // Empat butir bawaan bisa diberi foto sendiri di /admin, menurut urutannya.
+      const milik = !b.seksi && fotoKenapa.find(function (x) { return x.urutan === i + 1 && x.foto_path; });
+      const s = b.seksi || milik || (b.foto && seksiDari(data, b.foto[0], b.foto[1])[b.foto[2]]);
       const sendiri = gambarSeksi(data, s, 1600, '(max-width: 900px) 190vw, 1200px', '');
-      return '<div class="kg-panel' + (i ? '' : ' aktif') + (sendiri ? '' : ' kg-dekat') + '"' + posisi(b.posisi) + '>' +
+      return '<div class="kg-panel' + (i ? '' : ' aktif') + (sendiri ? '' : ' kg-dekat') + '"' + (milik ? '' : posisi(b.posisi)) + '>' +
         (sendiri || gambarProduk(data, p, 1600, '(max-width: 900px) 140vw, 960px')) +
         '<span class="kg-lencana">' + ikon(b.ikon) + esc(b.lencana || b.judul) + '</span>' +
         '<div class="kg-kartu">' +
@@ -846,8 +856,81 @@
       if (b.tombol) return '<p><a class="tombol amber" href="' + esc(b.tombol.ke) + '"' +
         (/^https?:/.test(b.tombol.ke) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(b.tombol.teks) + '</a></p>';
       if (b.tanya) return '<details class="tanya"><summary>' + esc(b.tanya.q) + '</summary><p>' + esc(b.tanya.a) + '</p></details>';
+      if (b.langkah) return '<ol class="tl-langkah">' + b.langkah.map(function (x) {
+        return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>';
+      }).join('') + '</ol>';
+      if (b.angka) return '<div class="tl-angka">' + b.angka.map(function (x) {
+        return '<p><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></p>';
+      }).join('') + '</div>';
+      if (b.tabel) return '<div class="tl-tabel"><table><thead><tr>' + b.tabel.kepala.map(function (x) {
+        return '<th scope="col">' + esc(x) + '</th>';
+      }).join('') + '</tr></thead><tbody>' + b.tabel.baris.map(function (r) {
+        return '<tr>' + r.map(function (x, i) {
+          return i ? '<td>' + esc(x) + '</td>' : '<th scope="row">' + esc(x) + '</th>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+      if (b.banding) return '<div class="tl-banding">' + b.banding.map(function (x) {
+        return '<div' + (x.baik ? ' class="baik"' : '') + '><h3>' + esc(x.judul) + '</h3><ul>' +
+          x.isi.map(function (y) { return '<li>' + esc(y) + '</li>'; }).join('') + '</ul></div>';
+      }).join('') + '</div>';
       return '';
     }).join('');
+  }
+
+  // Kepala gelap berfoto untuk halaman Keuntungan dan kebijakan. Fotonya foto
+  // produk, jadi ikut berganti begitu pemilik mengganti foto kopinya.
+  function kepalaGelap(data, kecil, judul, teks) {
+    const foto = data.produk.filter(function (p) { return fotoDari(data, p.id).length; }).slice(0, 3);
+    return '<div class="kepala-gelap"><div>' + remah([['Beranda', '/'], [judul]]) +
+      '<small>' + esc(kecil) + '</small><h1>' + esc(judul) + '</h1><p>' + esc(teks) + '</p></div>' +
+      '<div class="kepala-foto" aria-hidden="true">' + foto.map(function (p) {
+        return gambarProduk(data, p, 400, '180px').replace(/ alt="[^"]*"/, ' alt=""');
+      }).join('') + '</div></div>';
+  }
+
+  // Halaman kebijakan: daftar isi di kiri, isinya di kanan. Blok bertanda
+  // jikaGratis hanya tayang selama promo gratis ongkirnya berjalan.
+  function kebijakan(data, hal, waDasar) {
+    const gratis = kalimatGratisOngkir(data);
+    const blok = hal.blok.filter(function (b) { return gratis || !b.jikaGratis; }).map(function (b) {
+      return b.gratisOngkir && gratis ? Object.assign({}, b, { p: b.p + ' ' + gratis }) : b;
+    });
+    return '<div class="wrap">' + kepalaGelap(data, 'Kebijakan', hal.judul, hal.ringkas) +
+      '<div class="kbj"><nav class="kbj-isi" aria-label="Isi halaman"><b>Di halaman ini</b>' +
+        blok.filter(function (b) { return b.h; }).map(function (b) {
+          return '<a href="#' + idJudul(b.h) + '">' + esc(b.h) + '</a>';
+        }).join('') + '</nav>' +
+      '<article class="tulisan-halaman">' + blokTulisan(blok) +
+        '<div class="kbj-tanya"><div><b>Masih ada yang mau ditanyakan?</b><span>Kami bantu lewat WhatsApp.</span></div>' +
+          '<a class="tombol amber" href="' + esc(waDasar) + '" target="_blank" rel="noopener">Chat WhatsApp</a></div>' +
+      '</article></div></div>';
+  }
+
+  // Halaman Keuntungan Belanja. Isinya di konten.js; {MINIMAL} diganti ambang
+  // gratis ongkir yang berlaku, dan **tebal** jadi huruf tebal.
+  function keuntungan(data) {
+    const minimal = Number(data.gratisOngkirDari) > 0 ? rp(data.gratisOngkirDari) : '';
+    const kaya = function (s) {
+      return esc(String(s).replace(/\{MINIMAL\}/g, minimal)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    };
+    const bagian = data.keuntungan.filter(function (b) { return !b.jika || (b.jika === 'gratis') === !!minimal; });
+    return '<div class="wrap">' +
+      kepalaGelap(data, 'Kenapa belanja di Gemeos', 'Keuntungan Belanja', 'Uang kembali 100%, ongkir yang jelas, dan kopi langsung dari roastery.') +
+      '<nav class="ku-chip" aria-label="Isi halaman">' + bagian.map(function (b) {
+        return '<a href="#' + b.id + '">' + ikon(b.ikon) + esc(b.label) + '</a>';
+      }).join('') + '</nav>' +
+      bagian.map(function (b) {
+        return '<section class="ku" id="' + b.id + '">' +
+          '<p class="ku-label"><i>' + ikon(b.ikon) + '</i><span>' + esc(b.label) + '<b>' + kaya(b.cap) + '</b></span></p>' +
+          '<h2>' + kaya(b.judul) + '</h2><p class="kabut">' + kaya(b.teks) + '</p>' +
+          '<div class="ku-kartu">' + b.kartu.map(function (x) {
+            return '<div>' + '<i>' + ikon(x[0]) + '</i><p>' + kaya(x[1]) + '</p></div>';
+          }).join('') +
+          (b.tidak ? '<div class="tidak"><i>' + ikon('larang') + '</i><p>Tidak termasuk:</p><ul>' +
+            b.tidak.map(function (x) { return '<li>' + kaya(x) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>' +
+          '<a class="lanjut hijau" href="' + esc(b.tautan.ke) + '">' + esc(b.tautan.teks) + ikon('kanan') + '</a>' +
+        '</section>';
+      }).join('') + '</div>';
   }
 
   function artikelHalaman(data, a) {
@@ -1292,9 +1375,19 @@
       bersih: {
         nama: nama, email: email, telepon: telepon, alamat: jalan,
         kota: ambil('kota'), provinsi: provinsi, kode_pos: pos,
-        catatan: ambil('catatan')
+        catatan: ambil('catatan'), titik: titikSah(ambil('titik'))
       }
     };
+  }
+
+  // Titik di peta, 'lat,lng'. Di luar Indonesia atau bukan angka dianggap tidak
+  // ada: titiknya jadi tautan di pesan WhatsApp, dan isinya datang dari peramban.
+  function titikSah(s) {
+    const x = String(s === null || s === undefined ? '' : s).split(',');
+    if (x.length !== 2 || !x[0].trim() || !x[1].trim()) return '';
+    const lat = Number(x[0]), lng = Number(x[1]);
+    if (!(lat >= -11.5 && lat <= 6.5 && lng >= 94.5 && lng <= 141.5)) return '';
+    return lat.toFixed(6) + ',' + lng.toFixed(6);
   }
 
   // Seluruh angka yang dilihat pembeli di halaman checkout, dari satu tempat.
@@ -1362,7 +1455,7 @@
       alamat.alamat,
       (alamat.kecamatan ? 'Kec. ' + alamat.kecamatan + ', ' : '') +
         alamat.kota + ', ' + alamat.provinsi + ' ' + alamat.kode_pos
-    ]);
+    ], alamat.titik ? ['Titik lokasi: https://www.google.com/maps?q=' + alamat.titik] : []);
 
     if (alamat.catatan) bagian.push('', 'Catatan: ' + alamat.catatan);
 
@@ -1697,12 +1790,12 @@
             '<h1>' + esc(p.nama) + '</h1>' +
             hargaAwal(varian, pertama, giling) +
             '<ul class="janji"><li>Bubuk murni 100%</li><li>Bersertifikat halal</li><li>Sangrai per pesanan</li></ul>' +
-            lipat('Kirim ke seluruh Indonesia<small>Diserahkan ke kurir 1–3 hari kerja</small>',
-              '<p>Kopi disangrai dan dikemas setelah pembayaran diterima. Ongkir dihitung dari kota tujuan dan berat ' +
-              'paket, lalu kami sebutkan di WhatsApp sebelum kamu membayar. ' + esc(kalimatGratisOngkir(data)) + ' <a href="/pengiriman/">Info pengiriman</a></p>', false, 'truk') +
+            lipat('Kirim ke seluruh Indonesia<small>Siap kirim 1–2 hari kerja</small>',
+              '<p>Kopinya disangrai dan dikemas dalam 1 sampai 2 hari kerja setelah pembayaran diterima, lalu diserahkan ' +
+              'ke kurir. Ongkirnya dihitung dari daerah tujuan dan berat paket, dan terlihat waktu kamu mengisi alamat. ' + esc(kalimatGratisOngkir(data)) + ' <a href="/pengiriman/">Info pengiriman</a></p>', false, 'truk') +
             lipat('Jaminan uang kembali 100%<small>Barang bermasalah, hilang, atau diretur</small>',
-              '<p>Rekam video saat membuka paket, tanpa potongan, lalu hubungi kami paling lambat 2 x 24 jam sejak paket ' +
-              'diterima. <a href="/retur/">Syarat lengkapnya</a></p>', false, 'perisai') +
+              '<p>Hubungi kami paling lambat 3 hari setelah paket diterima, dengan 1 sampai 3 foto produk dan kemasannya. ' +
+              'Kemasan kopinya jangan dibuka dulu. <a href="/retur/">Syarat lengkapnya</a></p>', false, 'perisai') +
             (varian.length
               ? '<div class="varian"><h2>Pilih varian</h2>' +
                 '<div class="pilihan"><span>Ukuran</span><div class="opsi" id="opsi-ukuran">' + opsiUkuran + '</div></div>' +
@@ -1761,7 +1854,8 @@
     spandukUtuh: spandukUtuh, kategoriBeranda: kategoriBeranda, kartuKategori: kartuKategori,
     kenapaBeranda: kenapaBeranda, semuaProduk: semuaProduk, ceritaBeranda: ceritaBeranda,
     artikelDaftar: artikelDaftar, artikelHalaman: artikelHalaman, menitBaca: menitBaca,
-    fotoArtikel: fotoArtikel, blokTulisan: blokTulisan,
+    fotoArtikel: fotoArtikel, blokTulisan: blokTulisan, kebijakan: kebijakan, keuntungan: keuntungan,
+    titikSah: titikSah,
     MARKETPLACE: MARKETPLACE,
     saringAktif: saringAktif,
     posisiSpandukBerikut: posisiSpandukBerikut,

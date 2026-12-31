@@ -178,3 +178,16 @@ test('tombol yang menghapus bagian atau fotonya ditandai berbeda', function () {
 test('catatan spanduk bergulir menyebut bahwa barisannya bergeser sendiri', function () {
   assert.match(SEKSI_BENTUK['home/spanduk-geser'].catatan, /sendiri/);
 });
+
+test('foto Kenapa Gemeos: empat baris bernama, hanya fotonya yang bisa diganti', function () {
+  pasang(ctx, 'SEKSI', [
+    seksi({ id: 61, blok: 'kenapa', urutan: 1, judul: 'Kirim ke Seluruh Indonesia' }),
+    seksi({ id: 62, blok: 'kenapa', urutan: 2, judul: 'Sangrai per Pesanan', foto_path: 'seksi/62/1', foto_lebar: [400] })
+  ]);
+  const html = renderSeksiKartu('home/kenapa');
+  assert.match(html, /Kirim ke Seluruh Indonesia/);
+  assert.match(html, /class="seksi-foto-file" data-id="61"/);
+  assert.match(html, /seksi-foto-hapus" data-id="62"/);
+  assert.doesNotMatch(html, /seksi-foto-hapus" data-id="61"/);
+  assert.doesNotMatch(html, /seksi-tambah|seksi-hapus"|data-kolom=|seksi-aktif/);
+});

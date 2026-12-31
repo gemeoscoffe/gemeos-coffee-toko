@@ -145,8 +145,8 @@ function glifWa() {
 // menuju halaman yang menjelaskannya.
 function bilahJanji() {
   return '<div class="siar"><div class="wrap">' +
-    [['perisai', 'Jaminan Uang Kembali 100%', '/retur/'], ['truk', 'Kirim Seluruh Indonesia', '/pengiriman/'],
-     ['lencana', 'Bersertifikat Halal', '/faq/']].map(function (x) {
+    [['perisai', 'Jaminan Uang Kembali 100%', '/keuntungan/#jaminan'], ['truk', 'Kirim Seluruh Indonesia', '/keuntungan/#ongkir'],
+     ['lencana', 'Bersertifikat Halal', '/keuntungan/#asli']].map(function (x) {
       return '<a href="' + x[2] + '">' + RENDER.ikon(x[0]) + x[1] + '</a>';
     }).join('') + '</div></div>\n';
 }
@@ -206,15 +206,16 @@ function kaki() {
       '<section class="kaki-kontak"><h2>Kontak Kami</h2>' +
         '<a href="mailto:' + EMAIL_TOKO + '">' + RENDER.ikon('surat') + EMAIL_TOKO + '</a>' +
         '<a href="' + WA_TOKO + '" target="_blank" rel="noopener">' + glifWa() + KONTEN.kontak.whatsappTampil + ' <small>(hari kerja)</small></a>' +
-        '<p>' + RENDER.ikon('gunung') + 'Biji dari Gunung Puntang, Jawa Barat</p>' +
+        '<p>' + RENDER.ikon('pin') + RENDER.esc(KONTEN.kontak.alamat) + '</p>' +
         '<h2>Ikuti Kami</h2><div class="kaki-sosial">' +
           '<a href="' + KONTEN.kontak.instagram + '" target="_blank" rel="noopener" aria-label="Instagram Gemeos Coffee">' + RENDER.ikon('kamera') + '</a>' +
+          '<a href="' + KONTEN.kontak.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok Gemeos Coffee">' + RENDER.ikon('tiktok') + '</a>' +
           '<a href="/kontak/#marketplace" aria-label="Toko marketplace kami">' + RENDER.ikon('toko') + '</a></div>' +
       '</section>' +
       kolom('Belanja', [['Semua Produk', '/shop/']].concat(KATEGORI_MENU.map(function (k) { return [k.nama, '/kategori/' + k.slug + '/']; }))) +
-      kolom('Bantuan', [['Info Pengiriman', '/pengiriman/'], ['Retur & Penukaran', '/retur/'], ['FAQ', '/faq/'],
+      kolom('Bantuan', [['Info Pengiriman', '/pengiriman/'], ['Pengembalian & Garansi', '/retur/'], ['FAQ', '/faq/'],
         ['Syarat & Ketentuan', '/syarat/'], ['Kebijakan Privasi', '/privasi/'], ['Hubungi Kami', '/kontak/']]) +
-      kolom('Tentang Gemeos', [['Tentang Kami', '/tentang/'], ['Artikel', '/artikel/'], ['Jadi Reseller', '/reseller/']]) +
+      kolom('Tentang Gemeos', [['Tentang Kami', '/tentang/'], ['Keuntungan Belanja', '/keuntungan/'], ['Artikel', '/artikel/'], ['Jadi Reseller', '/reseller/']]) +
       kolom('Marketplace', RENDER.MARKETPLACES.map(function (m) { return [m.nama, m.url]; })) +
     '</div>' +
     '<div class="kaki-bawah"><img src="/logo.webp" alt="" width="108" height="128" loading="lazy">' +
@@ -326,6 +327,7 @@ function halaman(opsi) {
     menuBawah(opsi.alamat) +
     apung() + '\n' +
     (opsi.render ? '<script src="/render.js" defer></script>\n' : '') +
+    (opsi.peta ? '<script src="/peta.js" defer></script>\n' : '') +
     '<script src="/etalase.js" defer></script>\n' +
     '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" ' +
       'data-cf-beacon=\'{"token":"' + ANALYTICS_TOKEN + '"}\'></script>\n' +
@@ -403,7 +405,7 @@ function jsonldToko(data) {
 // ---------------------------------------------------------------------------
 
 async function bangun() {
-  const data = Object.assign(await ambilKatalog(), { kenapa: KONTEN.kenapa, artikel: KONTEN.artikel });
+  const data = Object.assign(await ambilKatalog(), { kenapa: KONTEN.kenapa, artikel: KONTEN.artikel, keuntungan: KONTEN.keuntungan });
   KATEGORI_MENU = RENDER.kategoriDaftar(data);
   PROMO_PITA = data.promo.map(function (p) { return RENDER.tulisanPromo(data, p); });
   console.log('Katalog: ' + data.produk.length + ' produk, ' + data.varian.length +
@@ -529,7 +531,8 @@ async function bangun() {
     judul: 'Checkout — Gemeos Coffee',
     deskripsi: 'Isi alamat pengiriman untuk pesanan Gemeos Coffee.',
     isi: RENDER.checkout(WA_TOKO, SUPABASE_URL + '/functions/v1/ongkir'),
-    render: true
+    render: true,
+    peta: true
   }));
 
   // Alamat yang tidak cocok dengan berkas mana pun. Dengan 404.html di akar
@@ -578,6 +581,14 @@ async function bangun() {
   }));
   alamat.push({ url: '/faq/', prioritas: '0.5' });
 
+  tulis('/keuntungan/', halaman({
+    alamat: '/keuntungan/',
+    judul: 'Keuntungan Belanja — Gemeos Coffee',
+    deskripsi: 'Jaminan uang kembali 100%, ongkir yang jelas ke seluruh Indonesia, dan kopi yang disangrai per pesanan langsung dari roastery.',
+    isi: RENDER.keuntungan(data)
+  }));
+  alamat.push({ url: '/keuntungan/', prioritas: '0.5' });
+
   // Artikel dan panduan kopi, isinya di konten.js.
   tulis('/artikel/', halaman({
     alamat: '/artikel/',
@@ -614,7 +625,7 @@ async function bangun() {
       alamat: '/' + hal.slug + '/',
       judul: hal.judul + ' — Gemeos Coffee',
       deskripsi: hal.ringkas,
-      isi: halamanTulisan(hal),
+      isi: asal.tata === 'kebijakan' ? RENDER.kebijakan(data, asal, WA_TOKO) : halamanTulisan(hal),
       jsonld: tanya.length ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',

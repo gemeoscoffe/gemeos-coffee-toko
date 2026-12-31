@@ -26,6 +26,10 @@ function teks(slug) {
     if (b.ul) return b.ul.join(' ');
     if (b.tombol) return b.tombol.teks + ' ' + b.tombol.ke;
     if (b.tanya) return b.tanya.q + ' ' + b.tanya.a;
+    if (b.langkah) return b.langkah.map(function (x) { return x.join('. '); }).join(' ');
+    if (b.angka) return b.angka.map(function (x) { return x.join(' '); }).join(' ');
+    if (b.tabel) return b.tabel.kepala.concat(...b.tabel.baris).join(' ');
+    if (b.banding) return b.banding.map(function (x) { return x.judul + ' ' + x.isi.join(' '); }).join(' ');
     return '';
   }).join('\n');
 }
@@ -45,12 +49,13 @@ test('slug tidak ada yang kembar', function () {
 });
 
 test('tiap blok berupa bentuk yang bisa dirakit build.js', function () {
-  const dikenal = ['h', 'p', 'ul', 'tombol', 'tanya'];
+  const dikenal = ['h', 'p', 'ul', 'tombol', 'tanya', 'langkah', 'angka', 'tabel', 'banding'];
   for (const h of KONTEN.halaman) {
     for (const b of h.blok) {
       // gratisOngkir bukan bentuk, melainkan tanda di paragraf yang menerangkan
       // ongkir: build.js menambah kalimat promonya di situ.
-      const kunci = Object.keys(b).filter(function (k) { return !(k === 'gratisOngkir' && b.p); });
+      // jikaGratis menandai blok yang hanya tayang selama promonya berjalan.
+      const kunci = Object.keys(b).filter(function (k) { return !(k === 'gratisOngkir' && b.p) && k !== 'jikaGratis'; });
       assert.strictEqual(kunci.length, 1, h.slug + ': satu blok memuat lebih dari satu bentuk');
       assert.ok(dikenal.indexOf(kunci[0]) !== -1,
         h.slug + ': bentuk blok "' + kunci[0] + '" tidak dikenal build.js dan akan hilang diam-diam');
@@ -66,14 +71,18 @@ test('tiap paragraf yang bilang ongkir dihitung ditandai, supaya promonya ikut d
 
 // -- Janji yang ditulis di lebih dari satu tempat ----------------------------
 
+// Ketentuannya diganti pemilik pada 31 Desember 2026. Angka yang lama tidak boleh
+// tertinggal di satu tempat pun, termasuk di halaman depan dan Keuntungan.
 test('lama proses sama di halaman Pengiriman dan Syarat', function () {
-  assert.match(teks('pengiriman'), /1 sampai 3 hari kerja/);
-  assert.match(teks('syarat'), /1 sampai 3 hari kerja/);
+  assert.match(teks('pengiriman'), /1 sampai 2 hari kerja/);
+  assert.match(teks('syarat'), /1 sampai 2 hari kerja/);
+  assert.doesNotMatch(JSON.stringify(KONTEN), /1 sampai 3 hari kerja|1–3 hari kerja/);
 });
 
 test('tenggat klaim sama di halaman Retur dan Syarat', function () {
-  assert.match(teks('retur'), /2 x 24 jam/);
-  assert.match(teks('syarat'), /2 x 24 jam/);
+  assert.match(teks('retur'), /paling lambat 3 hari setelah paket diterima/);
+  assert.match(teks('syarat'), /paling lambat 3 hari setelah paket diterima/);
+  assert.doesNotMatch(JSON.stringify(KONTEN), /2 x 24 jam|tanpa potongan/);
 });
 
 test('paket hilang ditanggung toko, bukan dilempar ke pembeli', function () {
@@ -82,9 +91,21 @@ test('paket hilang ditanggung toko, bukan dilempar ke pembeli', function () {
   assert.match(teks('retur'), /hilang di tangan kurir/);
 });
 
-test('video buka paket disebut sebagai syarat klaim', function () {
-  assert.match(teks('retur'), /video/i);
-  assert.match(teks('syarat'), /video/i);
+test('foto wajib, video boleh, dan kemasan yang sudah dibuka tidak bisa diklaim', function () {
+  assert.match(teks('retur'), /1 sampai 3 foto/);
+  assert.match(teks('retur'), /Video boleh ditambahkan/);
+  assert.match(teks('syarat'), /1 sampai 3 foto/);
+  assert.match(teks('retur'), /Kemasan kopi sudah dibuka/);
+  assert.match(teks('syarat'), /Kemasan yang sudah dibuka tidak dapat dikembalikan/);
+});
+
+test('bentuk ganti ruginya ditentukan toko sesudah diperiksa, di semua halaman', function () {
+  assert.match(teks('retur'), /sesudah diperiksa/);
+  assert.doesNotMatch(JSON.stringify(KONTEN), /kamu yang memilih|sesuai pilihanmu|kalau kamu lebih suka itu/);
+});
+
+test('ongkir kirim balik barang yang salah ditanggung toko', function () {
+  assert.match(teks('retur'), /tidak sesuai pesanan, ongkir kirim baliknya kami yang tanggung/);
 });
 
 // -- Jalur kontak ------------------------------------------------------------
@@ -145,6 +166,17 @@ test('halaman Privasi menyebut isian alamat dan penghitung ongkir', function () 
   assert.match(teks('privasi'), /email[^,]*, kalau kamu mengisinya/i);
 });
 
+test('halaman Privasi menyebut peta dan kapan lokasi perangkat dibaca', function () {
+  assert.match(teks('privasi'), /OpenStreetMap\. Layanan itu menerima koordinat/);
+  assert.match(teks('privasi'), /Lokasi perangkatmu hanya dibaca kalau/);
+  assert.match(teks('privasi'), /Titik lokasi/);
+});
+
+test('alamat toko dan TikTok tersedia untuk kaki halaman', function () {
+  assert.match(KONTEN.kontak.alamat, /Pangalengan.*40378/);
+  assert.match(KONTEN.kontak.tiktok, /^https:\/\/www\.tiktok\.com\/@[a-z.]+$/);
+});
+
 test('halaman Kontak mencantumkan semua marketplace dengan tautan yang sama', function () {
   const RENDER = require('../public/render.js');
   const t = teks('kontak');
@@ -176,7 +208,7 @@ test('jaminan uang kembali sama bunyinya di halaman retur dan di halaman depan',
   const semua = JSON.stringify(KONTEN);
   assert.doesNotMatch(semua, /kami ganti lebih dulu|kalau stoknya sedang tidak ada/);
   assert.match(teks('retur'), /uang kembali 100%/i);
-  assert.match(teks('retur'), /2 x 24 jam/, 'syaratnya tetap disebut');
+  assert.match(teks('retur'), /3 hari/, 'syaratnya tetap disebut');
   const alasan = KONTEN.kenapa.find(function (k) { return k.ikon === 'perisai'; });
   assert.strictEqual(alasan.judul, 'Jaminan Uang Kembali 100%');
   assert.match(alasan.teks, /bermasalah, hilang di ekspedisi, atau harus diretur/, 'kapan jaminannya berlaku ikut disebut');

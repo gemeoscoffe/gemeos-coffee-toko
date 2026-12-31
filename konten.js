@@ -10,13 +10,16 @@
  * Angka-angka di sini bukan lagi rancangan. Pemilik menetapkannya pada
  * 2026-08-22, waktu menyiapkan pendaftaran payment gateway:
  *
- *   - Pesanan diserahkan ke kurir 1-3 hari kerja setelah pembayaran diterima.
+ *   - Pesanan disangrai dan dikemas 1-2 hari kerja setelah pembayaran diterima.
+ *     Sampai 2026-12-31 bunyinya "diserahkan ke kurir 1-3 hari kerja".
  *   - Paket yang hilang atau rusak di tangan kurir ditanggung toko lebih dulu;
  *     urusan klaim ke ekspedisi jadi urusan toko, bukan pembeli. Sejak
  *     2026-12-30 bentuknya jaminan uang kembali 100% (permintaan pemilik);
  *     sebelumnya barangnya diganti, dan uang hanya kembali kalau stok kosong.
- *   - Klaim kerusakan wajib disertai video buka paket tanpa potongan, paling
- *     lambat 2 x 24 jam sejak paket diterima menurut catatan ekspedisi.
+ *   - Klaim paling lambat 3 hari setelah paket diterima, kemasan belum dibuka,
+ *     disertai 1-3 foto. Jalan keluarnya ditetapkan toko sesudah diperiksa.
+ *     Diminta pemilik pada 2026-12-31; sebelumnya 2 x 24 jam dengan video buka
+ *     paket, dan pembeli yang memilih uang atau barang.
  *
  * Ketiganya mengikat penjual saat ada sengketa. Angkanya muncul di lebih dari
  * satu halaman, jadi kalau berubah, ubah semuanya sekaligus di berkas ini.
@@ -30,8 +33,7 @@
  *
  * YANG BELUM ADA DAN TIDAK BOLEH DIKARANG: nomor P-IRT. Nomor halal
  * (ID32110053138700426) diberikan pemilik pada 2026-12-17 dan dipakai di FAQ.
- * Alamat usaha sengaja tidak dipajang -- keputusan pemilik di hari yang sama;
- * pembeli diarahkan ke WhatsApp.
+ * Alamat usaha dipajang di kaki halaman sejak 2026-12-31, atas permintaan pemilik.
  *
  * Halaman reseller (2026-12-17) memakai fakta dari pemilik dan dari
  * "Keterangan Barang" di daftar harga offline-nya: grade, proses, dan biji
@@ -57,70 +59,120 @@ const MARKETPLACES = require('./public/render.js').MARKETPLACES;
 const halaman = [
   {
     slug: 'pengiriman',
-    judul: 'Pengiriman',
-    ringkas: 'Cara pesanan Gemeos Coffee dikemas, dikirim, dan berapa lama sampai.',
+    judul: 'Kebijakan Pengiriman',
+    tata: 'kebijakan',
+    ringkas: 'Dari pembayaran masuk sampai kopinya di tanganmu: waktu proses, kurir, ongkir, dan resi.',
     blok: [
-      { h: 'Waktu proses' },
-      { p: 'Kopi disangrai dan dikemas setelah pembayaran diterima. Pesanan diserahkan ke kurir ' +
-           'dalam 1 sampai 3 hari kerja terhitung sejak pembayaran masuk.' },
-      { p: 'Rentang itu bukan penundaan. Kopi yang baru disangrai butuh waktu istirahat sebelum ' +
-           'dikemas, dan itu yang membedakan kopi yang dikirim dari roastery dengan kopi yang ' +
-           'sudah berbulan-bulan menunggu di gudang.' },
-      { p: 'Pada Sabtu, Minggu, dan hari libur nasional tidak ada penyerahan ke kurir.' },
+      { h: 'Proses pesanan' },
+      { langkah: [
+        ['Pembayaran kami terima', 'Pesananmu masuk antrean sangrai begitu pembayarannya kami cek.'],
+        ['Disangrai dan dikemas', 'Kopinya kami sangrai dan kemas dalam 1 sampai 2 hari kerja.'],
+        ['Diserahkan ke kurir', 'Paketnya berangkat dengan kurir yang kamu pilih waktu memesan.']
+      ] },
+      { p: 'Bayar sebelum pukul 14.00 WIB supaya kopimu ikut batch sangrai berikutnya. Sabtu, Minggu, ' +
+           'dan hari libur nasional tidak ada penyerahan ke kurir.' },
 
-      { h: 'Ekspedisi dan jangkauan' },
-      { p: 'Kami mengirim ke seluruh Indonesia. Ongkir dihitung dari daerah tujuan dan berat paket, ' +
-           'dan langsung terlihat begitu kamu mengisi alamat pengiriman. Kalau kamu memesan lewat ' +
-           'chat, kami sebutkan di WhatsApp sebelum kamu membayar.', gratisOngkir: true },
-      { p: 'Nomor resi kami kirim lewat WhatsApp, di chat yang sama dengan waktu memesan, begitu ' +
-           'paket diserahkan ke kurir.' },
+      { h: 'Kurir, perkiraan tiba, dan tarif' },
+      { tabel: {
+        kepala: ['Layanan', 'Perkiraan tiba', 'Tarif mulai'],
+        baris: [
+          ['SiCepat HALU', '2–6 hari di Jawa, 5–13 hari di luar Jawa', 'Rp6.400'],
+          ['SiCepat Reguler', '1–3 hari di Jawa, 3–11 hari di luar Jawa', 'Rp7.000'],
+          ['JNE Reguler', '1–6 hari di Jawa, 3–5 hari di luar Jawa', 'Rp9.000'],
+          ['JNE YES', '1 hari, kota tertentu', 'Rp11.000'],
+          ['SiCepat BEST', '1 hari, kota tertentu', 'Rp13.000']
+        ]
+      } },
+      { p: 'Tarif di tabel contoh untuk paket sekitar 1 kg ke Kota Bandung, 31 Desember 2026. Perkiraan tiba ' +
+           'dihitung sejak paket diserahkan ke kurir, belum termasuk waktu sangrai.' },
+      { p: 'Ongkir dihitung dari daerah tujuan dan berat paket, dan langsung terlihat begitu kamu ' +
+           'mengisi alamat pengiriman. Kalau kamu memesan lewat chat, kami sebutkan di WhatsApp ' +
+           'sebelum kamu membayar.' },
 
-      { h: 'Kemasan' },
-      { p: 'Kopi dikemas dalam aluminium foil dengan katup satu arah, lalu dibungkus lagi untuk ' +
-           'pengiriman. Katup itu membuang gas sisa sangrai tanpa memasukkan udara luar, jadi ' +
-           'kopinya tidak perlu diangin-anginkan lebih dulu.' },
+      { h: 'Gratis ongkir', jikaGratis: true },
+      { p: 'Potongannya menutup ongkir layanan termurah ke tempatmu. Mau yang lebih cepat? Kamu hanya ' +
+           'membayar selisihnya.', gratisOngkir: true, jikaGratis: true },
 
-      { h: 'Kalau paket tidak sampai' },
-      { p: 'Kalau paketnya hilang atau rusak di tangan kurir, uangmu kami kembalikan 100%, atau kami ' +
-           'kirim gantinya kalau kamu lebih suka itu. Urusan klaim ke ekspedisi jadi urusan kami, ' +
-           'bukan urusan kamu. Syaratnya ada di halaman Retur & ' +
-           'Penukaran, dan satu di antaranya harus dipenuhi sejak paket dibuka.' }
+      { h: 'Jangkauan' },
+      { p: 'Kami mengirim ke seluruh Indonesia lewat JNE dan SiCepat. Ke beberapa daerah, pilihan ' +
+           'layanannya bisa lebih sedikit.' },
+      { p: 'Pesanan reseller dan grosir lewat chat ongkirnya dihitung terpisah, sesuai berat sebenarnya.' },
+
+      { h: 'Melacak paket' },
+      { ul: [
+        'Nomor resi kami kirim lewat WhatsApp, di chat yang sama dengan waktu memesan, begitu paket diserahkan ke kurir.',
+        'Masukkan nomor resi itu di situs atau aplikasi kurirnya untuk melihat posisi paketmu.'
+      ] },
+
+      { h: 'Kalau terlambat atau hilang' },
+      { p: 'Kalau paket melewati perkiraan tiba atau ada kendala di jalan, hubungi kami lewat WhatsApp ' +
+           'dengan nama penerima dan nomor resinya.' },
+      { p: 'Kalau paketnya hilang atau rusak di tangan kurir, uangmu kami kembalikan 100% atau barangnya kami ' +
+           'kirim ulang. Klaim ke ekspedisinya kami yang urus.' },
+
+      { h: 'Setelah paket sampai' },
+      { p: 'Periksa dulu sebelum membuka kemasan kopinya. Kalau ada yang tidak sesuai, biarkan kemasannya ' +
+           'tertutup, foto, lalu ikuti langkah di halaman Pengembalian & Garansi.' },
+      { p: 'Kopinya dikemas dalam aluminium foil dengan katup satu arah, lalu dibungkus lagi untuk ' +
+           'pengiriman. Katup itu membuang gas sisa sangrai tanpa memasukkan udara luar.' }
     ]
   },
 
   {
     slug: 'retur',
-    judul: 'Retur & Penukaran',
+    judul: 'Pengembalian & Garansi',
+    tata: 'kebijakan',
     ringkas: 'Jaminan uang kembali 100%: kapan berlaku, batas waktunya, dan cara mengajukannya.',
     blok: [
-      { h: 'Jaminan uang kembali 100%' },
-      { p: 'Berlaku kalau ada masalah dengan barangnya, baik hilang di ekspedisi maupun harus diretur:' },
-      { ul: [
-        'Kemasan bocor, sobek, atau rusak saat diterima',
-        'Produk yang dikirim tidak sesuai pesanan - salah jenis, salah ukuran, atau salah gilingan',
-        'Jumlah yang diterima kurang dari yang dipesan',
-        'Isi kopinya bermasalah walau kemasannya utuh',
-        'Paket yang hilang di tangan kurir'
-      ] },
-      { p: 'Untuk klaim yang kami terima, kamu yang memilih: uang kembali 100%, atau produk yang sama ' +
-           'kami kirim ulang dan ongkos kirimnya kami tanggung.' },
-
-      { h: 'Yang tidak bisa dikembalikan' },
-      { ul: [
-        'Kemasan yang sudah dibuka, kecuali isinya memang bermasalah - kopi adalah produk pangan',
-        'Kopi yang tidak cocok dengan selera; rasa kopi bergantung pada alat dan cara seduh, dan itu di luar kendali kami',
-        'Pesanan yang keliru dipilih sendiri saat memesan, misalnya salah memilih gilingan'
+      { h: 'Ringkasan' },
+      { p: 'Berlaku kalau ada masalah dengan barangnya, baik salah kirim, rusak, maupun hilang di ekspedisi. ' +
+           'Laporkan paling lambat 3 hari setelah paket diterima, selagi kemasan kopinya belum dibuka.' },
+      { angka: [
+        ['3 hari', 'Batas lapor sejak paket diterima'],
+        ['1–3 foto', 'Bukti wajib, video boleh ditambahkan'],
+        ['100%', 'Uang kembali kalau barangnya tidak sesuai']
       ] },
 
-      { h: 'Batas waktu' },
-      { p: 'Klaim diajukan paling lambat 2 x 24 jam sejak paket diterima menurut catatan ekspedisi.' },
+      { h: 'Syarat' },
+      { ul: [
+        'Diajukan paling lambat 3 hari setelah paket diterima.',
+        'Kemasan kopinya masih tersegel dan belum dibuka.',
+        'Disertai 1 sampai 3 foto produk dan kemasannya. Video boleh ditambahkan.',
+        'Sebutkan produk yang bermasalah, jumlahnya, dan apa masalahnya.',
+        'Untuk barang yang tidak sesuai pesanan, ongkir kirim baliknya kami yang tanggung.'
+      ] },
+      { p: 'Paket yang hilang di tangan kurir tidak perlu foto. Cukup kirim nomor resinya.' },
+
+      { h: 'Yang bisa dan tidak bisa diklaim' },
+      { banding: [
+        { judul: 'Bisa diklaim', baik: true, isi: [
+          'Salah jenis, salah ukuran, salah gilingan, atau jumlahnya kurang',
+          'Kemasan bocor, sobek, atau rusak saat diterima',
+          'Produknya tidak sesuai dengan yang kami janjikan',
+          'Paket hilang di tangan kurir'
+        ] },
+        { judul: 'Tidak bisa diklaim', isi: [
+          'Lapor lewat dari 3 hari setelah paket diterima',
+          'Kemasan kopi sudah dibuka',
+          'Tidak ada foto buktinya',
+          'Salah pilih sendiri waktu memesan, atau rasanya tidak cocok dengan selera'
+        ] }
+      ] },
 
       { h: 'Cara mengajukan' },
-      { p: 'Sertakan video saat membuka paket, tanpa potongan, mulai dari kemasan luar yang masih ' +
-           'tertutup dan nomor resinya terbaca. Tanpa video itu ekspedisi hampir selalu menolak ' +
-           'klaim kami, dan klaimmu jadi tidak bisa kami proses.' },
-      { p: 'Kirim videonya beserta nomor resi lewat WhatsApp atau email di halaman Kontak. ' +
-           'Kami balas pada hari kerja.' }
+      { langkah: [
+        ['Hubungi kami lewat WhatsApp', 'Sebutkan nama penerima dan produk yang bermasalah.'],
+        ['Kirim buktinya', 'Lampirkan 1 sampai 3 foto produk dan kemasannya, beserta nomor resi.'],
+        ['Tunggu kabar kami', 'Kami periksa laporannya dan balas pada hari kerja.']
+      ] },
+
+      { h: 'Tahapan klaim' },
+      { langkah: [
+        ['Diajukan', 'Laporan dan buktimu kami terima.'],
+        ['Diperiksa', 'Kami cocokkan buktinya dengan pesanan dan syarat di halaman ini.'],
+        ['Diputuskan', 'Kami tetapkan jalan keluarnya: uang kembali 100% atau barang dikirim ulang. Ditentukan sesudah diperiksa, bukan dipilih di awal.'],
+        ['Selesai', 'Uangnya kami kembalikan atau barangnya kami kirim, lalu klaimnya ditutup.']
+      ] }
     ]
   },
 
@@ -129,7 +181,7 @@ const halaman = [
     judul: 'Syarat & Ketentuan',
     ringkas: 'Aturan yang berlaku saat kamu memakai situs dan memesan dari Gemeos Coffee.',
     blok: [
-      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 30 Desember 2026. Dengan memakai situs ini ' +
+      { p: 'Berlaku sejak 22 Agustus 2026, diperbarui 31 Desember 2026. Dengan memakai situs ini ' +
            'dan memesan dari kami, kamu terikat pada ketentuan di bawah.' },
 
       { h: '1. Penggunaan situs' },
@@ -158,21 +210,19 @@ const halaman = [
            'pembeli lain.' },
 
       { h: '5. Pengiriman' },
-      { p: 'Pesanan diserahkan ke kurir dalam 1 sampai 3 hari kerja setelah pembayaran diterima. ' +
-           'Lama perjalanan setelah itu mengikuti layanan kurir yang kamu pilih dan berada di luar ' +
-           'kendali kami. Keterangan lengkapnya ada di halaman Pengiriman.' },
+      { p: 'Pesanan disangrai dan dikemas dalam 1 sampai 2 hari kerja setelah pembayaran diterima, lalu ' +
+           'diserahkan ke kurir. Lama perjalanan setelah itu mengikuti layanan kurir yang kamu pilih ' +
+           'dan berada di luar kendali kami. Keterangan lengkapnya ada di halaman Kebijakan Pengiriman.' },
 
       { h: '6. Risiko kehilangan dan kerusakan' },
-      { p: 'Kalau paket hilang atau rusak selama pengiriman, uangmu kami kembalikan 100% atau kami ' +
-           'kirim gantinya, sesuai pilihanmu, lalu kami yang mengurus klaim ke ekspedisi. ' +
-           'Ketentuan dan batas waktunya ada di halaman Retur & ' +
-           'Penukaran.' },
+      { p: 'Kalau paket hilang atau rusak selama pengiriman, uangmu kami kembalikan 100% atau barangnya ' +
+           'kami kirim ulang, lalu kami yang mengurus klaim ke ekspedisi. Ketentuan dan batas ' +
+           'waktunya ada di halaman Pengembalian & Garansi.' },
 
       { h: '7. Retur dan penukaran' },
-      { p: 'Kemasan yang sudah dibuka tidak dapat dikembalikan karena kopi adalah produk pangan, ' +
-           'kecuali isinya memang bermasalah. Klaim atas kerusakan, kekurangan, atau kesalahan ' +
-           'kirim diajukan paling lambat 2 x 24 jam sejak paket diterima, disertai video buka ' +
-           'paket tanpa potongan.' },
+      { p: 'Kemasan yang sudah dibuka tidak dapat dikembalikan karena kopi adalah produk pangan. ' +
+           'Klaim atas kerusakan, kekurangan, atau kesalahan kirim diajukan paling lambat 3 hari ' +
+           'setelah paket diterima, disertai 1 sampai 3 foto produk dan kemasannya.' },
 
       { h: '8. Keterangan produk' },
       { p: 'Kami berusaha menampilkan warna dan keterangan produk seakurat mungkin, tapi tampilan ' +
@@ -222,6 +272,7 @@ const halaman = [
       { ul: [
         'Nama, nomor telepon, dan alamat pengiriman yang kamu kirim saat memesan lewat WhatsApp',
         'Alamat email, kalau kamu mengisinya waktu memesan atau menghubungi kami lewat email',
+        'Titik lokasi di peta, kalau kamu menandainya di formulir alamat',
         'Rincian pesanan: produk, ukuran, jumlah, dan nilainya',
         'Statistik kunjungan situs yang tidak mengandung identitas'
       ] },
@@ -242,6 +293,9 @@ const halaman = [
            'nama, alamat, dan nomor teleponmu. Tidak lebih dari itu.' },
       { p: 'Untuk menghitung ongkir, layanan Biteship menerima kecamatan tujuan dan berat paket, ' +
            'tanpa nama, nomor telepon, atau alamat lengkapmu.' },
+      { p: 'Peta di formulir alamat memakai OpenStreetMap. Layanan itu menerima koordinat yang kamu tandai ' +
+           'dan kata yang kamu cari di peta, tanpa nama atau nomor teleponmu. Lokasi perangkatmu hanya ' +
+           'dibaca kalau kamu menekan Pakai Lokasi Saya.' },
       { p: 'Percakapan pemesanan berlangsung di WhatsApp, jadi pesan yang kamu kirim di sana juga ' +
            'tunduk pada kebijakan privasi WhatsApp.' },
 
@@ -320,8 +374,8 @@ const halaman = [
 
       { h: 'Keluhan pesanan' },
       { p: 'Sertakan nomor pesanan supaya kami bisa langsung memeriksanya. Untuk kerusakan kemasan, ' +
-           'baca dulu halaman Retur & Penukaran - ada satu syarat yang harus dipenuhi sejak paket ' +
-           'dibuka, dan tanpa itu klaim sulit kami proses.' }
+           'baca dulu halaman Pengembalian & Garansi: kemasan kopinya harus masih tertutup, dan fotonya ' +
+           'disertakan.' }
     ]
   }
 ];
@@ -336,11 +390,11 @@ const halaman = [
 // yang tampil foto produk. `posisi` titik potong mendatarnya, dalam persen.
 const kenapa = [
   {
-    ikon: 'truk', judul: 'Kirim ke Seluruh Indonesia', sub: 'Ke kurir 1–3 hari kerja',
+    ikon: 'truk', judul: 'Kirim ke Seluruh Indonesia', sub: 'Siap kirim 1–2 hari kerja',
     lencana: 'Kirim seluruh Indonesia',
-    teks: 'Pesanan diserahkan ke kurir dalam 1 sampai 3 hari kerja sejak pembayaran masuk. Ongkirnya terlihat sebelum kamu membayar.',
+    teks: 'Kopinya disangrai dan dikemas dalam 1 sampai 2 hari kerja sejak pembayaran masuk, lalu diserahkan ke kurir pilihanmu. Ongkirnya terlihat sebelum kamu membayar.',
     kartu: {
-      judul: 'Ke kurir 1–3 hari kerja', kanan: 'Ke seluruh Indonesia',
+      judul: 'Siap kirim 1–2 hari kerja', kanan: 'Ke seluruh Indonesia',
       langkah: [['dompet', 'Dibayar'], ['api', 'Disangrai'], ['kotak', 'Dikemas'], ['truk', 'Dikirim']]
     },
     tombol: { teks: 'Pesan Sekarang', ke: '/shop/' }, tautan: { teks: 'Info Pengiriman', ke: '/pengiriman/' }
@@ -355,8 +409,8 @@ const kenapa = [
   {
     ikon: 'perisai', judul: 'Jaminan Uang Kembali 100%', sub: 'Barang bermasalah, hilang, atau diretur',
     lencana: 'Uang kembali 100%',
-    teks: 'Kalau barangnya bermasalah, hilang di ekspedisi, atau harus diretur, uangmu kami kembalikan 100%. Lebih suka barangnya? Kami kirim gantinya. Rekam video saat membuka paket, ya.',
-    kartu: { judul: 'Uang kembali 100%', teks: 'Lapor paling lambat 2 x 24 jam sejak paket diterima.' },
+    teks: 'Kalau barangnya bermasalah, hilang di ekspedisi, atau harus diretur, uangmu kami kembalikan 100% atau barangnya kami kirim ulang. Kirim fotonya sebelum kemasan kopinya dibuka, ya.',
+    kartu: { judul: 'Uang kembali 100%', teks: 'Lapor paling lambat 3 hari setelah paket diterima.' },
     tombol: { teks: 'Belanja Sekarang', ke: '/shop/' }, tautan: { teks: 'Syarat Retur', ke: '/retur/' }
   },
   {
@@ -445,7 +499,7 @@ const artikel = [
   {
     slug: 'house-blend-dan-commodity-blend',
     judul: 'Mengenal House Blend dan Commodity Blend',
-    ringkas: 'Yang satu racikan dua jenis kopi, yang satu Arabika murni. Namanya mirip, isinya beda.',
+    ringkas: 'Beda takaran Arabika dan Robusta di House Blend, Commodity Blend 70/30, dan Commodity Blend 100%.',
     foto: { seksi: ['home', 'spanduk', 2], posisi: 84 },
     blok: [
       { p: 'Dua nama ini sering tertukar. Padahal isinya berbeda, begitu juga kegunaannya.' },
@@ -453,17 +507,82 @@ const artikel = [
       { p: 'Campuran 50% Robusta dan 50% Arabika proses semiwash. Robusta memberi rasa tebal, Arabika memberi aroma. Hasilnya cocok untuk espresso dan kopi susu, karena rasanya tidak tenggelam oleh susu.' },
       { p: 'House Blend Premium memakai keduanya dari Grade 1. House Blend Original dari Grade 3.' },
       { h: 'Commodity Blend' },
-      { p: 'Arabika 100% proses semiwash, Grade 2. Tidak ada Robusta di dalamnya. Body-nya tebal dengan keasaman yang seimbang, dan ada rasa gula merah serta cokelat di ujungnya. Enak untuk kopi harian dan untuk disajikan ke tamu. Tersedia dari kemasan 100 gram sampai 1 kilogram.' },
+      { p: 'Ada dua macam, dan bedanya di takaran Arabikanya.' },
+      { p: 'Commodity Blend 100% berisi Arabika proses semiwash Grade 2 saja, tanpa Robusta. Body-nya tebal dengan keasaman yang seimbang, dan ada rasa gula merah serta cokelat di ujungnya. Enak untuk kopi harian dan untuk disajikan ke tamu.' },
+      { p: 'Commodity Blend 70/30 berisi 70% Arabika dan 30% Robusta. Rasanya gula merah, cokelat, dan rempah, dengan body dan keasaman yang seimbang.' },
+      { p: 'Keduanya tersedia dari kemasan 100 gram sampai 1 kilogram.' },
       { h: 'Baru mulai?' },
-      { p: 'Ambil kemasan paling kecil dari keduanya dan seduh dengan cara yang sama. Membandingkan dua cangkir berdampingan jauh lebih jelas daripada membaca deskripsi rasa.' },
+      { p: 'Ambil kemasan paling kecil dari dua di antaranya dan seduh dengan cara yang sama. Membandingkan dua cangkir berdampingan jauh lebih jelas daripada membaca deskripsi rasa.' },
       { tombol: { teks: 'Lihat House Blend', ke: '/kategori/house-blend/' } }
     ]
+  }
+];
+
+// ---------------------------------------------------------------------------
+// Keuntungan Belanja (/keuntungan/)
+// ---------------------------------------------------------------------------
+//
+// Dituju tiga tautan di bilah paling atas. Seperti `kenapa`, tidak ada janji
+// baru di sini: semuanya sudah tertulis di halaman kebijakan dan FAQ. Dua bagian
+// ongkir bergantian menurut promo gratis ongkirnya; {MINIMAL} diisi ambangnya.
+const keuntungan = [
+  {
+    id: 'jaminan', ikon: 'perisai', label: 'Jaminan Kualitas', cap: '100% Uang Kembali',
+    judul: 'Kalau barangnya bermasalah, uangmu kembali',
+    teks: 'Salah kirim, rusak, atau hilang di ekspedisi: uangmu kami kembalikan 100% atau barangnya kami kirim ulang.',
+    kartu: [
+      ['kotak', 'Berlaku untuk barang yang **tidak sesuai pesanan**, rusak, atau hilang di jalan.'],
+      ['kalender', 'Lapor paling lambat **3 hari** setelah paket diterima.'],
+      ['foto', 'Sertakan **1–3 foto** produk dan kemasannya. Video boleh ditambahkan.'],
+      ['periksa', 'Kami periksa, lalu tetapkan jalan keluarnya: **uang kembali atau kirim ulang**.']
+    ],
+    tidak: ['Lapor lewat 3 hari', 'Kemasan kopi sudah dibuka', 'Tanpa foto bukti'],
+    tautan: { teks: 'Baca Pengembalian & Garansi', ke: '/retur/' }
+  },
+  {
+    id: 'ongkir', jika: 'gratis', ikon: 'truk', label: 'Gratis Ongkir', cap: 'Min. {MINIMAL}',
+    judul: 'Belanja {MINIMAL}, ongkirnya kami tanggung',
+    teks: 'Potongannya terpasang sendiri begitu kamu memilih kurir, tanpa kode apa pun.',
+    kartu: [
+      ['dompet', 'Minimal belanja **{MINIMAL}** dalam satu pesanan, dihitung setelah diskon.'],
+      ['peta', 'Berlaku ke **seluruh Indonesia**.'],
+      ['truk', 'Menutup ongkir **kurir termurah** ke tempatmu.'],
+      ['api', 'Mau yang lebih cepat? **Bayar selisihnya** saja.'],
+      ['toko', 'Pesanan reseller dan grosir lewat chat ongkirnya dihitung terpisah.']
+    ],
+    tautan: { teks: 'Lihat Kebijakan Pengiriman', ke: '/pengiriman/' }
+  },
+  {
+    id: 'ongkir', jika: 'biasa', ikon: 'truk', label: 'Ongkir Jelas', cap: 'JNE & SiCepat',
+    judul: 'Ongkirnya terlihat sebelum kamu membayar',
+    teks: 'Tarifnya diambil langsung dari kurir, menurut kecamatan tujuan dan berat paketmu.',
+    kartu: [
+      ['peta', 'Kirim ke **seluruh Indonesia**.'],
+      ['truk', 'Pilih sendiri **kurir dan kecepatannya**.'],
+      ['dompet', 'Yang kamu bayar **tarif kurirnya**, tanpa tambahan.'],
+      ['toko', 'Pesanan reseller dan grosir lewat chat ongkirnya dihitung terpisah.']
+    ],
+    tautan: { teks: 'Lihat Kebijakan Pengiriman', ke: '/pengiriman/' }
+  },
+  {
+    id: 'asli', ikon: 'lencana', label: 'Kopi Asli', cap: 'Langsung dari Roastery',
+    judul: 'Disangrai sendiri, dikirim dari roastery kami',
+    teks: 'Bijinya dari lereng Gunung Puntang, disangrai setelah kamu memesan, lalu dikirim langsung dari Pangalengan.',
+    kartu: [
+      ['api', 'Disangrai **per pesanan**, bukan stok lama di gudang.'],
+      ['biji', 'Isinya **100% kopi**, tanpa campuran jagung, beras, atau perisa.'],
+      ['lencana', 'Bersertifikat **halal** nomor ID32110053138700426.'],
+      ['kantong', 'Aluminium foil dengan **katup satu arah** menjaga aromanya.'],
+      ['giling', 'Digiling sesuai **alat seduhmu**, atau dikirim utuh.']
+    ],
+    tautan: { teks: 'Kenali Gemeos Coffee', ke: '/tentang/' }
   }
 ];
 
 module.exports = {
   halaman: halaman,
   kenapa: kenapa,
+  keuntungan: keuntungan,
   artikel: artikel,
   kontak: {
     email: EMAIL,
@@ -471,6 +590,8 @@ module.exports = {
     whatsappTampil: WHATSAPP_TAMPIL,
     whatsappE164: WHATSAPP_E164,
     marketplace: MARKETPLACE,
-    instagram: 'https://www.instagram.com/gemeoscoffee_/'
+    instagram: 'https://www.instagram.com/gemeoscoffee_/',
+    tiktok: 'https://www.tiktok.com/@gemeos.coffee.official',
+    alamat: 'Jln Raya Pangalengan, PLTA Cikalong, Bandung 40378, Jawa Barat'
   }
 };

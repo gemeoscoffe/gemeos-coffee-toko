@@ -129,6 +129,7 @@ dipercaya.
 | `build.js` | Menarik katalog dari Supabase dan menulis seluruh halaman ke `dist/`. |
 | `public/render.js` | Perakit HTML. Dipakai `build.js` di Node dan browser sekaligus. |
 | `public/etalase.js` | Pilihan ukuran dan galeri foto di halaman produk. |
+| `public/peta.js` | Peta pilih lokasi di checkout. Leaflet di `public/vendor/leaflet/`, gambar dan alamatnya dari OpenStreetMap. |
 | `public/etalase.css` | Gaya etalase. |
 | `public/admin.html` | Halaman kelola. |
 | `public/admin-nav.js` | Perpindahan halaman di sidebar `/admin`. |

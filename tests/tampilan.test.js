@@ -336,3 +336,74 @@ test('tanda diskon menyebut persennya, dan "s/d" kalau tidak semua ukuran sama',
   d.varian[0].harga = 54600;
   assert.strictEqual(tanda(), 'Diskon s/d 5%');
 });
+
+// --- Keuntungan dan kebijakan (31 Desember 2026) ---------------------------
+
+test('foto bawaan Kenapa Gemeos bisa diganti pemilik, satu per satu', function () {
+  const asal = RENDER.kenapaBeranda(data());
+  const html = RENDER.kenapaBeranda(data({ seksi: [
+    seksi({ id: 50, blok: 'kenapa', urutan: 1, judul: 'Kirim' }),
+    seksi({ id: 52, blok: 'kenapa', urutan: 3, judul: 'Jaminan', foto_path: 'seksi/52/1', foto_lebar: [400, 1600] })
+  ] }));
+  const panel = function (h) { return h.split('class="kg-panel').slice(1); };
+  assert.match(panel(html)[2], /seksi\/52\/1-1600\.webp/);
+  assert.doesNotMatch(panel(html)[2].split('kg-lencana')[0], /kg-dekat|--posisi/, 'foto pemilik tampil apa adanya');
+  assert.strictEqual(panel(html)[0], panel(asal)[0], 'yang belum diganti tidak berubah');
+  assert.doesNotMatch(html, /undefined/);
+});
+
+const GRATIS = { gratisOngkirDari: 200000, keuntungan: KONTEN.keuntungan };
+
+test('halaman Keuntungan memuat ketiga bagian yang ditautkan bilah atas', function () {
+  const html = RENDER.keuntungan(data(GRATIS));
+  ['jaminan', 'ongkir', 'asli'].forEach(function (id) {
+    assert.match(html, new RegExp('<section[^>]*id="' + id + '"'), id);
+    assert.match(html, new RegExp('href="#' + id + '"'), 'tautan ke ' + id);
+  });
+  assert.strictEqual((html.match(/<h1/g) || []).length, 1);
+  assert.match(html, /Rp200\.000/);
+  assert.doesNotMatch(html, /undefined|\*\*|\{/);
+});
+
+test('halaman Keuntungan tidak menjanjikan gratis ongkir kalau promonya mati', function () {
+  const html = RENDER.keuntungan(data({ gratisOngkirDari: null, keuntungan: KONTEN.keuntungan }));
+  assert.doesNotMatch(html, /gratis ongkir/i);
+  assert.match(html, /<section[^>]*id="ongkir"/);
+});
+
+test('halaman kebijakan: daftar isi menunjuk semua judulnya, dan promonya ikut hidup matinya', function () {
+  const hal = KONTEN.halaman.find(function (h) { return h.slug === 'pengiriman'; });
+  const hidup = RENDER.kebijakan(data(GRATIS), hal, 'https://wa.me/62');
+  const mati = RENDER.kebijakan(data({ gratisOngkirDari: null }), hal, 'https://wa.me/62');
+  assert.match(hidup, /Rp200\.000/);
+  assert.match(hidup, /id="gratis-ongkir"/);
+  assert.doesNotMatch(mati, /gratis ongkir/i);
+  [hidup, mati].forEach(function (html) {
+    const judul = Array.from(html.matchAll(/<h2 id="([^"]+)"/g), function (m) { return m[1]; });
+    const isi = Array.from(html.matchAll(/<a href="#([^"]+)"/g), function (m) { return m[1]; });
+    assert.ok(judul.length > 4);
+    assert.deepStrictEqual(isi, judul);
+    assert.match(html, /wa\.me\/62/);
+    assert.doesNotMatch(html, /undefined/);
+  });
+});
+
+test('blok langkah, angka, tabel, dan banding digambar dan di-escape', function () {
+  const html = RENDER.blokTulisan([
+    { langkah: [['Satu <b>', 'Isi & isi']] }, { angka: [['3 hari', 'Batas "lapor"']] },
+    { tabel: { kepala: ['Kurir', 'Tarif'], baris: [['JNE <i>', 'Rp9.000']] } },
+    { banding: [{ judul: 'Bisa', isi: ['Bocor'], baik: true }, { judul: 'Tidak', isi: ['Dibuka'] }] }
+  ]);
+  assert.match(html, /<ol class="tl-langkah"><li><b>Satu &lt;b&gt;<\/b><span>Isi &amp; isi<\/span><\/li><\/ol>/);
+  assert.match(html, /Batas &quot;lapor&quot;/);
+  assert.match(html, /<th scope="row">JNE &lt;i&gt;<\/th><td>Rp9\.000<\/td>/);
+  assert.match(html, /class="baik"/);
+});
+
+test('halaman produk menyebut ketentuan yang sama dengan halaman kebijakannya', function () {
+  const d = data();
+  const html = RENDER.produk(d, d.produk[0]);
+  assert.doesNotMatch(html, /2 x 24|1–3 hari|1 sampai 3 hari/);
+  assert.match(html, /1 sampai 2 hari kerja/);
+  assert.match(html, /paling lambat 3 hari/);
+});

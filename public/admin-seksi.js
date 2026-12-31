@@ -99,6 +99,17 @@ const SEKSI_BENTUK = {
     foto: 'Foto kartu'
   },
 
+  'home/kenapa': {
+    nama: 'Foto Kenapa Gemeos',
+    catatan: 'Foto besar di bagian <b>Kenapa Gemeos</b> di halaman depan, satu untuk tiap alasan bawaan. Bentuknya ' +
+      'hampir persegi dan bagian bawahnya tertutup kartu produk, jadi pilih foto yang pentingnya ada di tengah ke atas. ' +
+      'Dikosongkan, yang tampil foto bawaannya.',
+    banyak: false,
+    bernama: true,
+    kolom: [],
+    foto: 'Foto'
+  },
+
   'home/testimoni': {
     nama: 'Testimoni pembeli',
     catatan: 'Kutipan pembeli sungguhan &mdash; boleh disalin dari ulasan Shopee, TikTok atau chat WhatsApp. Tanda petiknya dipasang otomatis, tidak perlu diketik.',
@@ -168,7 +179,7 @@ const SEKSI_BENTUK = {
 // bukan abjad: yang sedang disunting jadi mudah dicocokkan dengan yang dilihat
 // di tab sebelah.
 const SEKSI_LAYAR = {
-  'toko-seksi-depan':   ['home/hero', 'home/spanduk', 'home/spanduk-geser', 'home/alasan',
+  'toko-seksi-depan':   ['home/hero', 'home/spanduk', 'home/spanduk-geser', 'home/kenapa', 'home/alasan',
                          'home/cerita', 'home/testimoni', 'home/lokasi'],
   'toko-seksi-tentang': ['tentang/hero', 'tentang/isi'],
   'toko-seksi-faq':     ['faq/tanya']
@@ -308,11 +319,11 @@ function renderSeksiBaris(s, bentuk, nomor) {
   // tidak disangka sedang tayang.
   return '<div class="seksi-baris' + (s.aktif ? '' : ' seksi-mati') + '">' +
     '<div class="seksi-kepala">' +
-      '<span class="plat-admin">' + (bentuk.banyak ? '#' + nomor : 'Bagian') + '</span>' +
-      '<label class="toko-switch" title="Tampilkan bagian ini di website">' +
+      '<span class="plat-admin">' + (bentuk.bernama ? esc(s.judul) : bentuk.banyak ? '#' + nomor : 'Bagian') + '</span>' +
+      (bentuk.bernama ? '' : '<label class="toko-switch" title="Tampilkan bagian ini di website">' +
         '<input type="checkbox" class="seksi-aktif" data-id="' + s.id + '"' + (s.aktif ? ' checked' : '') + '> ' +
         (s.aktif ? 'Tampil' : 'Disembunyikan') +
-      '</label>' +
+      '</label>') +
       (bentuk.banyak
         ? '<div class="seksi-kendali">' +
             '<label>Urutan <input class="seksi-isi isian-angka" type="number" data-id="' + s.id + '" data-kolom="urutan" ' +
@@ -321,7 +332,7 @@ function renderSeksiBaris(s, bentuk, nomor) {
           '</div>'
         : '') +
     '</div>' +
-    '<div class="row isian-baris">' + bentuk.kolom.map(function(k) { return renderSeksiKotak(s, k); }).join('') + '</div>' +
+    (bentuk.kolom.length ? '<div class="row isian-baris">' + bentuk.kolom.map(function(k) { return renderSeksiKotak(s, k); }).join('') + '</div>' : '') +
     renderSeksiVideo(s, bentuk) +
     renderSeksiFoto(s, bentuk) +
   '</div>';
