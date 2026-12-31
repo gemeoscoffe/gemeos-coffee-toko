@@ -435,3 +435,27 @@ test('kategori berfoto sendiri tidak tergeser oleh kategori lain yang produknya 
   assert.deepStrictEqual(RENDER.kartuKategori(d).map(function (x) { return x.kategori.slug; }),
     ['specialty', 'arabika', 'robusta-puntang']);
 });
+
+// Pemilik, 31 Desember 2026: ikon yang dibuat lonjong seperti biji terlihat
+// "digepengkan". Yang bersudut 50% harus sama lebar dan tingginya.
+test('ikon bulat benar-benar bulat', function () {
+  const css = baca('public/etalase.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const aturan = css.match(/[^{}]+\{[^{}]*\}/g) || [];
+  const bulat = aturan.filter(function (a) { return /border-radius: 50%/.test(a) || /\.bulat \{/.test(a); });
+  assert.ok(bulat.length >= 10);
+  bulat.forEach(function (a) {
+    const lebar = a.match(/[^-]width: (\d+)px/), tinggi = a.match(/[^-]height: (\d+)px/);
+    if (lebar && tinggi) assert.strictEqual(lebar[1], tinggi[1], a.trim().slice(0, 90));
+  });
+});
+
+// Pemilik, 31 Desember 2026: tulisan di halaman Artikel menempel ke tepi.
+// .artikel (bagian beranda, latar selebar layar) menimpa jarak samping .wrap.
+test('halaman Artikel tidak menempel ke tepi', function () {
+  const css = baca('public/etalase.css').replace(/\r/g, '');
+  assert.match(RENDER.artikelDaftar(data()), /class="wrap artikel"/);
+  const luar = css.match(/^\.wrap\.artikel \{([^}]*)\}/m);
+  assert.ok(luar, 'butuh aturan di luar media query');
+  assert.match(luar[1], /background: none/);
+  assert.match(luar[1], /padding: \S+ 24px/);
+});

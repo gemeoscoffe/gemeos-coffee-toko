@@ -4,7 +4,7 @@
  * dengan kotak cari besar, lalu bagian demi bagian. Sejak 31 Desember 2026
  * rupanya dibedakan dari toko yang dulu jadi acuannya (diminta pemilik, dengan
  * tata letak yang tetap akrab): seluruh warnanya turunan dua cokelat logo,
- * hurufnya senada dengan tulisan di logo, dan ikonnya lonjong seperti biji.
+ * dan hurufnya senada dengan tulisan di logo.
  *
  * Dua palet, satu tempat: nilai warnanya hanya ditulis sekali di sini, dan
  * pemilih tema di bawahnya cuma menyambungkannya ke nama yang dipakai seluruh
@@ -109,8 +109,7 @@ h3 { font-size: 16px; font-weight: 600; }
 .ikon-isi .celah { fill: none; stroke: var(--celah, #fff); stroke-width: 1.5; stroke-linecap: round; }
 .ikon-isi .lubang { fill: var(--celah, #fff); }
 .glif-wa { width: 20px; height: 20px; fill: currentColor; flex: none; }
-/* Lonjong dan miring sedikit, seperti biji di logo. */
-.bulat { --celah: var(--aksen); display: grid; place-items: center; width: 46px; height: 54px; flex: none; border-radius: 50%; background: var(--aksen); color: #fff; }
+.bulat { --celah: var(--aksen); display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--aksen); color: #fff; }
 
 /* --- Tombol --- */
 .tombol {
@@ -155,7 +154,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .menu-isi { position: absolute; top: calc(100% + 8px); left: 0; width: 270px; padding: 10px; background: var(--kartu); border: 1px solid var(--garis); border-radius: 12px; box-shadow: var(--bayang-naik); }
 .menu-isi a { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 8px; text-decoration: none; font-weight: 500; }
 .menu-isi a:hover { background: var(--naik); }
-.menu-isi .bulat { width: 32px; height: 38px; }
+.menu-isi .bulat { width: 34px; height: 34px; }
 .menu-isi .bulat .ikon { width: 18px; height: 18px; }
 .menu-isi hr { border: 0; border-top: 1px solid var(--garis); margin: 8px; }
 .menu-isi .polos { font-size: 14px; color: var(--kabut); }
@@ -175,7 +174,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 :root[data-tema="gelap"] .tema .ikon-terang { display: block; }
 .tautan-keranjang .ikon { width: 26px; height: 26px; }
 .jumlah-keranjang, .mb-troli b { position: absolute; top: 0; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--aksen); color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; }
-.bulat-hijau { display: grid; place-items: center; width: 38px; height: 45px; border-radius: 50%; background: var(--aksen); color: #fff; }
+.bulat-hijau { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--aksen); color: #fff; }
 
 /* --- Pita berjalan --- */
 .pita { background: var(--aksen-muda); overflow: hidden; }
@@ -227,7 +226,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .slide-teks .tombol { padding: 10px 20px; font-size: 14px; background: #F7F3EC; border-color: #F7F3EC; color: #694013; }
 .slide-teks .tombol:hover { background: #fff; border-color: #fff; }
 .titik { position: absolute; right: 50%; bottom: 16px; z-index: 2; display: flex; gap: 7px; transform: translateX(50%); }
-.titik button { width: 8px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .55); transition: width .2s; }
+.titik button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .55); transition: width .2s; }
 .titik button[aria-current="true"] { background: #fff; box-shadow: 0 0 0 3px rgba(43, 25, 12, .55); }
 
 /* --- Promo --- */
@@ -236,7 +235,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .promo-kartu { display: flex; align-items: center; gap: 14px; padding: 14px 20px; background: var(--belah); border-radius: 16px; color: #fff; text-decoration: none; }
 .promo-kartu:nth-child(even) { background: var(--aksen); }
 .promo-kartu:hover b { text-decoration: underline; text-underline-offset: 4px; }
-.promo-kartu .bulat { --celah: #F7F3EC; width: 40px; height: 47px; background: #F7F3EC; color: #694013; }
+.promo-kartu .bulat { --celah: #F7F3EC; width: 42px; height: 42px; background: #F7F3EC; color: #694013; }
 .promo-kartu .ikon { width: 20px; height: 20px; }
 .promo-isi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .promo-isi b { font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
@@ -302,7 +301,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .kg-langkah { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 18px 0 0; padding: 0; list-style: none; }
 .kg-langkah li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
 .kg-langkah li + li::before { content: ""; position: absolute; top: 15px; right: calc(50% + 20px); left: calc(-50% + 20px); height: 2px; background: var(--aksen); }
-.kg-langkah span { display: grid; place-items: center; width: 29px; height: 34px; border-radius: 50%; background: var(--aksen); color: #fff; }
+.kg-langkah span { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: var(--aksen); color: #fff; }
 .kg-langkah .ikon { width: 16px; height: 16px; }
 .kg-produk { display: flex; align-items: center; gap: 13px; text-decoration: none; }
 .kg-produk img, .kg-produk .biji { width: 56px; height: 56px; border-radius: 6px; flex: none; }
@@ -333,7 +332,7 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 .chip-kategori { display: flex; gap: 14px; margin: 18px 0 32px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
 .chip-kategori::-webkit-scrollbar { display: none; }
 .chip-kategori a { display: flex; align-items: center; gap: 13px; flex: none; padding: 6px 18px 6px 8px; border: 1px solid var(--garis); border-radius: 14px; background: var(--kartu); font-size: 14px; font-weight: 600; text-decoration: none; }
-.chip-kategori .bulat { width: 34px; height: 40px; }
+.chip-kategori .bulat { width: 36px; height: 36px; }
 .chip-kategori .bulat .ikon { width: 22px; height: 22px; }
 .chip-kategori a[aria-current="true"] { background: var(--krem-tua); border-color: var(--aksen-ikon); }
 
@@ -357,6 +356,8 @@ a:hover > .lanjut .ikon, a.lanjut:hover .ikon, a:hover .lanjut .ikon { transform
 
 /* --- Artikel --- */
 .artikel { background: var(--kertas); padding: 48px 0; }
+/* Halaman /artikel/: isinya di dalam .wrap, jadi jarak sampingnya jangan hilang. */
+.wrap.artikel { background: none; padding: 0 24px 56px; }
 .artikel h2 { font-size: 23px; }
 .artikel > .wrap > p { margin-top: 6px; }
 .art-rel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
@@ -397,7 +398,7 @@ footer { background: var(--krem); padding: 44px 0 28px; color: var(--kabut); fon
 .kaki-kontak a:hover, .kaki-kolom a:hover { color: var(--aksen-teks); }
 .kaki-kontak .ikon, .kaki-kontak .glif-wa { color: var(--tinta); }
 .kaki-sosial { display: flex; gap: 12px; }
-.kaki-sosial a { display: grid; place-items: center; width: 38px; height: 45px; border-radius: 50%; background: #694013; }
+.kaki-sosial a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #694013; }
 .kaki-sosial .ikon { color: #fff; --celah: #694013; }
 .kaki-kolom summary { list-style: none; margin-bottom: 14px; pointer-events: none; }
 .kaki-kolom summary::-webkit-details-marker { display: none; }
@@ -630,7 +631,7 @@ body:has(.hal-produk) { background: var(--kertas); }
 .ku { margin: 0 0 20px; padding: 28px; border-radius: 12px; background: var(--kartu); box-shadow: var(--bayang); scroll-margin-top: 84px; }
 .ku:last-child { margin-bottom: 56px; }
 .ku-label { display: flex; align-items: center; margin: 0 0 22px; }
-.ku-label i { display: grid; place-items: center; z-index: 1; width: 46px; height: 54px; flex: none; border-radius: 50%; background: #694013; color: #fff; }
+.ku-label i { display: grid; place-items: center; z-index: 1; width: 48px; height: 48px; flex: none; border-radius: 50%; background: #694013; color: #fff; }
 .ku-label i .ikon { width: 25px; height: 25px; --celah: #694013; }
 .ku-label span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-left: -14px; padding: 7px 18px 7px 24px; border-radius: 0 20px 20px 0; background: #F3E6D4; color: #4E2F0D; font-size: 15px; font-weight: 600; }
 .ku-label b { padding: 1px 11px; border-radius: 999px; background: #694013; color: #fff; }
@@ -640,7 +641,7 @@ body:has(.hal-produk) { background: var(--kertas); }
 .ku-kartu { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
 .ku-kartu:not(:has(> :nth-child(5))) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ku-kartu > div { padding: 20px 14px; border: 1px solid var(--garis); border-radius: 10px; text-align: center; font-size: 13.5px; line-height: 1.5; }
-.ku-kartu i { display: grid; place-items: center; width: 46px; height: 54px; margin: 0 auto 12px; border-radius: 50%; background: #F3E8DA; color: var(--aksen-ikon); --celah: #F3E8DA; }
+.ku-kartu i { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; background: #F3E8DA; color: var(--aksen-ikon); --celah: #F3E8DA; }
 :root[data-tema="gelap"] .ku-kartu i { background: #33281F; --celah: #33281F; }
 .ku-kartu .ikon { width: 23px; height: 23px; }
 .ku-kartu p { margin: 0; }
@@ -955,7 +956,7 @@ body:has(.hal-produk) { background: var(--kertas); }
   .semua-lihat { display: inline; color: var(--hijau-teks); font-size: 13px; font-weight: 600; text-decoration: none; }
   .chip-kategori { gap: 8px; margin: 12px -16px 14px; padding: 2px 16px 6px; }
   .chip-kategori a { padding: 6px 13px 6px 7px; gap: 8px; font-size: 13px; }
-  .chip-kategori .bulat { width: 27px; height: 32px; }
+  .chip-kategori .bulat { width: 30px; height: 30px; }
   .chip-kategori .bulat .ikon { width: 17px; height: 17px; }
   .grid, .grid-empat, .kat-hasil .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .isi { padding: 8px 8px 11px; }
